@@ -6,7 +6,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 
 from server.auth import current_user
-from server.learnings import chapter_path, file_of, model_call
+from server.learnings import chapter_path, chapter_text, file_of, model_call, owner, read_chapter
 from server.llm import load_key, unfence
 from server.prism import yes_probability
 from server.store import get_store, spend
@@ -80,8 +80,7 @@ def make(learning_id: str, chapter_id: str, language: str, uid: str = Depends(cu
     saved = store.get(f"{path}/extra/reel-{language}")
     if saved:
         return saved
-    chapter = store.get(path)
-    if not chapter:
+    if not read_chapter(uid, learning_id, chapter_id):
         raise HTTPException(404, "not found")
     blocks = (store.get(f"{path}/extra/blocks") or {}).get("blocks")
     if not blocks:
@@ -90,11 +89,11 @@ def make(learning_id: str, chapter_id: str, language: str, uid: str = Depends(cu
     reel = write_script(language, blocks)
     # Prism reads the script against the book; a doubtful one gets a single rewrite.
     score = yes_probability(
-        {"chapter": chapter["text"][:15_000], "script": [s["line"] for s in reel["scenes"]]},
+        {"chapter": chapter_text(path)[:15_000], "script": [s["line"] for s in reel["scenes"]]},
         "Is every statement in the script supported by the chapter, with nothing made up?")
     if score is not None and score < 0.4:
         reel = write_script(language, blocks)
-    store.set(f"{path}/extra/reel-{language}", reel)
+    store.set(f"{path}/extra/reel-{language}", {**owner(uid, learning_id, chapter_id), **reel})
     return reel
 
 

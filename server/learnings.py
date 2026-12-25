@@ -39,12 +39,61 @@ def chapter_path(uid: str, learning_id: str, chapter_id: str) -> str:
     return f"users/{uid}/learnings/{check_id(learning_id)}/chapters/{check_id(chapter_id)}"
 
 
+# Every record sits under its user and also names them, so it can be traced on its own.
+LESSON_FIELDS = ("name", "must_understand", "level", "places")
+
+
+def owner(uid: str, learning_id: str, chapter_id: str) -> dict:
+    return {"uid": uid, "learningId": learning_id, "chapterId": chapter_id}
+
+
+def save_lessons(uid: str, learning_id: str, chapter_id: str, lessons: list, text: str,
+                 done: dict, explained: dict) -> None:
+    """One record per lesson, and the chapter's text on its own so the dashboard stays light."""
+    store, path = get_store(), chapter_path(uid, learning_id, chapter_id)
+    mine = owner(uid, learning_id, chapter_id)
+    for n, lesson in enumerate(lessons):
+        store.set(f"{path}/lessons/{n}", {**mine, **lesson, "number": n, "done": bool(done.get(str(n))),
+                                          "explained": explained.get(str(n), 0)})
+    store.set(f"{path}/extra/text", {**mine, "text": text})
+    # Written last: a chapter counts as saved only once its lessons are.
+    store.set(path, {**mine, "lessonCount": len(lessons)})
+
+
+def move_lessons(uid: str, learning_id: str, chapter_id: str, old: dict) -> None:
+    """Chapters saved in the first layout kept lessons inside the chapter. Nothing is deleted."""
+    store, path = get_store(), chapter_path(uid, learning_id, chapter_id)
+    for folder in ("extra", "games"):
+        for doc_id, _ in store.list(f"{path}/{folder}"):
+            store.set(f"{path}/{folder}/{doc_id}", owner(uid, learning_id, chapter_id))
+    save_lessons(uid, learning_id, chapter_id, old["lessons"], old.get("text", ""),
+                 old.get("done", {}), old.get("explained", {}))
+
+
+def read_chapter(uid: str, learning_id: str, chapter_id: str) -> dict | None:
+    """A chapter with its lessons and this user's progress on them."""
+    store, path = get_store(), chapter_path(uid, learning_id, chapter_id)
+    chapter = store.get(path)
+    if not chapter:
+        return None
+    if "lessonCount" not in chapter:
+        move_lessons(uid, learning_id, chapter_id, chapter)
+    found = sorted((doc for _, doc in store.list(f"{path}/lessons")), key=lambda doc: doc["number"])
+    return {"title": chapter["title"], "type": chapter["type"], "created": chapter["created"],
+            "lessons": [{k: doc[k] for k in LESSON_FIELDS if k in doc} for doc in found],
+            "done": {str(d["number"]): True for d in found if d.get("done")},
+            "explained": {str(d["number"]): d["explained"] for d in found if d.get("explained")}}
+
+
+def chapter_text(path: str) -> str:
+    return (get_store().get(f"{path}/extra/text") or {}).get("text", "")
+
+
 def load_chapter(uid: str, learning_id: str, chapter_id: str, number: int) -> tuple[str, dict]:
-    path = chapter_path(uid, learning_id, chapter_id)
-    chapter = get_store().get(path)
+    chapter = read_chapter(uid, learning_id, chapter_id)
     if not chapter or not 0 <= number < len(chapter["lessons"]):
         raise HTTPException(404, "not found")
-    return path, chapter
+    return chapter_path(uid, learning_id, chapter_id), chapter
 
 
 def public(chapter_id: str, chapter: dict) -> dict:
@@ -93,7 +142,7 @@ def record_explained(uid: str, learning_id: str, chapter_id: str, number: int, s
     """Keep the best teach-back score (0 to 2) for a lesson, and return it."""
     path, chapter = load_chapter(uid, learning_id, chapter_id, number)
     best = max(score, chapter.get("explained", {}).get(str(number), 0))
-    get_store().set(path, {"explained": {str(number): best}})
+    get_store().set(f"{path}/lessons/{number}", {"explained": best, "explainedAt": time.time()})
     return best
 
 
@@ -109,7 +158,8 @@ def me(uid: str = Depends(current_user)):
     store = get_store()
     learnings = []
     for learning_id, learning in sorted(store.list(f"users/{uid}/learnings"), key=lambda x: x[1]["created"]):
-        chapters = store.list(f"users/{uid}/learnings/{learning_id}/chapters")
+        chapters = [(c, read_chapter(uid, learning_id, c))
+                    for c, _ in store.list(f"users/{uid}/learnings/{learning_id}/chapters")]
         chapters.sort(key=lambda x: x[1]["created"])
         learnings.append({"id": learning_id, "title": learning["title"],
                           "chapters": [public(*c) for c in chapters]})
@@ -124,7 +174,9 @@ class Profile(BaseModel):
 
 @router.put("/me")
 def save_profile(profile: Profile, uid: str = Depends(current_user)):
-    get_store().set(f"users/{uid}", profile.model_dump(exclude_none=True))
+    store, path = get_store(), f"users/{uid}"
+    new = {} if "createdAt" in (store.get(path) or {}) else {"createdAt": time.time()}
+    store.set(path, {**profile.model_dump(exclude_none=True), **new, "uid": uid})
     return {}
 
 
@@ -135,7 +187,7 @@ class NewLearning(BaseModel):
 @router.post("/learnings")
 def new_learning(req: NewLearning, uid: str = Depends(current_user)):
     learning_id = uuid.uuid4().hex[:12]
-    get_store().set(f"users/{uid}/learnings/{learning_id}", {"title": req.title, "created": time.time()})
+    get_store().set(f"users/{uid}/learnings/{learning_id}", {"uid": uid, "title": req.title, "created": time.time()})
     return {"id": learning_id, "title": req.title, "chapters": []}
 
 
@@ -164,8 +216,7 @@ def make_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
                     "places": places(x.get("blocks"), blocks)}
                    for x in found["lessons"][:8]]
         assert lessons
-        chapter = {"title": str(found["title"]), "lessons": lessons, "text": text,
-                   "type": content_type, "created": time.time()}
+        chapter = {"title": str(found["title"]), "type": content_type, "created": time.time()}
     except Exception as error:
         raise HTTPException(502, "Couldn't read the lessons. Try again.") from error
     chapter_id = uuid.uuid4().hex[:12]
@@ -174,8 +225,9 @@ def make_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
     saved.write_bytes(data)
     path = chapter_path(uid, learning_id, chapter_id)
     get_store().set(path, chapter)
-    get_store().set(f"{path}/extra/blocks", {"blocks": blocks})
-    return public(chapter_id, chapter)
+    get_store().set(f"{path}/extra/blocks", {**owner(uid, learning_id, chapter_id), "blocks": blocks})
+    save_lessons(uid, learning_id, chapter_id, lessons, text, {}, {})
+    return public(chapter_id, {**chapter, "lessons": lessons})
 
 
 @router.post("/learnings/{learning_id}/chapters")
@@ -226,13 +278,14 @@ def game(learning_id: str, chapter_id: str, number: int, req: Build,
         user = (f"Make a SHORT game (2 to 3 minutes, 3 rounds) for this ONE concept, at "
                 f"{lesson['level']} difficulty. Send {{type:\"done\"}} after the third round.\n"
                 f"CONCEPTS:\n{json.dumps([{'id': str(number), **lesson}])}\n\n"
-                f"<chapter>\n{chapter['text']}\n</chapter>")
+                f"<chapter>\n{chapter_text(path)}\n</chapter>")
         if req.error and saved:
             user += (f"\n\nYour game below crashed with this error: {req.error}\n"
                      f"Fix it and every similar bug. Reply with the whole file.\n{saved}")
         reply = model_call(GAME_MODEL, GAME_PROMPT, user, reasoning_effort="none", max_tokens=32000)
         saved = unfence(reply.replace("<!doctype", "<!DOCTYPE"), "<!DOCTYPE", "</html>")
-        store.set(f"{path}/games/{number}", {"html": saved})
+        store.set(f"{path}/games/{number}",
+                  {**owner(uid, learning_id, chapter_id), "lesson": number, "html": saved})
     html, found = re.subn(r"<head[^>]*>", lambda m: m.group(0) + GUARD, saved, count=1)
     return {"html": html if found else GUARD + saved}
 
@@ -240,5 +293,5 @@ def game(learning_id: str, chapter_id: str, number: int, req: Build,
 @router.post("/learnings/{learning_id}/chapters/{chapter_id}/lessons/{number}/done")
 def done(learning_id: str, chapter_id: str, number: int, uid: str = Depends(current_user)):
     path, _ = load_chapter(uid, learning_id, chapter_id, number)
-    get_store().set(path, {"done": {str(number): True}})
+    get_store().set(f"{path}/lessons/{number}", {"done": True, "doneAt": time.time()})
     return {}

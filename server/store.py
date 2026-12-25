@@ -81,5 +81,7 @@ def get_store():
 
 
 def spend(uid: str, what: str) -> None:
-    if get_store().bump(f"users/{uid}/usage/{date.today()}", what) > DAILY_LIMITS[what]:
+    store, path = get_store(), f"users/{uid}/usage/{date.today()}"
+    store.set(path, {"uid": uid})
+    if store.bump(path, what) > DAILY_LIMITS[what]:
         raise HTTPException(429, f"You've reached today's limit for {what}. Come back tomorrow.")
