@@ -34,7 +34,11 @@ function crop(element, [x1, y1, x2, y2]) {
   const canvas = document.createElement("canvas");
   canvas.width = sw * scale;
   canvas.height = sh * scale;
-  canvas.getContext("2d").drawImage(element, x1 * width, y1 * height, sw, sh, 0, 0, canvas.width, canvas.height);
+  const pen = canvas.getContext("2d");
+  // JPEG has no see-through: without a white sheet, a transparent PNG turns black.
+  pen.fillStyle = "#fff";
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.drawImage(element, x1 * width, y1 * height, sw, sh, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
