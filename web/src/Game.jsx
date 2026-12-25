@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
+import Confetti from "./Confetti.jsx";
 import Explain from "./Explain.jsx";
+import Waiting from "./Waiting.jsx";
 
-export default function Game({ learningId, chapter, number, done, onDone, onBack }) {
+export default function Game({ learningId, chapter, number, done, onDone, onBack, onNext }) {
+  const [party, setParty] = useState(false);
+  const replay = useRef(done); // no new points for a level finished earlier
   const lesson = chapter.lessons[number];
   const url = `/api/learnings/${learningId}/chapters/${chapter.id}/lessons/${number}/game`;
   const frame = useRef(null);
@@ -31,7 +35,10 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
       if (event.source !== frame.current?.contentWindow) return;
       const message = event.data || {};
       if (message.type === "question") setQuestion(String(message.text).slice(0, 600));
-      if (message.type === "done") onDone();
+      if (message.type === "done") {
+        setParty(true);
+        onDone();
+      }
       // Two automatic fixes at most, so a bad game can't loop and spend credits.
       if (message.type === "error" && fixes.current < 2) {
         fixes.current += 1;
@@ -50,12 +57,24 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
         {done && <span className="star" title="Completed">★</span>}
       </div>
       <Explain question={question || lesson.must_understand} />
-      {status && <p className="status" role="status">{status}</p>}
-      {!status && <p className="hint">{lesson.must_understand}</p>}
+      {!game && <Waiting message={status.startsWith("Making") ? "" : status} />}
+      {game && <p className="hint">{lesson.must_understand}</p>}
       {game && (
         <iframe ref={frame} key={game.key} srcDoc={game.html} sandbox="allow-scripts" title={lesson.name} />
       )}
-      {done && <button className="next" onClick={onBack}>Lesson done! Back to the map →</button>}
+      {done && !party && <button className="next" onClick={onNext || onBack}>{onNext ? "Next level →" : "Back to the map →"}</button>}
+      {party && (
+        <div className="sheet-back">
+          <Confetti />
+          <div className="sheet win" role="dialog" aria-label="Level complete">
+            <div className="trophy" aria-hidden="true">🏆</div>
+            <h3>Level complete!</h3>
+            <p>{replay.current ? "Nice replay" : "+10 points"} · {lesson.name}</p>
+            <button className="primary" autoFocus onClick={onNext || onBack}>{onNext ? "Next level →" : "See your path →"}</button>
+            <button className="quiet" onClick={() => setParty(false)}>Stay here</button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

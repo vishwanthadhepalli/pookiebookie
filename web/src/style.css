@@ -55,3 +55,37 @@ iframe { flex: 1; min-height: 0; width: 100%; border: 1px solid #2b3263; border-
 .level.easy { background: #b8ffe8; }
 .level.medium { background: #ffd166; }
 .level.hard { background: #ff9bb0; }
+
+/* ---------- motion and feedback ---------- */
+button, .upload { transition: transform 0.12s, filter 0.12s; }
+button:not(:disabled):hover, .upload:hover { filter: brightness(1.15); }
+button:not(:disabled):active, .upload:active { transform: scale(0.95); }
+/* "backwards": a transform left behind would trap the fixed-position cards inside their parent. */
+main > * { animation: rise 0.35s backwards; }
+.map li { animation: rise 0.4s backwards; animation-delay: calc(var(--i) * 70ms); }
+.upload.over { outline: 3px dashed #ffd166; transform: scale(1.03); }
+.upload-wait { height: 260px; display: flex; flex-direction: column; margin-top: 10px; }
+.rank { display: grid; grid-template-columns: 1fr auto; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(120deg, #3a2f73, #2b3263); }
+.rank small { grid-column: 1 / -1; color: #b9bfe8; }
+.sheet-back { position: fixed; inset: 0; z-index: 10; background: #070918bb; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 430px; padding: 20px; border-radius: 22px 22px 0 0; background: #1b2147; text-align: center; animation: slide 0.25s both; }
+.sheet h3 { font-size: 20px; margin: 6px 0; }
+.sheet p { color: #b9bfe8; margin-bottom: 14px; }
+.sheet .primary { border: 0; font-size: 16px; }
+.sheet .quiet { background: none; margin-top: 6px; color: #b9bfe8; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; border-radius: 6px; padding: 1px 8px; color: #10142b; }
+.win { position: relative; z-index: 2; }
+.trophy { font-size: 56px; animation: bounce 0.9s ease-in-out infinite alternate; }
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; animation: fall linear 2 both; }
+.waiting { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 14px; gap: 4px; }
+.waiting p { color: #ffd166; font-weight: 600; }
+.waiting small { color: #b9bfe8; }
+.mascot { font-size: 54px; animation: bounce 0.7s ease-in-out infinite alternate; }
+.bubbles { position: relative; flex: 1; width: 100%; min-height: 90px; }
+.bubbles button { position: absolute; background: none; font-size: 38px; padding: 4px; touch-action: manipulation; animation: bounce 1.6s ease-in-out infinite alternate, rise 0.3s; }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes slide { from { translate: 0 100%; } }
+@keyframes bounce { to { translate: 0 -10px; } }
+@keyframes fall { to { translate: 0 105vh; rotate: 720deg; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .confetti { display: none; } }

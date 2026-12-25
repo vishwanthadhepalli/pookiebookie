@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 import LessonMap from "./LessonMap.jsx";
+import Waiting from "./Waiting.jsx";
 
 export default function Learning({ learning, onBack, onChapter, onPlay }) {
   const [chapterId, setChapterId] = useState(null);
@@ -13,10 +14,17 @@ export default function Learning({ learning, onBack, onChapter, onPlay }) {
 
   useEffect(() => { api("/api/languages").then(setLanguages).catch(() => {}); }, []);
 
-  async function upload(event) {
-    const file = event.target.files[0];
-    event.target.value = "";
+  const [over, setOver] = useState(false);
+
+  function drop(event) {
+    event.preventDefault();
+    setOver(false);
+    if (!uploading) upload(event.dataTransfer.files[0]);
+  }
+
+  async function upload(file) {
     if (!file) return;
+    if (!["application/pdf", "image/jpeg", "image/png"].includes(file.type)) return setStatus("Use a PDF, JPG or PNG.");
     setUploading(true);
     setStatus("Reading your pages and drawing the path… this can take a minute.");
     try {
@@ -40,9 +48,10 @@ export default function Learning({ learning, onBack, onChapter, onPlay }) {
       <h2>{learning.title}</h2>
       <Bar label="This Learning" {...count(learning.chapters)} />
 
-      <label className={"primary upload" + (uploading ? " busy" : "")}>
-        {uploading ? "Working…" : "＋ Add a chapter (PDF or photo)"}
-        <input type="file" accept="application/pdf,image/jpeg,image/png" onChange={upload} disabled={uploading} />
+      <label className={"primary upload" + (uploading ? " busy" : "") + (over ? " over" : "")}
+             onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
+        {uploading ? "Working…" : over ? "Drop it here!" : "＋ Add a chapter (PDF or photo)"}
+        <input type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => { upload(e.target.files[0]); e.target.value = ""; }} disabled={uploading} />
       </label>
       <label className="book-language">
         Book is in
@@ -50,7 +59,8 @@ export default function Learning({ learning, onBack, onChapter, onPlay }) {
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
       </label>
-      {status && <p className="status" role="status">{status}</p>}
+      {status && !uploading && <p className="status" role="status">{status}</p>}
+      {uploading && <div className="upload-wait"><Waiting message={status} /></div>}
 
       {chapter ? (
         <>

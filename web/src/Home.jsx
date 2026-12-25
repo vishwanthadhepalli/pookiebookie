@@ -2,11 +2,16 @@ import { useState } from "react";
 import { post } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 
+const RANKS = [[0, "🌱 Sprout"], [50, "📗 Reader"], [150, "🧭 Explorer"], [300, "🦉 Scholar"], [600, "🚀 Master"]];
+
 export default function Home({ user, learnings, onOpen, onCreated, onSignOut }) {
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const all = count(learnings.flatMap((l) => l.chapters));
+  const points = all.done * 10;
+  const rank = RANKS.findLastIndex(([need]) => points >= need);
+  const ahead = RANKS[rank + 1];
 
   async function create(event) {
     event.preventDefault();
@@ -27,6 +32,11 @@ export default function Home({ user, learnings, onOpen, onCreated, onSignOut }) 
           <small>{user.email || "Guest on this device"}</small>
         </div>
         {!user.local && <button onClick={onSignOut}>Sign out</button>}
+      </div>
+      <div className="rank">
+        <strong>{RANKS[rank][1]}</strong>
+        <span>⭐ {points} points</span>
+        <small>{ahead ? `${ahead[0] - points} points to ${ahead[1]}` : "Top rank reached!"}</small>
       </div>
       <Bar label="All your learning" {...all} />
 

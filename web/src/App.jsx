@@ -50,8 +50,10 @@ export default function App() {
   }, [learningId, playing, change]);
 
   if (chapter) {
-    return <Game learningId={learningId} chapter={chapter} number={playing.number}
-                 done={!!chapter.done[playing.number]} onDone={finish} onBack={() => setPlaying(null)} />;
+    const next = playing.number + 1;
+    return <Game key={`${chapter.id}-${playing.number}`} learningId={learningId} chapter={chapter} number={playing.number}
+                 done={!!chapter.done[playing.number]} onDone={finish} onBack={() => setPlaying(null)}
+                 onNext={next < chapter.lessons.length ? () => setPlaying({ chapterId: chapter.id, number: next }) : null} />;
   }
 
   return (

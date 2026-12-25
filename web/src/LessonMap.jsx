@@ -1,9 +1,19 @@
+import { useEffect, useRef, useState } from "react";
+
 const STEP = 120;
 const X = [50, 76, 50, 24]; // percent across, so the path winds
 
 export default function LessonMap({ chapter, onPlay }) {
   const done = chapter.lessons.map((_, i) => !!chapter.done[i]);
   const here = done.indexOf(false); // first lesson not finished
+  const [picked, setPicked] = useState(null);
+  const current = useRef(null);
+  useEffect(() => {
+    setPicked(null);
+    // Bring "You are here" into view once you are past the start.
+    if (here > 0) current.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [chapter.id]);
+  const chosen = chapter.lessons[picked];
   const height = chapter.lessons.length * STEP;
   const point = (i) => [X[i % X.length], i * STEP + STEP / 2];
   const path = chapter.lessons.map((_, i) => {
@@ -23,8 +33,8 @@ export default function LessonMap({ chapter, onPlay }) {
           const [x, y] = point(i);
           const state = done[i] ? "done" : i === here ? "here" : "ahead";
           return (
-            <li key={i} className={state} style={{ left: `${x}%`, top: y }}>
-              <button onClick={() => onPlay(i)} title={lesson.must_understand}
+            <li key={i} ref={i === here ? current : null} className={state} style={{ left: `${x}%`, top: y, "--i": i }}>
+              <button onClick={() => setPicked(i)}
                       aria-label={`Lesson ${i + 1}: ${lesson.name}${done[i] ? ", completed" : ""}`}>
                 {done[i] ? "★" : i + 1}
               </button>
@@ -36,6 +46,20 @@ export default function LessonMap({ chapter, onPlay }) {
         })}
       </ol>
       {here === -1 && <p className="status">Chapter complete! 🎉</p>}
+      {chosen && (
+        <div className="sheet-back" onClick={() => setPicked(null)}>
+          <div className="sheet" role="dialog" aria-label={chosen.name} onClick={(e) => e.stopPropagation()}
+               onKeyDown={(e) => e.key === "Escape" && setPicked(null)}>
+            <small className={"tag level " + chosen.level}>{chosen.level}</small>
+            <h3>{picked + 1}. {chosen.name}</h3>
+            <p>{chosen.must_understand}</p>
+            <button className="primary" autoFocus onClick={() => onPlay(picked)}>
+              {done[picked] ? "↻ Play again" : "▶ Play level"}
+            </button>
+            <button className="quiet" onClick={() => setPicked(null)}>Not now</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
