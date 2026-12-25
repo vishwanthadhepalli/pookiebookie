@@ -113,3 +113,27 @@ main > * { animation: rise 0.35s backwards; }
 .along li.on button { border-color: #ffd166; background: #3a2f73; transform: scale(1.02); }
 .along .primary { border: 0; }
 .along-wait { height: 220px; display: flex; flex-direction: column; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+.choices button span { display: block; font-size: 24px; }
+.choices button small { display: block; font-weight: 400; font-size: 11px; color: #b9bfe8; }
+.choices button.on { background: #ffd166; color: #10142b; }
+.comic { display: grid; gap: 8px; margin-bottom: 10px; }
+.panel { display: block; width: 100%; padding: 8px; border: 3px solid #fff; border-radius: 12px; background: #2b3263; animation: rise 0.4s backwards; animation-delay: calc(var(--i) * 150ms); }
+.panel.on { border-color: #ffd166; }
+.who { display: flex; align-items: flex-end; gap: 8px; }
+.side1 .who { flex-direction: row-reverse; }
+.bubble { flex: 1; background: #fff; color: #10142b; border-radius: 14px; padding: 8px 10px; text-align: left; font-weight: 500; }
+.bubble b { display: block; font-size: 11px; color: #ef476f; }
+.friend { width: 64px; height: 64px; flex: none; }
+.friend.talking { animation: bounce 0.35s ease-in-out infinite alternate; }
+.friend.talking .mouth { animation: talk 0.25s ease-in-out infinite alternate; transform-origin: 50px 60px; }
+@keyframes talk { to { transform: scaleY(2.2); } }
+.diagram { display: block; width: 100%; max-height: 220px; object-fit: contain; margin-bottom: 6px; }
+.stage { background: linear-gradient(#232a5c, #10142b); border-radius: 14px; padding: 8px; }
+.backdrop { height: 150px; display: grid; place-items: center; font-size: 60px; }
+.cast { display: flex; justify-content: space-between; padding: 0 12px; }
+.cast .friend { width: 84px; height: 84px; }
+.subtitle { min-height: 64px; padding: 10px 4px; text-align: center; font-size: 16px; }
+.timeline { display: flex; gap: 4px; margin-bottom: 10px; }
+.timeline button { flex: 1; height: 10px; padding: 0; }
+.timeline button.seen { background: #ffd166; }

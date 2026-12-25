@@ -1,60 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
+import Story from "./Story.jsx";
+import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 
-// Picture cards for a highlighted part, read aloud one by one.
+const CHOICES = [["cards", "📇", "Cards", "Quick picture notes"], ["comic", "💬", "Comic", "Two friends explain it"], ["video", "🎬", "Video", "Watch and listen"]];
+
+// What to make from a highlighted part: cards, a comic or a video.
 export default function ReadAlong({ image, onClose }) {
   const [languages, setLanguages] = useState({});
   const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
-  const [result, setResult] = useState(null);
+  const [choice, setChoice] = useState(null);
+  const [made, setMade] = useState({}); // results by style and language, so switching costs nothing
   const [error, setError] = useState("");
-  const [active, setActive] = useState(-1);
-  const audio = useRef(null);
-  const run = useRef(0); // bumping it stops whatever is playing
+  const voice = useVoice(language, setError);
+  const style = choice && (choice === "cards" ? "cards" : "story");
+  const result = made[style + language];
+  const asked = useRef(new Set());
 
   useEffect(() => { fetch("/api/languages").then((r) => r.json()).then(setLanguages).catch(() => {}); }, []);
 
-  function stop() {
-    run.current += 1;
-    audio.current?.pause();
-    setActive(-1);
-  }
-
   useEffect(() => {
-    let current = true;
-    stop();
-    setResult(null);
+    voice.stop();
     setError("");
-    post("/api/visualise", { image, language })
-      .then((data) => current && setResult(data))
-      .catch((e) => current && setError(e.message));
-    return () => { current = false; run.current += 1; audio.current?.pause(); };
-  }, [image, language]);
+    const key = style + language;
+    if (!style || made[key] || asked.current.has(key)) return;
+    asked.current.add(key);
+    post("/api/visualise", { image, language, style })
+      .then((data) => setMade((all) => ({ ...all, [key]: data })))
+      .catch((e) => { asked.current.delete(key); setError(e.message); setChoice(null); });
+  }, [choice, language]);
 
-  async function play(from, to) {
-    stop();
-    const mine = run.current;
-    try {
-      for (let i = from; i <= to && mine === run.current; i++) {
-        setActive(i);
-        const card = result.cards[i];
-        const { audio: data } = await post("/api/speak", { text: `${card.heading}. ${card.line}`, language });
-        if (mine !== run.current) return;
-        audio.current = new Audio("data:audio/mpeg;base64," + data);
-        await audio.current.play();
-        await new Promise((done) => { audio.current.onended = audio.current.onpause = done; });
-      }
-      if (mine === run.current) setActive(-1);
-    } catch (e) {
-      setError(e.message);
-      setActive(-1);
-    }
-  }
+  const cards = style === "cards" && result?.cards;
+  const playCards = () => voice.play(cards.map((c) => ({ text: `${c.heading}. ${c.line}` })));
 
   return (
     <div className="along" role="dialog" aria-label="Explanation">
       <div className="top">
-        <strong>{result?.title || "Making your picture…"}</strong>
+        <strong>{result?.title || (choice ? "Making it…" : "How do you want to learn this?")}</strong>
         <select aria-label="Language" value={language}
                 onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
@@ -62,14 +45,23 @@ export default function ReadAlong({ image, onClose }) {
         <button onClick={onClose} aria-label="Close explanation">✕</button>
       </div>
       <img src={image} alt="The part you highlighted" />
+      <div className="choices">
+        {CHOICES.map(([id, icon, name, about]) => (
+          <button key={id} className={choice === id ? "on" : ""} aria-pressed={choice === id}
+                  onClick={() => { voice.stop(); setError(""); setChoice(id); }}>
+            <span aria-hidden="true">{icon}</span>{name}
+            {!choice && <small>{about}</small>}
+          </button>
+        ))}
+      </div>
       {error && <p className="status" role="alert">{error}</p>}
-      {!result && !error && <div className="along-wait"><Waiting message="Looking at your highlight…" /></div>}
-      {result && (
+      {choice && !result && <div className="along-wait"><Waiting message="Looking at your highlight…" /></div>}
+      {cards && (
         <>
           <ol>
-            {result.cards.map((card, i) => (
-              <li key={i} className={i === active ? "on" : ""} style={{ "--i": i }}>
-                <button onClick={() => play(i, i)}>
+            {cards.map((card, i) => (
+              <li key={i} className={i === voice.active ? "on" : ""} style={{ "--i": i }}>
+                <button onClick={() => voice.play([{ text: `${card.heading}. ${card.line}` }], i)}>
                   <span aria-hidden="true">{card.icon}</span>
                   <strong>{card.heading}</strong>
                   <small>{card.line}</small>
@@ -77,11 +69,12 @@ export default function ReadAlong({ image, onClose }) {
               </li>
             ))}
           </ol>
-          <button className="primary" onClick={() => (active < 0 ? play(0, result.cards.length - 1) : stop())}>
-            {active < 0 ? "▶ Read along" : "⏸ Stop"}
+          <button className="primary" onClick={() => (voice.active < 0 ? playCards() : voice.stop())}>
+            {voice.active < 0 ? "▶ Read along" : "⏸ Stop"}
           </button>
         </>
       )}
+      {style === "story" && result && <Story key={choice + language} kind={choice} story={result} voice={voice} />}
     </div>
   );
 }
