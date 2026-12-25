@@ -1,0 +1,45 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #10142b; color: #fff; font: 15px/1.4 system-ui, sans-serif; }
+main { max-width: 430px; margin: 0 auto; padding: 16px; }
+header { text-align: center; margin-bottom: 14px; }
+h1 { color: #ffd166; font-size: 28px; }
+h2 { font-size: 19px; margin: 18px 0 8px; }
+button, select { font: 600 14px system-ui; border: 0; border-radius: 10px; padding: 9px 14px; }
+button { background: #2b3263; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.5; }
+.upload { display: block; text-align: center; background: #ef476f; padding: 13px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+.upload:focus-within { outline: 3px solid #ffd166; }
+.upload.busy { opacity: 0.6; }
+.upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.status { text-align: center; color: #ffd166; padding: 10px 0; }
+.bar { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin-top: 12px; font-weight: 600; }
+progress { grid-column: 1 / -1; width: 100%; height: 12px; appearance: none; border: 0; border-radius: 9px; overflow: hidden; background: #2b3263; }
+progress::-webkit-progress-bar { background: #2b3263; }
+progress::-webkit-progress-value { background: #06d6a0; transition: width 0.6s; }
+progress::-moz-progress-bar { background: #06d6a0; }
+nav { display: flex; gap: 8px; overflow-x: auto; margin-top: 14px; }
+nav button { white-space: nowrap; }
+nav button.on { background: #ffd166; color: #10142b; }
+.map { position: relative; margin-top: 12px; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map path { fill: none; stroke: #6c74b8; stroke-width: 5; stroke-dasharray: 2 10; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.map ol { list-style: none; }
+.map li { position: absolute; transform: translate(-50%, -29px); width: 150px; text-align: center; }
+.map li button { width: 58px; height: 58px; border-radius: 50%; font-size: 20px; border: 4px solid #6c74b8; }
+.map li.done button { background: #06d6a0; border-color: #b8ffe8; color: #10142b; }
+.map li.here button { background: #ffd166; border-color: #fff; color: #10142b; animation: pulse 1.4s infinite; }
+.map li span { display: block; font-size: 13px; margin-top: 4px; background: #10142bdd; border-radius: 6px; }
+.map li em { position: absolute; top: -18px; left: 0; right: 0; font: 700 12px system-ui; color: #ffd166; }
+.map .status { position: absolute; bottom: -30px; width: 100%; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px #ffd16633; } }
+@media (prefers-reduced-motion: reduce) { .map li.here button { animation: none; } }
+.play { height: 100dvh; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+.top { display: flex; align-items: center; gap: 10px; }
+.top strong { flex: 1; }
+.star { color: #06d6a0; font-size: 22px; }
+.voice { display: flex; gap: 8px; justify-content: center; }
+.voice button { background: #ef476f; }
+.said { max-height: 90px; overflow: auto; }
+.hint { font-size: 13px; color: #b9bfe8; text-align: center; }
+iframe { flex: 1; min-height: 0; width: 100%; border: 1px solid #2b3263; border-radius: 16px; }
+.next { background: #06d6a0; color: #10142b; }

@@ -52,7 +52,7 @@ addEventListener("message", (e) => {
 const lang = document.getElementById("lang"), btn = document.getElementById("explain"), said = document.getElementById("said");
 let audio = null;
 function stop() { audio?.pause(); audio = null; }
-fetch("api/languages").then((r) => r.json()).then((list) => {
+fetch("/api/languages").then((r) => r.json()).then((list) => {
   for (const [code, name] of Object.entries(list)) lang.add(new Option(name, code));
   lang.value = localStorage.getItem("lang") || "ta-IN";
 });
@@ -62,7 +62,7 @@ btn.onclick = async () => {
   stop(); btn.disabled = true; said.textContent = "Thinking…";
   const asked = question;
   try {
-    const res = await fetch("api/explain", { method: "POST", headers: { "Content-Type": "application/json" },
+    const res = await fetch("/api/explain", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: asked, language: lang.value }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail);

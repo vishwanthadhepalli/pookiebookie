@@ -1,9 +1,7 @@
-"""Local server: the games, plus /api/explain (colloquial explanation, spoken).
+"""Local server: the app, chapters, games and spoken explanations.
 
-Run: .venv/bin/uvicorn server.main:app --port 8791
+Build the app first (cd web && npm run build). Run: .venv/bin/uvicorn server.main:app --port 8791
 """
-import os
-import re
 from pathlib import Path
 
 import httpx
@@ -11,6 +9,9 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from server import chapters
+from server.llm import load_key
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://api.sarvam.ai"
@@ -40,16 +41,7 @@ GAME_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-in
 
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
-
-
-def load_key() -> str:
-    key = os.environ.get("SARVAM_API_KEY", "")
-    if not key:
-        match = re.search(r"^SARVAM_API_KEY=(\S+)", (ROOT / ".env").read_text(), re.M)
-        key = match.group(1).strip("\"'") if match else ""
-    if not key:
-        raise HTTPException(500, "SARVAM_API_KEY is missing")
-    return key
+app.include_router(chapters.router)
 
 
 async def sarvam(client: httpx.AsyncClient, path: str, body: dict) -> dict:
@@ -98,11 +90,13 @@ def languages():
 @app.middleware("http")
 async def lock_generated_games(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/generated/"):
+    path = request.url.path
+    if path.startswith("/games/generated/") or path.endswith("/game.html"):
         response.headers["Content-Security-Policy"] = GAME_CSP
     response.headers["Cache-Control"] = "no-store"
     return response
 
 
-# Only games/ is served, so .env is never reachable.
-app.mount("/", StaticFiles(directory=ROOT / "games", html=True), name="games")
+# Only these two folders are served, so .env is never reachable.
+app.mount("/games", StaticFiles(directory=ROOT / "games", html=True), name="games")
+app.mount("/", StaticFiles(directory=ROOT / "web" / "dist", html=True, check_dir=False), name="app")
