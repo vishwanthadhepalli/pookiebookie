@@ -31,7 +31,7 @@ def split_pdf(data: bytes) -> list[bytes]:
     return parts
 
 
-def parse_one(client: httpx.Client, data: bytes, content_type: str, language: str) -> str:
+def parse_one(client: httpx.Client, data: bytes, content_type: str, language: str) -> tuple[str, list]:
     job = client.post(f"{BASE}/parse", files={"file": (f"page.{TYPES[content_type]}", data, content_type)},
                       data={"language": language, "output_format": "md"})
     job.raise_for_status()
@@ -46,14 +46,26 @@ def parse_one(client: httpx.Client, data: bytes, content_type: str, language: st
         time.sleep(3)
     if status not in ("completed", "partially_completed"):
         raise RuntimeError(f"Document AI job {status}")
+    results = client.get(f"{BASE}/{job_id}/results").raise_for_status().json()
+    blocks = [{"page": page["page_num"], "box": [round(v, 4) for v in block["bbox_norm"]],
+               "text": block.get("text") or ""}
+              for doc in results["documents"] for page in doc["pages"]
+              for block in sorted(page["blocks"], key=lambda b: b.get("reading_order") or 0)]
     url = client.get(f"{BASE}/{job_id}/download-url").raise_for_status().json()["url"]
     # The download link is pre-signed: don't send our key to it.
     archive = zipfile.ZipFile(io.BytesIO(httpx.get(url, timeout=60).raise_for_status().content))
-    return "\n".join(archive.read(n).decode() for n in sorted(archive.namelist()) if n.endswith(".md"))
+    markdown = "\n".join(archive.read(n).decode() for n in sorted(archive.namelist()) if n.endswith(".md"))
+    return markdown, blocks
 
 
-def read_document(data: bytes, content_type: str, language: str) -> str:
+def read_document(data: bytes, content_type: str, language: str) -> tuple[str, list]:
+    """The chapter as Markdown, and its text blocks with page numbers and boxes (0 to 1)."""
     parts = split_pdf(data) if content_type == "application/pdf" else [data]
     with httpx.Client(headers={"api-subscription-key": load_key()}, timeout=60) as client:
-        text = "\n".join(parse_one(client, part, content_type, language) for part in parts)
-    return re.sub(r"data:image/[^)\"'\s]+", "", text)  # drop embedded pictures
+        results = [parse_one(client, part, content_type, language) for part in parts]
+    for i, (_, blocks) in enumerate(results):
+        for block in blocks:
+            block["page"] += i * PAGES_PER_JOB  # page numbers restart in each part
+    text = "\n".join(markdown for markdown, _ in results)
+    text = re.sub(r"data:image/[^)\"'\s]+", "", text)  # drop embedded pictures
+    return text, [block for _, blocks in results for block in blocks]

@@ -72,7 +72,7 @@ export default function Learning({ learning, onBack, onChapter, onPlay }) {
             ))}
           </nav>
           <Bar label={chapter.title} {...count([chapter])} />
-          <LessonMap chapter={chapter} onPlay={(number) => onPlay(chapter.id, number)} />
+          <LessonMap learningId={learning.id} chapter={chapter} onPlay={(number) => onPlay(chapter.id, number)} />
         </>
       ) : (
         <p className="status">Add a chapter to see its path of levels.</p>

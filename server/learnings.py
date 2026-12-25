@@ -8,6 +8,7 @@ import time
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -15,7 +16,7 @@ from server.auth import current_user
 from server.docai import TYPES, read_document
 from server.llm import GAME_PROMPT, LESSONS_PROMPT, chat, unfence
 from server.prism import is_study_material
-from server.store import get_store, spend
+from server.store import data_dir, get_store, spend
 
 GAME_MODEL = "deepseekv4.1-flash-1214"  # fastest and cheapest that worked in testing
 MAX_UPLOAD, MAX_CHARS = 15_000_000, 80_000
@@ -49,6 +50,17 @@ def load_chapter(uid: str, learning_id: str, chapter_id: str, number: int) -> tu
 def public(chapter_id: str, chapter: dict) -> dict:
     return {"id": chapter_id, "title": chapter["title"], "lessons": chapter["lessons"],
             "done": chapter.get("done", {})}
+
+
+def file_of(uid: str, chapter_id: str):
+    """Where the uploaded page or PDF is kept (a mounted bucket on Cloud Run)."""
+    return data_dir() / "files" / uid / chapter_id
+
+
+def places(numbers, blocks: list) -> list:
+    """Turn the model's block numbers into page boxes, ignoring ones that don't exist."""
+    picked = [n for n in numbers if isinstance(n, int) and 0 <= n < len(blocks)] if isinstance(numbers, list) else []
+    return [{"page": blocks[n]["page"], "box": blocks[n]["box"]} for n in picked[:6]]
 
 
 def model_call(*args, **kwargs) -> str:
@@ -98,7 +110,7 @@ def make_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
         raise HTTPException(404, "not found")
     spend(uid, "chapters")
     try:
-        text = read_document(data, content_type, language)
+        text, blocks = read_document(data, content_type, language)
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
     except Exception as error:
@@ -109,18 +121,23 @@ def make_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
         raise HTTPException(400, "Too long. Upload one chapter at a time.")
     if not is_study_material(text):
         raise HTTPException(400, "That doesn't look like study material. Try a textbook page.")
-    reply = model_call("sarvam-105b", LESSONS_PROMPT, text, max_tokens=6000)
+    numbered = "\n".join(f"[{i}] {b['text']}" for i, b in enumerate(blocks))
+    reply = model_call("sarvam-105b", LESSONS_PROMPT, numbered, reasoning_effort="none", max_tokens=6000)
     try:
         found = json.loads(unfence(reply, "{", "}"))
         lessons = [{"name": str(x["name"]), "must_understand": str(x["must_understand"]),
-                    "level": x.get("level") if x.get("level") in LEVELS else "medium"}
+                    "level": x.get("level") if x.get("level") in LEVELS else "medium",
+                    "places": places(x.get("blocks"), blocks)}
                    for x in found["lessons"][:8]]
         assert lessons
         chapter = {"title": str(found["title"]), "lessons": lessons, "text": text,
-                   "created": time.time()}
+                   "type": content_type, "created": time.time()}
     except Exception as error:
         raise HTTPException(502, "Couldn't read the lessons. Try again.") from error
     chapter_id = uuid.uuid4().hex[:12]
+    saved = file_of(uid, chapter_id)
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_bytes(data)
     get_store().set(chapter_path(uid, learning_id, chapter_id), chapter)
     return public(chapter_id, chapter)
 
@@ -139,6 +156,15 @@ async def upload(learning_id: str, request: Request, language: str = "en-IN",
     return await run_in_threadpool(make_chapter, uid, learning_id, data, content_type, language)
 
 
+@router.get("/learnings/{learning_id}/chapters/{chapter_id}/file")
+def book_file(learning_id: str, chapter_id: str, uid: str = Depends(current_user)):
+    chapter = get_store().get(chapter_path(uid, learning_id, chapter_id))
+    saved = file_of(uid, chapter_id)
+    if not chapter or not saved.is_file():
+        raise HTTPException(404, "The original pages weren't saved for this chapter. Upload it again.")
+    return FileResponse(saved, media_type=chapter["type"])
+
+
 class Build(BaseModel):
     error: str = Field("", max_length=500)  # set when asking for a crash fix
 
@@ -151,7 +177,7 @@ def game(learning_id: str, chapter_id: str, number: int, req: Build,
     saved = (store.get(f"{path}/games/{number}") or {}).get("html")
     if not saved or req.error:
         spend(uid, "games")
-        lesson = chapter["lessons"][number]
+        lesson = {k: v for k, v in chapter["lessons"][number].items() if k != "places"}
         user = (f"Make a SHORT game (2 to 3 minutes, 3 rounds) for this ONE concept, at "
                 f"{lesson['level']} difficulty. Send {{type:\"done\"}} after the third round.\n"
                 f"CONCEPTS:\n{json.dumps([{'id': str(number), **lesson}])}\n\n"

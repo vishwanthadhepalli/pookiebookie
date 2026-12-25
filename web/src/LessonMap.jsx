@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
+import BookPart from "./BookPart.jsx";
+
 const STEP = 120;
 const X = [50, 76, 50, 24]; // percent across, so the path winds
 
-export default function LessonMap({ chapter, onPlay }) {
+export default function LessonMap({ learningId, chapter, onPlay }) {
+  const [reading, setReading] = useState(false);
   const done = chapter.lessons.map((_, i) => !!chapter.done[i]);
   const here = done.indexOf(false); // first lesson not finished
   const [picked, setPicked] = useState(null);
@@ -46,7 +49,10 @@ export default function LessonMap({ chapter, onPlay }) {
         })}
       </ol>
       {here === -1 && <p className="status">Chapter complete! 🎉</p>}
-      {chosen && (
+      {chosen && reading && (
+        <BookPart learningId={learningId} chapterId={chapter.id} lesson={chosen} onClose={() => setReading(false)} />
+      )}
+      {chosen && !reading && (
         <div className="sheet-back" onClick={() => setPicked(null)}>
           <div className="sheet" role="dialog" aria-label={chosen.name} onClick={(e) => e.stopPropagation()}
                onKeyDown={(e) => e.key === "Escape" && setPicked(null)}>
@@ -56,6 +62,9 @@ export default function LessonMap({ chapter, onPlay }) {
             <button className="primary" autoFocus onClick={() => onPlay(picked)}>
               {done[picked] ? "↻ Play again" : "▶ Play level"}
             </button>
+            {chosen.places?.length > 0 && (
+              <button className="book" onClick={() => setReading(true)}>📖 Book part</button>
+            )}
             <button className="quiet" onClick={() => setPicked(null)}>Not now</button>
           </div>
         </div>

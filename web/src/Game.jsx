@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
+import BookPart from "./BookPart.jsx";
 import Confetti from "./Confetti.jsx";
 import Explain from "./Explain.jsx";
 import Waiting from "./Waiting.jsx";
 
 export default function Game({ learningId, chapter, number, done, onDone, onBack, onNext }) {
   const [party, setParty] = useState(false);
+  const [reading, setReading] = useState(false);
   const replay = useRef(done); // no new points for a level finished earlier
   const lesson = chapter.lessons[number];
   const url = `/api/learnings/${learningId}/chapters/${chapter.id}/lessons/${number}/game`;
@@ -54,8 +56,10 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
       <div className="top">
         <button onClick={onBack}>← Map</button>
         <strong>{number + 1}. {lesson.name}</strong>
+        {lesson.places?.length > 0 && <button onClick={() => setReading(true)}>📖 Book part</button>}
         {done && <span className="star" title="Completed">★</span>}
       </div>
+      {reading && <BookPart learningId={learningId} chapterId={chapter.id} lesson={lesson} onClose={() => setReading(false)} />}
       <Explain question={question || lesson.must_understand} />
       {!game && <Waiting message={status.startsWith("Making") ? "" : status} />}
       {game && <p className="hint">{lesson.must_understand}</p>}

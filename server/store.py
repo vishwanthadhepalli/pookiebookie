@@ -68,12 +68,16 @@ class FirestoreStore:
         return self.get(path)[field]
 
 
+def data_dir() -> Path:
+    return Path(os.environ.get("DATA_DIR", ROOT / "data"))
+
+
 @lru_cache
 def get_store():
     project = os.environ.get("FIREBASE_PROJECT_ID")
     if project:
         return FirestoreStore(project)
-    return FileStore(Path(os.environ.get("DATA_DIR", ROOT / "data")))
+    return FileStore(data_dir())
 
 
 def spend(uid: str, what: str) -> None:

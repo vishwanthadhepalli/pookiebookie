@@ -7,5 +7,11 @@ export async function api(path, { headers, ...options } = {}) {
   return data;
 }
 
+export async function fetchFile(path) {
+  const res = await fetch(path, { headers: await authHeaders() });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Request failed (${res.status})`);
+  return res.blob();
+}
+
 export const post = (path, body, method = "POST") =>
   api(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
