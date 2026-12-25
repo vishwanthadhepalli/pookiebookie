@@ -4,7 +4,7 @@
 
 Built for the Sarvam Year-End Hackathon.
 
-**Live:** https://pookiebookie-997183100951.asia-south1.run.app (password protected)
+**Live demo:** https://pookiebookie-997183100951.asia-south1.run.app (password protected)
 
 ## What it does
 
@@ -70,7 +70,7 @@ This covers the maths of the hand-made sample game only.
 
 ## Deploy
 
-The app runs on Google Cloud Run (`asia-south1`), with keys in Secret Manager and saved games in a Cloud Storage bucket. To ship a new version of the existing service:
+The app runs on Google Cloud Run (`asia-south1`), with keys in Secret Manager and saved games in a Cloud Storage bucket. To ship a new version of an existing service:
 
 ```sh
 gcloud run deploy pookiebookie --source . --project YOUR_PROJECT_ID --region asia-south1
@@ -90,6 +90,7 @@ A public deployment should always set `APP_PASSWORD`, because every new game and
 ```
 server/    API, model prompts, chapters and games
 web/       React app: upload, lesson map, game screen
+Dockerfile Container used by Cloud Run
 games/     Hand-made sample game and a model comparison page
 scripts/   Generate games from a PDF with several models
 ```
