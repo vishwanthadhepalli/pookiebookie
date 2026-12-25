@@ -17,7 +17,8 @@ Built for the Sarvam Year-End Hackathon.
 7. **Check the book.** **Book part** opens your page with the lines behind the level highlighted.
 8. **Read along.** Drag over any part of a page, then choose picture cards, a comic or a narrated video.
 9. **Ask your doubt.** Speak a question about the highlighted part and hear the answer in your language.
-10. **Teach it back.** Explain a level aloud. It is compared with your book, and you earn up to three stars.
+10. **ReelLearn.** A whole chapter as a narrated, swipeable reel, with your book's figures and triangles drawn to scale.
+11. **Teach it back.** Explain a level aloud. It is compared with your book, and you earn up to three stars.
 
 ## How it works
 
@@ -76,9 +77,10 @@ Each user has daily limits: 5 chapters, 30 new games and 100 explanations.
 
 ```sh
 node --test games/trig-rescue/maths.test.js
+.venv/bin/python -m unittest discover tests
 ```
 
-This covers the maths of the hand-made sample game only.
+These cover the maths of the sample game and of the drawn triangles.
 
 ## Deploy
 

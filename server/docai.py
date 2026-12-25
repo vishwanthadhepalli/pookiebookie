@@ -48,7 +48,7 @@ def parse_one(client: httpx.Client, data: bytes, content_type: str, language: st
         raise RuntimeError(f"Document AI job {status}")
     results = client.get(f"{BASE}/{job_id}/results").raise_for_status().json()
     blocks = [{"page": page["page_num"], "box": [round(v, 4) for v in block["bbox_norm"]],
-               "text": block.get("text") or ""}
+               "text": block.get("text") or "", "tag": block.get("layout_tag") or ""}
               for doc in results["documents"] for page in doc["pages"]
               for block in sorted(page["blocks"], key=lambda b: b.get("reading_order") or 0)]
     url = client.get(f"{BASE}/{job_id}/download-url").raise_for_status().json()["url"]

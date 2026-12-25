@@ -27,9 +27,9 @@ export default function useVoice(language, onError) {
     try {
       for (let i = 0; i < lines.length && mine === run.current; i++) {
         setActive(offset + i);
-        const { text, voice = 0 } = lines[i];
+        const { text, voice = 0, load } = lines[i]; // `load` fetches speech that is already saved
         const key = language + voice + text;
-        if (!heard.current.has(key)) heard.current.set(key, (await post("/api/speak", { text, language, voice })).audio);
+        if (!heard.current.has(key)) heard.current.set(key, load ? await load() : (await post("/api/speak", { text, language, voice })).audio);
         if (mine !== run.current) return;
         audio.current.src = "data:audio/mpeg;base64," + heard.current.get(key);
         await audio.current.play();

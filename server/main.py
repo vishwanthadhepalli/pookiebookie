@@ -17,34 +17,15 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings
+from server import learnings, reel
 from server.auth import current_user
 from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
 from server.store import spend
+from server.voices import LANGUAGES, SECOND_VOICES
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://api.sarvam.ai"
-# language code -> (name for the prompt, bulbul voice).
-LANGUAGES = {
-    "ta-IN": ("Tamil", "nila_ta_customer"),
-    "en-IN": ("English", "roopa_en_conversational"),
-    "te-IN": ("Telugu", "kavitha_te_conversation"),
-    "kn-IN": ("Kannada", "chaitra_kn_conversation"),
-    "ml-IN": ("Malayalam", "anagha_ml_companion"),
-    "mr-IN": ("Marathi", "ishita_mr_conversational"),
-    "bn-IN": ("Bengali", "roopa_bn_conversational"),
-    "gu-IN": ("Gujarati", "pooja_gu_conversational"),
-    "pa-IN": ("Punjabi", "harpreet_pa_narration"),
-    "od-IN": ("Odia", "rashmita_or_companion"),
-    "hi-IN": ("Hindi", "kavya_hi_conversational"),
-}
-SECOND_VOICES = {
-    "ta-IN": "arun_ta_customer", "en-IN": "dev_en_conversational", "te-IN": "raviteja_te_narration",
-    "kn-IN": "chetan_kn_conversation", "ml-IN": "midhun_ml_companion", "mr-IN": "nilesh_mr_conversation",
-    "bn-IN": "arnab_bn_conversation", "gu-IN": "bhavik_gu_conversation", "pa-IN": "anand_pa_conversation",
-    "od-IN": "manas_or_customer", "hi-IN": "rahul_hi_conversational",
-}
 PROMPT = """A 15-year-old is playing a learning game and did not understand the task.
 Explain it in casual, everyday spoken {language}, like a friendly classmate, in {language} script.
 No formal or textbook words. Keep common English words such as angle, ladder, sin, tan as people say them.
@@ -58,6 +39,7 @@ GAME_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-in
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(","))
 app.include_router(learnings.router)
+app.include_router(reel.router)
 
 
 async def sarvam(client: httpx.AsyncClient, path: str, body: dict) -> dict:

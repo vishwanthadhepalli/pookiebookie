@@ -4,7 +4,7 @@ import { fetchFile } from "./api.js";
 import ReadAlong from "./ReadAlong.jsx";
 
 // Draws the pages a lesson comes from: PDF pages onto canvases, a photo as it is.
-async function drawPages(blob, numbers) {
+export async function drawPages(blob, numbers) {
   if (blob.type !== "application/pdf") {
     const image = new Image();
     image.src = URL.createObjectURL(blob);
@@ -27,7 +27,7 @@ async function drawPages(blob, numbers) {
 }
 
 // Cuts the dragged rectangle (in 0 to 1 units) out of the page, small enough to send.
-function crop(element, [x1, y1, x2, y2]) {
+export function crop(element, [x1, y1, x2, y2]) {
   const width = element.naturalWidth || element.width, height = element.naturalHeight || element.height;
   const [sw, sh] = [(x2 - x1) * width, (y2 - y1) * height];
   const scale = Math.min(1, 1100 / Math.max(sw, sh));

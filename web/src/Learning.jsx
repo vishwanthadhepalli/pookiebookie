@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 import BookPart from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
+import Reel from "./Reel.jsx";
 import Waiting from "./Waiting.jsx";
 
 export default function Learning({ learning, onBack, onChapter, onPlay, onScore }) {
@@ -17,6 +18,7 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
 
   const [over, setOver] = useState(false);
   const [reading, setReading] = useState(false);
+  const [reel, setReel] = useState(false);
 
   function drop(event) {
     event.preventDefault();
@@ -74,6 +76,8 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
             ))}
           </nav>
           <Bar label={chapter.title} {...count([chapter])} />
+          <button className="primary reel-button" onClick={() => setReel(true)}>🎞 ReelLearn · the whole chapter</button>
+          {reel && <Reel learningId={learning.id} chapterId={chapter.id} onClose={() => setReel(false)} />}
           <button className="read" onClick={() => setReading(true)}>📖 Read along with this chapter</button>
           {reading && <BookPart learningId={learning.id} chapterId={chapter.id} onClose={() => setReading(false)} />}
           <LessonMap learningId={learning.id} chapter={chapter} onPlay={(number) => onPlay(chapter.id, number)}
