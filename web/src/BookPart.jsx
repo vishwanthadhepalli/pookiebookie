@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { fetchFile } from "./api.js";
+import { api, fetchFile } from "./api.js";
 import ReadAlong from "./ReadAlong.jsx";
 
 // Draws the pages a lesson comes from: PDF pages onto canvases, a photo as it is.
@@ -28,6 +28,7 @@ export async function drawPages(blob, numbers) {
 
 // Cuts the dragged rectangle (in 0 to 1 units) out of the page, small enough to send.
 export function crop(element, [x1, y1, x2, y2]) {
+  if (!element) return null;
   const width = element.naturalWidth || element.width, height = element.naturalHeight || element.height;
   const [sw, sh] = [(x2 - x1) * width, (y2 - y1) * height];
   const scale = Math.min(1, 1100 / Math.max(sw, sh));
@@ -42,43 +43,62 @@ export function crop(element, [x1, y1, x2, y2]) {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
-function Page({ page, places, marking, onSelect }) {
+const style = ([x1, y1, x2, y2]) => ({ left: `${x1 * 100}%`, top: `${y1 * 100}%`,
+                                       width: `${(x2 - x1) * 100}%`, height: `${(y2 - y1) * 100}%` });
+// With a little slack, so a swipe along the edge of a line still counts.
+const inside = (x, y, [x1, y1, x2, y2]) => x >= x1 - 0.01 && x <= x2 + 0.01 && y >= y1 - 0.005 && y <= y2 + 0.005;
+
+// Swipe across paragraphs and figures to mark them; tap one to add or remove it.
+function Page({ page, places, marking, blocks, chosen, onMark }) {
   const holder = useRef(null);
-  const start = useRef(null);
-  const [drag, setDrag] = useState(null);
+  const stroke = useRef(null); // {last, moved, start} while a finger is down
   useEffect(() => { holder.current.prepend(page.element); return () => page.element.remove(); }, [page]);
 
   const point = (e) => {
     const r = holder.current.getBoundingClientRect();
-    const clamp = (v) => Math.min(1, Math.max(0, v));
-    return [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)];
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   };
-  const box = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
-  const style = ([x1, y1, x2, y2]) => ({ left: `${x1 * 100}%`, top: `${y1 * 100}%`,
-                                         width: `${(x2 - x1) * 100}%`, height: `${(y2 - y1) * 100}%` });
+  // The smallest block under a point, so a line inside a big box can be picked on its own.
+  const at = ([x, y]) => blocks.filter((b) => inside(x, y, b.box))
+    .sort((a, b) => (a.box[2] - a.box[0]) * (a.box[3] - a.box[1]) - (b.box[2] - b.box[0]) * (b.box[3] - b.box[1]))[0];
+
   const handlers = marking ? {
-    onPointerDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); start.current = point(e); },
-    onPointerMove: (e) => start.current && setDrag(box(start.current, point(e))),
-    onPointerUp: (e) => {
-      if (!start.current) return;
-      const picked = box(start.current, point(e));
-      start.current = null;
-      // Ignore taps: a selection needs some size.
-      if (picked[2] - picked[0] < 0.08 || picked[3] - picked[1] < 0.02) return setDrag(null);
-      setDrag(picked);
-      onSelect({ image: crop(page.element, picked), page: page.number, box: picked });
+    onPointerDown: (e) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      const p = point(e);
+      stroke.current = { start: p, last: p, moved: false };
     },
-    onPointerCancel: () => { start.current = null; setDrag(null); },
+    onPointerMove: (e) => {
+      const s = stroke.current;
+      if (!s) return;
+      const p = point(e);
+      if (!s.moved && Math.hypot(p[0] - s.start[0], p[1] - s.start[1]) < 0.015) return;
+      s.moved = true;
+      // Sample between events, so a fast swipe doesn't skip a block.
+      const steps = Math.ceil(Math.hypot(p[0] - s.last[0], p[1] - s.last[1]) / 0.01) || 1;
+      const hit = [];
+      for (let i = 0; i <= steps; i++) {
+        const block = at([s.last[0] + (p[0] - s.last[0]) * i / steps, s.last[1] + (p[1] - s.last[1]) * i / steps]);
+        if (block) hit.push(block.id);
+      }
+      s.last = p;
+      if (hit.length) onMark(hit, true);
+    },
+    onPointerUp: () => {
+      const s = stroke.current;
+      stroke.current = null;
+      const block = s && !s.moved && at(s.start);
+      if (block) onMark([block.id], !chosen.has(block.id));
+    },
+    onPointerCancel: () => { stroke.current = null; },
   } : {};
 
   return (
     <figure>
       <div className={"leaf" + (marking ? " marking" : "")} ref={holder} {...handlers}>
-        {drag && <b style={style(drag)} />}
-        {places.map(({ box: [x1, y1, x2, y2] }, i) => (
-          <mark key={i} style={{ left: `${x1 * 100}%`, top: `${y1 * 100}%`,
-                                 width: `${(x2 - x1) * 100}%`, height: `${(y2 - y1) * 100}%` }} />
-        ))}
+        {places.map(({ box }, i) => <mark key={i} style={style(box)} />)}
+        {blocks.map((b) => (chosen.has(b.id) || marking)
+          && <b key={b.id} className={chosen.has(b.id) ? "on" : ""} style={style(b.box)} />)}
       </div>
       <figcaption>Page {page.number}</figcaption>
     </figure>
@@ -88,7 +108,26 @@ function Page({ page, places, marking, onSelect }) {
 export default function BookPart({ learningId, chapterId, lesson, onClose }) {
   const [pages, setPages] = useState(null);
   const [marking, setMarking] = useState(!lesson);
-  const [picture, setPicture] = useState(null);
+  const [blocks, setBlocks] = useState([]);
+  const [chosen, setChosen] = useState(new Set());
+  const [asked, setAsked] = useState(null); // what was sent to be explained
+  const mark = (ids, on) => setChosen((old) => {
+    if (ids.every((id) => old.has(id) === on)) return old;
+    const next = new Set(old);
+    ids.forEach((id) => (on ? next.add(id) : next.delete(id)));
+    return next;
+  });
+
+  useEffect(() => {
+    api(`/api/learnings/${learningId}/chapters/${chapterId}/blocks`).then(setBlocks)
+      .catch((e) => setError(e.message));
+  }, [learningId, chapterId]);
+
+  function understand() {
+    const picked = blocks.filter((b) => chosen.has(b.id));
+    const images = picked.slice(0, 4).map((b) => crop(pages.find((p) => p.number === b.page)?.element, b.box));
+    setAsked({ blocks: picked.map((b) => b.id), images });
+  }
   const [error, setError] = useState("");
   const body = useRef(null);
 
@@ -114,18 +153,27 @@ export default function BookPart({ learningId, chapterId, lesson, onClose }) {
         <button autoFocus onClick={onClose}>Close ✕</button>
       </div>
       <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
-        {marking ? "✏️ Drag over any part to understand it" : "✏️ Highlight a part to understand it"}
+        {marking ? "✏️ Swipe or tap the parts you want · tap here to scroll" : "✏️ Highlight parts to understand them"}
       </button>
       <div className="pages" ref={body}>
         {error && <p className="status" role="alert">{error}</p>}
         {!pages && !error && <p className="status">Opening your book…</p>}
         {pages?.map((page) => (
-          <Page key={page.number} page={page} marking={marking} onSelect={setPicture}
+          <Page key={page.number} page={page} marking={marking} chosen={chosen} onMark={mark}
+                blocks={blocks.filter((b) => b.page === page.number)}
                 places={lesson ? lesson.places.filter((p) => p.page === page.number) : []} />
         ))}
       </div>
-      {picture && <ReadAlong key={picture.image} learningId={learningId} chapterId={chapterId} {...picture}
-                            onClose={() => setPicture(null)} />}
+      {chosen.size > 0 && (
+        <div className="picked">
+          <button onClick={() => setChosen(new Set())}>Clear</button>
+          <button className="primary" onClick={understand}>
+            Understand this · {chosen.size} {chosen.size === 1 ? "part" : "parts"}
+          </button>
+        </div>
+      )}
+      {asked && <ReadAlong key={asked.blocks.join()} learningId={learningId} chapterId={chapterId} {...asked}
+                          onClose={() => setAsked(null)} />}
     </div>,
     document.body,
   );

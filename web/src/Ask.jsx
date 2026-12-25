@@ -3,7 +3,7 @@ import { send } from "./api.js";
 import useRecorder from "./useRecorder.js";
 
 // Ask a doubt about the highlighted part by voice, and hear the answer.
-export default function Ask({ where, box, language, onStart }) {
+export default function Ask({ where, blocks, language, onStart }) {
   const [thinking, setThinking] = useState(false);
   const [reply, setReply] = useState(null);
   const [error, setError] = useState("");
@@ -11,9 +11,8 @@ export default function Ask({ where, box, language, onStart }) {
 
   async function answer(blob) {
     setThinking(true);
-    const [x1, y1, x2, y2] = box;
     try {
-      const data = await send(`/api/ask?${new URLSearchParams({ ...where, x1, y1, x2, y2, language })}`, blob);
+      const data = await send(`/api/ask?${new URLSearchParams({ ...where, blocks: blocks.join(), language })}`, blob);
       if (!alive.current) return;
       setReply(data);
       audio.current.src = "data:audio/mpeg;base64," + data.audio;

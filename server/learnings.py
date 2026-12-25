@@ -63,25 +63,19 @@ def places(numbers, blocks: list) -> list:
     return [{"page": blocks[n]["page"], "box": blocks[n]["box"]} for n in picked[:6]]
 
 
-def highlighted_text(uid: str, learning_id: str, chapter_id: str, page: int, box: list) -> str:
-    """The text Document AI found inside the rectangle the student dragged (all 0 to 1)."""
-    path = chapter_path(uid, learning_id, chapter_id)
-    saved = get_store().get(f"{path}/extra/blocks")
+def stored_blocks(uid: str, learning_id: str, chapter_id: str) -> list:
+    saved = get_store().get(f"{chapter_path(uid, learning_id, chapter_id)}/extra/blocks")
     if not saved:
         raise HTTPException(409, "Upload this chapter again to use highlighting on it.")
+    return saved["blocks"]
 
-    def area(b):
-        return max(0, b[2] - b[0]) * max(0, b[3] - b[1])
 
-    def picked(block):
-        b = block["box"]
-        shared = area([max(b[0], box[0]), max(b[1], box[1]), min(b[2], box[2]), min(b[3], box[3])])
-        # Most of the block is highlighted, or the highlight sits mostly inside the block.
-        return shared > 0 and (shared >= 0.4 * area(b) or shared >= 0.5 * area(box))
-
-    text = "\n".join(b["text"] for b in saved["blocks"] if b["page"] == page and picked(b)).strip()
+def highlighted_text(uid: str, learning_id: str, chapter_id: str, ids: list) -> str:
+    """The text of the blocks the student marked, in reading order. They may span columns and pages."""
+    blocks = stored_blocks(uid, learning_id, chapter_id)
+    text = "\n".join(blocks[i]["text"] for i in sorted(set(ids)) if 0 <= i < len(blocks)).strip()
     if not text:
-        raise HTTPException(422, "I found no text there. Highlight a paragraph or diagram.")
+        raise HTTPException(422, "Nothing is marked. Swipe over a paragraph or figure.")
     return text[:6000]
 
 
@@ -205,6 +199,15 @@ def book_file(learning_id: str, chapter_id: str, uid: str = Depends(current_user
     if not chapter or not saved.is_file():
         raise HTTPException(404, "The original pages weren't saved for this chapter. Upload it again.")
     return FileResponse(saved, media_type=chapter["type"])
+
+
+@router.get("/learnings/{learning_id}/chapters/{chapter_id}/blocks")
+def markable(learning_id: str, chapter_id: str, uid: str = Depends(current_user)):
+    """Where each paragraph and figure sits, so they can be marked on the page."""
+    furniture = ("header", "footer", "page-number", "folio")
+    return [{"id": i, "page": b["page"], "box": b["box"]}
+            for i, b in enumerate(stored_blocks(uid, learning_id, chapter_id))
+            if b.get("tag") not in furniture]
 
 
 class Build(BaseModel):

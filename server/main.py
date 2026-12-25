@@ -151,8 +151,7 @@ def make_story(seen: str, language: str) -> dict:
 class Highlight(BaseModel):
     learning: str
     chapter: str
-    page: int = Field(ge=1)
-    box: list[float] = Field(min_length=4, max_length=4)
+    blocks: list[int] = Field(min_length=1, max_length=80)
     language: str
     style: str = Field("cards", pattern="^(cards|story)$")
 
@@ -161,7 +160,7 @@ class Highlight(BaseModel):
 def visualise(req: Highlight, uid: str = Depends(current_user)):
     if req.language not in LANGUAGES:
         raise HTTPException(400, "unknown language")
-    seen = learnings.highlighted_text(uid, req.learning, req.chapter, req.page, req.box)
+    seen = learnings.highlighted_text(uid, req.learning, req.chapter, req.blocks)
     spend(uid, "explanations")
     try:
         make = make_story if req.style == "story" else make_cards
@@ -179,12 +178,12 @@ MAX_AUDIO = 2_000_000
 
 
 @app.post("/api/ask")
-async def ask(request: Request, learning: str, chapter: str, page: int, x1: float, y1: float,
-              x2: float, y2: float, language: str, uid: str = Depends(current_user)):
+async def ask(request: Request, learning: str, chapter: str, blocks: str, language: str,
+              uid: str = Depends(current_user)):
     """A spoken doubt about the highlight: speech -> text -> answer -> speech."""
     audio, content_type = await recording(request)
-    seen = await run_in_threadpool(learnings.highlighted_text, uid, learning, chapter, page,
-                                   [x1, y1, x2, y2])
+    ids = [int(n) for n in blocks.split(",")[:80] if n.isdigit()]
+    seen = await run_in_threadpool(learnings.highlighted_text, uid, learning, chapter, ids)
     await run_in_threadpool(spend, uid, "explanations")
     async with httpx.AsyncClient(timeout=60) as client:
         question, spoken = await listen(client, audio, content_type)

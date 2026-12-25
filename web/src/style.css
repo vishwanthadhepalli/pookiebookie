@@ -102,9 +102,13 @@ main > * { animation: rise 0.35s backwards; }
 .reader .pen.on { background: #ffd166; color: #10142b; }
 .leaf.marking { cursor: crosshair; touch-action: none; user-select: none; }
 .leaf img, .leaf canvas { pointer-events: none; }
-.leaf b { position: absolute; background: #ef476f33; border: 2px dashed #ef476f; border-radius: 4px; pointer-events: none; }
+.leaf b { position: absolute; border: 1px dashed #ef476f66; border-radius: 4px; pointer-events: none; }
+.leaf b.on { background: #ef476f40; border: 2px solid #ef476f; }
+.picked { display: flex; gap: 8px; }
+.picked .primary { flex: 1; border: 0; }
+.clips { display: flex; gap: 6px; justify-content: center; margin: 8px 0; }
+.clips img { min-width: 0; max-height: 80px; max-width: 48%; object-fit: contain; border-radius: 8px; background: #fff; }
 .reader .along { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-height: 78dvh; overflow: auto; padding: 14px; border-radius: 22px 22px 0 0; background: #1b2147; box-shadow: 0 -8px 30px #0009; animation: slide 0.25s backwards; }
-.along > img { display: block; max-width: 100%; max-height: 90px; margin: 8px auto; border-radius: 8px; }
 .along ol { list-style: none; display: grid; gap: 4px; margin-bottom: 10px; }
 .along li { animation: rise 0.4s backwards; animation-delay: calc(var(--i) * 150ms); }
 .along li:not(:last-child)::after { content: "↓"; display: block; text-align: center; color: #6c74b8; }

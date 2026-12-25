@@ -8,8 +8,8 @@ import Waiting from "./Waiting.jsx";
 const CHOICES = [["cards", "📇", "Cards", "Quick picture notes"], ["comic", "💬", "Comic", "Two friends explain it"], ["video", "🎬", "Video", "Watch and listen"]];
 
 // What to make from a highlighted part: cards, a comic or a video.
-export default function ReadAlong({ learningId, chapterId, page, box, image, onClose }) {
-  const where = { learning: learningId, chapter: chapterId, page };
+export default function ReadAlong({ learningId, chapterId, blocks, images, onClose }) {
+  const where = { learning: learningId, chapter: chapterId };
   const [languages, setLanguages] = useState({});
   const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
   const [choice, setChoice] = useState(null);
@@ -28,7 +28,7 @@ export default function ReadAlong({ learningId, chapterId, page, box, image, onC
     const key = style + language;
     if (!style || made[key] || asked.current.has(key)) return;
     asked.current.add(key);
-    post("/api/visualise", { ...where, box, language, style })
+    post("/api/visualise", { ...where, blocks, language, style })
       .then((data) => setMade((all) => ({ ...all, [key]: data })))
       .catch((e) => { asked.current.delete(key); setError(e.message); setChoice(null); });
   }, [choice, language]);
@@ -46,8 +46,10 @@ export default function ReadAlong({ learningId, chapterId, page, box, image, onC
         </select>
         <button onClick={onClose} aria-label="Close explanation">✕</button>
       </div>
-      <img src={image} alt="The part you highlighted" />
-      <Ask where={where} box={box} language={language} onStart={voice.stop} />
+      <div className="clips">
+        {images.filter(Boolean).map((src, i) => <img key={i} src={src} alt={`Highlighted part ${i + 1}`} />)}
+      </div>
+      <Ask where={where} blocks={blocks} language={language} onStart={voice.stop} />
       <div className="choices">
         {CHOICES.map(([id, icon, name, about]) => (
           <button key={id} className={choice === id ? "on" : ""} aria-pressed={choice === id}
