@@ -49,9 +49,15 @@ export default function App() {
     }
   }, [learningId, playing, change]);
 
+  const explained = (number, score) => change(learningId, (l) => ({
+    ...l,
+    chapters: l.chapters.map((c) => (c.id === playing?.chapterId ? { ...c, explained: { ...c.explained, [number]: score } } : c)),
+  }));
+
   if (chapter) {
     const next = playing.number + 1;
     return <Game key={`${chapter.id}-${playing.number}`} learningId={learningId} chapter={chapter} number={playing.number}
+                 onScore={explained}
                  done={!!chapter.done[playing.number]} onDone={finish} onBack={() => setPlaying(null)}
                  onNext={next < chapter.lessons.length ? () => setPlaying({ chapterId: chapter.id, number: next }) : null} />;
   }
@@ -76,7 +82,11 @@ export default function App() {
       {learning && (
         <Learning learning={learning} onBack={() => setLearningId(null)}
                   onChapter={(c) => change(learning.id, (l) => ({ ...l, chapters: [...l.chapters, c] }))}
-                  onPlay={(chapterId, number) => setPlaying({ chapterId, number })} />
+                  onPlay={(chapterId, number) => setPlaying({ chapterId, number })}
+                  onScore={(chapterId, number, score) => change(learning.id, (l) => ({
+                    ...l,
+                    chapters: l.chapters.map((c) => (c.id === chapterId ? { ...c, explained: { ...c.explained, [number]: score } } : c)),
+                  }))} />
       )}
     </main>
   );

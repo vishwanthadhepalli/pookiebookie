@@ -17,6 +17,7 @@ Built for the Sarvam Year-End Hackathon.
 7. **Check the book.** **Book part** opens your page with the lines behind the level highlighted.
 8. **Read along.** Drag over any part of a page, then choose picture cards, a comic or a narrated video.
 9. **Ask your doubt.** Speak a question about the highlighted part and hear the answer in your language.
+10. **Teach it back.** Explain a level aloud. It is compared with your book, and you earn up to three stars.
 
 ## How it works
 

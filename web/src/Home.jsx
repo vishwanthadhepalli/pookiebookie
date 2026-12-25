@@ -9,7 +9,8 @@ export default function Home({ user, learnings, onOpen, onCreated, onSignOut }) 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const all = count(learnings.flatMap((l) => l.chapters));
-  const points = all.done * 10;
+  const extra = learnings.flatMap((l) => l.chapters).flatMap((c) => Object.values(c.explained || {}));
+  const points = all.done * 10 + extra.reduce((sum, stars) => sum + stars, 0) * 10;
   const rank = RANKS.findLastIndex(([need]) => points >= need);
   const ahead = RANKS[rank + 1];
 

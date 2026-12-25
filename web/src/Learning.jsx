@@ -5,7 +5,7 @@ import BookPart from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
 import Waiting from "./Waiting.jsx";
 
-export default function Learning({ learning, onBack, onChapter, onPlay }) {
+export default function Learning({ learning, onBack, onChapter, onPlay, onScore }) {
   const [chapterId, setChapterId] = useState(null);
   const [bookLanguage, setBookLanguage] = useState("en-IN");
   const [languages, setLanguages] = useState({ "en-IN": "English" });
@@ -76,7 +76,8 @@ export default function Learning({ learning, onBack, onChapter, onPlay }) {
           <Bar label={chapter.title} {...count([chapter])} />
           <button className="read" onClick={() => setReading(true)}>📖 Read along with this chapter</button>
           {reading && <BookPart learningId={learning.id} chapterId={chapter.id} onClose={() => setReading(false)} />}
-          <LessonMap learningId={learning.id} chapter={chapter} onPlay={(number) => onPlay(chapter.id, number)} />
+          <LessonMap learningId={learning.id} chapter={chapter} onPlay={(number) => onPlay(chapter.id, number)}
+                     onScore={(number, score) => onScore(chapter.id, number, score)} />
         </>
       ) : (
         <p className="status">Add a chapter to see its path of levels.</p>

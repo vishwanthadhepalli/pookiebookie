@@ -49,7 +49,7 @@ def load_chapter(uid: str, learning_id: str, chapter_id: str, number: int) -> tu
 
 def public(chapter_id: str, chapter: dict) -> dict:
     return {"id": chapter_id, "title": chapter["title"], "lessons": chapter["lessons"],
-            "done": chapter.get("done", {})}
+            "done": chapter.get("done", {}), "explained": chapter.get("explained", {})}
 
 
 def file_of(uid: str, chapter_id: str):
@@ -83,6 +83,24 @@ def highlighted_text(uid: str, learning_id: str, chapter_id: str, page: int, box
     if not text:
         raise HTTPException(422, "I found no text there. Highlight a paragraph or diagram.")
     return text[:6000]
+
+
+def lesson_lines(uid: str, learning_id: str, chapter_id: str, number: int) -> tuple[dict, str]:
+    """A lesson and the book's own words for it."""
+    path, chapter = load_chapter(uid, learning_id, chapter_id, number)
+    lesson = chapter["lessons"][number]
+    saved = get_store().get(f"{path}/extra/blocks") or {"blocks": []}
+    spots = [(p["page"], p["box"]) for p in lesson.get("places", [])]
+    lines = "\n".join(b["text"] for b in saved["blocks"] if (b["page"], b["box"]) in spots)
+    return lesson, (lines or lesson["must_understand"])[:5000]
+
+
+def record_explained(uid: str, learning_id: str, chapter_id: str, number: int, score: int) -> int:
+    """Keep the best teach-back score (0 to 2) for a lesson, and return it."""
+    path, chapter = load_chapter(uid, learning_id, chapter_id, number)
+    best = max(score, chapter.get("explained", {}).get(str(number), 0))
+    get_store().set(path, {"explained": {str(number): best}})
+    return best
 
 
 def model_call(*args, **kwargs) -> str:

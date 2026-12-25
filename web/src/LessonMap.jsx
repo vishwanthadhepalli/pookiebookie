@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
 import BookPart from "./BookPart.jsx";
+import Stars, { starsOf } from "./Stars.jsx";
+import TeachBack from "./TeachBack.jsx";
 
 const STEP = 120;
 const X = [50, 76, 50, 24]; // percent across, so the path winds
 
-export default function LessonMap({ learningId, chapter, onPlay }) {
+export default function LessonMap({ learningId, chapter, onPlay, onScore }) {
   const [reading, setReading] = useState(false);
+  const [teaching, setTeaching] = useState(false);
   const done = chapter.lessons.map((_, i) => !!chapter.done[i]);
   const here = done.indexOf(false); // first lesson not finished
   const [picked, setPicked] = useState(null);
@@ -44,6 +47,7 @@ export default function LessonMap({ learningId, chapter, onPlay }) {
               {i === here && <em>You are here</em>}
               <span>{lesson.name}</span>
               <small className={"level " + lesson.level}>{lesson.level}</small>
+              {starsOf(chapter, i) > 0 && <Stars count={starsOf(chapter, i)} />}
             </li>
           );
         })}
@@ -52,7 +56,10 @@ export default function LessonMap({ learningId, chapter, onPlay }) {
       {chosen && reading && (
         <BookPart learningId={learningId} chapterId={chapter.id} lesson={chosen} onClose={() => setReading(false)} />
       )}
-      {chosen && !reading && (
+      {chosen && teaching && (
+        <TeachBack learningId={learningId} chapter={chapter} number={picked} onScore={onScore} onClose={() => setTeaching(false)} />
+      )}
+      {chosen && !reading && !teaching && (
         <div className="sheet-back" onClick={() => setPicked(null)}>
           <div className="sheet" role="dialog" aria-label={chosen.name} onClick={(e) => e.stopPropagation()}
                onKeyDown={(e) => e.key === "Escape" && setPicked(null)}>
@@ -62,6 +69,7 @@ export default function LessonMap({ learningId, chapter, onPlay }) {
             <button className="primary" autoFocus onClick={() => onPlay(picked)}>
               {done[picked] ? "↻ Play again" : "▶ Play level"}
             </button>
+            <button className="book" onClick={() => setTeaching(true)}>🎙 Explain it to Pip</button>
             {chosen.places?.length > 0 && (
               <button className="book" onClick={() => setReading(true)}>📖 Book part</button>
             )}

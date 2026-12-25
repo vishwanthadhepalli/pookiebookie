@@ -3,9 +3,11 @@ import { post } from "./api.js";
 import BookPart from "./BookPart.jsx";
 import Confetti from "./Confetti.jsx";
 import Explain from "./Explain.jsx";
+import TeachBack from "./TeachBack.jsx";
 import Waiting from "./Waiting.jsx";
 
-export default function Game({ learningId, chapter, number, done, onDone, onBack, onNext }) {
+export default function Game({ learningId, chapter, number, done, onDone, onBack, onNext, onScore }) {
+  const [teaching, setTeaching] = useState(false);
   const [party, setParty] = useState(false);
   const [reading, setReading] = useState(false);
   const replay = useRef(done); // no new points for a level finished earlier
@@ -59,6 +61,7 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
         {lesson.places?.length > 0 && <button onClick={() => setReading(true)}>📖 Book part</button>}
         {done && <span className="star" title="Completed">★</span>}
       </div>
+      {teaching && <TeachBack learningId={learningId} chapter={chapter} number={number} onScore={onScore} onClose={() => setTeaching(false)} />}
       {reading && <BookPart learningId={learningId} chapterId={chapter.id} lesson={lesson} onClose={() => setReading(false)} />}
       <Explain question={question || lesson.must_understand} />
       {!game && <Waiting message={status.startsWith("Making") ? "" : status} />}
@@ -74,7 +77,8 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
             <div className="trophy" aria-hidden="true">🏆</div>
             <h3>Level complete!</h3>
             <p>{replay.current ? "Nice replay" : "+10 points"} · {lesson.name}</p>
-            <button className="primary" autoFocus onClick={onNext || onBack}>{onNext ? "Next level →" : "See your path →"}</button>
+            <button className="primary" autoFocus onClick={() => { setParty(false); setTeaching(true); }}>🎙 Explain it to Pip for ⭐⭐</button>
+            <button className="book" onClick={onNext || onBack}>{onNext ? "Next level →" : "See your path →"}</button>
             <button className="quiet" onClick={() => setParty(false)}>Stay here</button>
           </div>
         </div>
