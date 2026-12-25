@@ -1,4 +1,4 @@
-const COLORS = ["#ffd166", "#06d6a0", "#ef476f", "#8ecbff", "#fff"];
+const COLORS = ["#ffd166", "#06d6a0", "#ef476f", "#2f9bff", "#6c47ff"];
 
 export default function Confetti() {
   return (

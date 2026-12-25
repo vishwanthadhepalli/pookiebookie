@@ -1,18 +1,39 @@
 import { useState } from "react";
 import { post } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
+import { starsOf } from "./Stars.jsx";
 
-const RANKS = [[0, "🌱 Sprout"], [50, "📗 Reader"], [150, "🧭 Explorer"], [300, "🦉 Scholar"], [600, "🚀 Master"]];
+const RANKS = [[0, "🌱", "Sprout"], [50, "📗", "Reader"], [150, "🧭", "Explorer"], [300, "🦉", "Scholar"], [600, "🚀", "Master"]];
+
+// Everything here is counted from real progress; nothing is stored separately.
+function tally(learnings) {
+  const chapters = learnings.flatMap((l) => l.chapters);
+  const explained = chapters.flatMap((c) => Object.values(c.explained || {}));
+  const stars = chapters.reduce((sum, c) => sum + c.lessons.reduce((n, _, i) => n + starsOf(c, i), 0), 0);
+  const { done, total } = count(chapters);
+  const taught = explained.filter((n) => n > 0).length;
+  const finished = chapters.filter((c) => c.lessons.length && Object.keys(c.done).length >= c.lessons.length).length;
+  const points = done * 10 + explained.reduce((sum, n) => sum + n, 0) * 10;
+  return { chapters: chapters.length, done, total, stars, taught, finished, points };
+}
+
+const BADGES = [
+  ["📚", "First chapter", (t) => t.chapters >= 1],
+  ["🎯", "First level", (t) => t.done >= 1],
+  ["🎙", "Teacher", (t) => t.taught >= 1],
+  ["⭐", "10 stars", (t) => t.stars >= 10],
+  ["🏆", "Chapter champ", (t) => t.finished >= 1],
+];
 
 export default function Home({ user, learnings, onOpen, onCreated, onSignOut }) {
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const all = count(learnings.flatMap((l) => l.chapters));
-  const extra = learnings.flatMap((l) => l.chapters).flatMap((c) => Object.values(c.explained || {}));
-  const points = all.done * 10 + extra.reduce((sum, stars) => sum + stars, 0) * 10;
-  const rank = RANKS.findLastIndex(([need]) => points >= need);
+  const all = tally(learnings);
+  const rank = RANKS.findLastIndex(([need]) => all.points >= need);
+  const [floor, icon, name] = RANKS[rank];
   const ahead = RANKS[rank + 1];
+  const resume = learnings.find((l) => l.chapters.some((c) => Object.keys(c.done).length < c.lessons.length));
 
   async function create(event) {
     event.preventDefault();
@@ -26,35 +47,74 @@ export default function Home({ user, learnings, onOpen, onCreated, onSignOut }) 
   }
 
   return (
-    <>
-      <div className="profile">
+    <div className="dash">
+      <div className="profile wide">
+        <span className="avatar" aria-hidden="true">{user.name[0]}</span>
         <div>
-          <strong>Hi {user.name.split(" ")[0]}</strong>
+          <strong>Hi {user.name.split(" ")[0]} 👋</strong>
           <small>{user.email || "Guest on this device"}</small>
         </div>
         {!user.local && <button onClick={onSignOut}>Sign out</button>}
       </div>
-      <div className="rank">
-        <strong>{RANKS[rank][1]}</strong>
-        <span>⭐ {points} points</span>
-        <small>{ahead ? `${ahead[0] - points} points to ${ahead[1]}` : "Top rank reached!"}</small>
-      </div>
-      <Bar label="All your learning" {...all} />
 
-      <h2>My Learnings</h2>
-      {!learnings.length && <p className="status">Start with a book or subject, like “Maths 10”.</p>}
-      {learnings.map((l) => (
-        <button key={l.id} className="card" onClick={() => onOpen(l.id)}>
-          <Bar label={`📘 ${l.title}`} {...count(l.chapters)} />
-        </button>
-      ))}
+      <section>
+        <div className="rank">
+          <span className="rank-icon" aria-hidden="true">{icon}</span>
+          <div>
+            <small>Your rank</small>
+            <strong>{name}</strong>
+          </div>
+          <b>{all.points} XP</b>
+          <progress max={ahead ? ahead[0] - floor : 1} value={ahead ? all.points - floor : 1} aria-label="Rank progress" />
+          <small className="to-go">{ahead ? `${ahead[0] - all.points} XP to ${ahead[1]} ${ahead[2]}` : "Top rank reached!"}</small>
+        </div>
 
-      <form className="new" onSubmit={create}>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
-               placeholder="New Learning name" aria-label="New Learning name" />
-        <button disabled={busy || !title.trim()}>＋ Create</button>
-      </form>
-      {error && <p className="status" role="alert">{error}</p>}
-    </>
+        <ul className="stats">
+          <li><span>✅</span><strong>{all.done}</strong><small>Levels done</small></li>
+          <li><span>⭐</span><strong>{all.stars}</strong><small>Stars</small></li>
+          <li><span>📚</span><strong>{all.chapters}</strong><small>Chapters</small></li>
+        </ul>
+
+        <h2>Badges</h2>
+        <ul className="badges">
+          {BADGES.map(([emoji, label, earned]) => (
+            <li key={label} className={earned(all) ? "on" : ""}>
+              <span aria-hidden="true">{emoji}</span>
+              <small>{label}</small>
+              <span className="sr">{earned(all) ? "earned" : "locked"}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        {resume && <button className="primary resume" onClick={() => onOpen(resume.id)}>▶ Continue {resume.title}</button>}
+        {all.total > 0 && <div className="panel-card"><Bar label="All your learning" done={all.done} total={all.total} /></div>}
+
+        <h2>My Learnings</h2>
+        {!learnings.length && <p className="status">Start with a book or subject, like “Maths 10”.</p>}
+        {learnings.map((l) => {
+          const { done, total } = count(l.chapters);
+          const percent = total ? Math.round((done / total) * 100) : 0;
+          return (
+            <button key={l.id} className="card" onClick={() => onOpen(l.id)}>
+              <span className="ring" style={{ "--p": percent }}><i>{percent}%</i></span>
+              <span>
+                <strong>{l.title}</strong>
+                <small>{l.chapters.length} {l.chapters.length === 1 ? "chapter" : "chapters"} · {done}/{total} levels</small>
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          );
+        })}
+
+        <form className="new" onSubmit={create}>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
+                 placeholder="New Learning name" aria-label="New Learning name" />
+          <button disabled={busy || !title.trim()}>＋ Create</button>
+        </form>
+        {error && <p className="status" role="alert">{error}</p>}
+      </section>
+    </div>
   );
 }
