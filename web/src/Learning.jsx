@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
+import BookPart from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
 import Waiting from "./Waiting.jsx";
 
@@ -15,6 +16,7 @@ export default function Learning({ learning, onBack, onChapter, onPlay }) {
   useEffect(() => { api("/api/languages").then(setLanguages).catch(() => {}); }, []);
 
   const [over, setOver] = useState(false);
+  const [reading, setReading] = useState(false);
 
   function drop(event) {
     event.preventDefault();
@@ -72,6 +74,8 @@ export default function Learning({ learning, onBack, onChapter, onPlay }) {
             ))}
           </nav>
           <Bar label={chapter.title} {...count([chapter])} />
+          <button className="read" onClick={() => setReading(true)}>📖 Read along with this chapter</button>
+          {reading && <BookPart learningId={learning.id} chapterId={chapter.id} onClose={() => setReading(false)} />}
           <LessonMap learningId={learning.id} chapter={chapter} onPlay={(number) => onPlay(chapter.id, number)} />
         </>
       ) : (

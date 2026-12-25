@@ -13,7 +13,7 @@ from fastapi import HTTPException
 
 ROOT = Path(__file__).resolve().parent.parent
 # Per user per day, so one account can't drain the Sarvam credits.
-DAILY_LIMITS = {"chapters": 5, "games": 30, "explanations": 100}
+DAILY_LIMITS = {"chapters": 5, "games": 30, "explanations": 100, "readings": 300}
 
 
 def merged(old: dict, new: dict) -> dict:

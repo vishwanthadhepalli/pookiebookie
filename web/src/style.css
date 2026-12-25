@@ -97,3 +97,19 @@ main > * { animation: rise 0.35s backwards; }
 .leaf { position: relative; background: #fff; }
 .leaf canvas, .leaf img { display: block; width: 100%; height: auto; }
 .leaf mark { position: absolute; background: #ffd16666; border: 2px solid #f4a100; border-radius: 4px; mix-blend-mode: multiply; pointer-events: none; }
+.read { width: 100%; margin-top: 10px; }
+.reader .pen.on { background: #ffd166; color: #10142b; }
+.leaf.marking { cursor: crosshair; touch-action: none; user-select: none; }
+.leaf img, .leaf canvas { pointer-events: none; }
+.leaf b { position: absolute; background: #ef476f33; border: 2px dashed #ef476f; border-radius: 4px; pointer-events: none; }
+.reader .along { position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-height: 78dvh; overflow: auto; padding: 14px; border-radius: 22px 22px 0 0; background: #1b2147; box-shadow: 0 -8px 30px #0009; animation: slide 0.25s backwards; }
+.along > img { display: block; max-width: 100%; max-height: 90px; margin: 8px auto; border-radius: 8px; }
+.along ol { list-style: none; display: grid; gap: 4px; margin-bottom: 10px; }
+.along li { animation: rise 0.4s backwards; animation-delay: calc(var(--i) * 150ms); }
+.along li:not(:last-child)::after { content: "↓"; display: block; text-align: center; color: #6c74b8; }
+.along li button { display: grid; grid-template-columns: 44px 1fr; width: 100%; text-align: left; border: 2px solid transparent; }
+.along li span { grid-row: span 2; font-size: 30px; align-self: center; }
+.along li small { font-weight: 400; font-size: 14px; }
+.along li.on button { border-color: #ffd166; background: #3a2f73; transform: scale(1.02); }
+.along .primary { border: 0; }
+.along-wait { height: 220px; display: flex; flex-direction: column; }

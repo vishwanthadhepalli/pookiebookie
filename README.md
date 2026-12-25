@@ -15,6 +15,7 @@ Built for the Sarvam Year-End Hackathon.
 5. **Play.** Each level is a game, built on first play and then saved.
 6. **Ask for help.** Press **Explain** to hear the task in everyday speech, in one of 11 languages.
 7. **Check the book.** **Book part** opens your page with the lines behind the level highlighted.
+8. **Read along.** Drag over any part of a page to get picture cards, read aloud one by one.
 
 ## How it works
 
