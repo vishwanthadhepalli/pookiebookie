@@ -12,15 +12,15 @@
   #voice { display: flex; gap: 8px; justify-content: center; padding-bottom: 8px; }
   select { padding: 8px; border-radius: 10px; font: 14px system-ui; }
   #explain { background: #ef476f; }
-  #said { padding: 6px 14px; line-height: 1.5; }
+  #said { max-width: 390px; margin: 0 auto 8px; max-height: 90px; overflow: auto; padding: 0 14px; line-height: 1.5; }
   #log { padding: 6px; color: #ffd166; min-height: 20px; }
 </style>
 </head>
 <body>
 <nav></nav>
 <div id="voice"><select id="lang" aria-label="Language"></select><button id="explain">🔊 Explain</button></div>
-<iframe id="game" sandbox="allow-scripts" title="Game"></iframe>
 <p id="said" aria-live="polite"></p>
+<iframe id="game" sandbox="allow-scripts" title="Game"></iframe>
 <div id="log"></div>
 <script>
 const games = [
