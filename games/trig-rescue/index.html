@@ -81,7 +81,8 @@ function ladderLevel() {
 
   $("title").textContent = "1 · Ladder Rescue";
   $("mission").textContent =
-    `A kitten is stuck ${height} m up a pole. Your ladder leans at ${angle}° to the ground. How long must it be?`;
+    `A kitten is up a pole, ${height} m high. Your ladder tilts at ${angle}°. How long should the ladder be?`;
+  send({ type: "question", text: $("mission").textContent });
   $("msg").textContent = "Step 1: which ratio links the height and the ladder?";
   $("controls").innerHTML = `
     <div class="row" id="ratios"><button>sin</button><button>cos</button><button>tan</button></div>
@@ -147,7 +148,8 @@ function chaseLevel() {
 
   $("title").textContent = "2 · Highway Chase";
   $("mission").textContent =
-    `A runaway car heads for your tower at steady speed. You see it at 30° below you. ${seconds} seconds later it is at 60°. Drop the gate at the exact moment it reaches the tower.`;
+    `A car is speeding to your tower. You look down 30° to see it. After ${seconds} seconds you look down 60°. Shut the gate just when it reaches you.`;
+  send({ type: "question", text: $("mission").textContent });
 
   function ready() {
     dist = d30; gate = 0;

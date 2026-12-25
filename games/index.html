@@ -8,13 +8,19 @@
   body { margin: 0; background: #0b0e1f; color: #fff; font: 15px system-ui; text-align: center; }
   nav { padding: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   button { padding: 9px 14px; border: 0; border-radius: 10px; background: #2b3263; color: #fff; font: 700 14px system-ui; }
-  iframe { width: 390px; max-width: 100%; height: min(780px, calc(100dvh - 120px)); border: 1px solid #2b3263; border-radius: 16px; }
+  iframe { width: 390px; max-width: 100%; height: min(780px, calc(100dvh - 170px)); border: 1px solid #2b3263; border-radius: 16px; }
+  #voice { display: flex; gap: 8px; justify-content: center; padding-bottom: 8px; }
+  select { padding: 8px; border-radius: 10px; font: 14px system-ui; }
+  #explain { background: #ef476f; }
+  #said { padding: 6px 14px; line-height: 1.5; }
   #log { padding: 6px; color: #ffd166; min-height: 20px; }
 </style>
 </head>
 <body>
 <nav></nav>
+<div id="voice"><select id="lang" aria-label="Language"></select><button id="explain">🔊 Explain</button></div>
 <iframe id="game" sandbox="allow-scripts" title="Game"></iframe>
+<p id="said" aria-live="polite"></p>
 <div id="log"></div>
 <script>
 const games = [
@@ -23,6 +29,7 @@ const games = [
   ["GLM 5.3", "generated/glm5.3.html"],
   ["GLM first try", "generated/glm5.3-v1.html"],
 ];
+let question = "";
 const frame = document.getElementById("game"), log = document.getElementById("log");
 for (const [name, url] of games) {
   const b = document.createElement("button");
@@ -30,13 +37,45 @@ for (const [name, url] of games) {
   b.onclick = async () => {
     const res = await fetch(url, { cache: "no-store" });
     log.textContent = res.ok ? "" : name + " isn't ready yet.";
+    question = ""; stop(); said.textContent = "";
     frame.src = res.ok ? url : "about:blank";
   };
   document.querySelector("nav").append(b);
 }
 addEventListener("message", (e) => {
-  if (e.source === frame.contentWindow) log.textContent = JSON.stringify(e.data);
+  if (e.source !== frame.contentWindow) return;
+  if (e.data?.type === "question") { question = String(e.data.text).slice(0, 600); stop(); said.textContent = ""; }
+  else log.textContent = JSON.stringify(e.data);
 });
+
+// ---------- Explain the current task aloud ----------
+const lang = document.getElementById("lang"), btn = document.getElementById("explain"), said = document.getElementById("said");
+let audio = null;
+function stop() { audio?.pause(); audio = null; }
+fetch("api/languages").then((r) => r.json()).then((list) => {
+  for (const [code, name] of Object.entries(list)) lang.add(new Option(name, code));
+  lang.value = localStorage.getItem("lang") || "ta-IN";
+});
+lang.onchange = () => { localStorage.setItem("lang", lang.value); stop(); said.textContent = ""; };
+btn.onclick = async () => {
+  if (!question) { said.textContent = "This game hasn't told me its question yet. Start playing, then press again."; return; }
+  stop(); btn.disabled = true; said.textContent = "Thinking…";
+  const asked = question;
+  try {
+    const res = await fetch("api/explain", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: asked, language: lang.value }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail);
+    if (asked !== question) { said.textContent = ""; return; }
+    said.textContent = data.text;
+    audio = new Audio("data:audio/mpeg;base64," + data.audio);
+    await audio.play();
+  } catch (err) {
+    said.textContent = "Couldn't explain: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
 document.querySelector("button").click();
 </script>
 </body>
