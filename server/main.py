@@ -1,4 +1,4 @@
-"""Local server: the app, chapters, games and spoken explanations.
+"""The app server: sign-in, Learnings, games and spoken explanations.
 
 Build the app first (cd web && npm run build). Run: .venv/bin/uvicorn server.main:app --port 8791
 """
@@ -8,15 +8,17 @@ import secrets
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import chapters
+from server import learnings
+from server.auth import current_user
 from server.llm import load_key
 from server.prism import explanation_score
+from server.store import spend
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://api.sarvam.ai"
@@ -46,7 +48,7 @@ GAME_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-in
 
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(","))
-app.include_router(chapters.router)
+app.include_router(learnings.router)
 
 
 async def sarvam(client: httpx.AsyncClient, path: str, body: dict) -> dict:
@@ -65,9 +67,10 @@ class Explain(BaseModel):
 
 
 @app.post("/api/explain")
-async def explain(req: Explain):
+async def explain(req: Explain, uid: str = Depends(current_user)):
     if req.language not in LANGUAGES:
         raise HTTPException(400, "unknown language")
+    await run_in_threadpool(spend, uid, "explanations")
     name, voice = LANGUAGES[req.language]
     async with httpx.AsyncClient(timeout=60) as client:
         best, best_score = "", -1.0
@@ -101,11 +104,21 @@ def languages():
     return {code: name for code, (name, _) in LANGUAGES.items()}
 
 
+@app.get("/api/config")
+def config():
+    """What the browser needs to sign in. A Firebase web API key is public by design."""
+    project = os.environ.get("FIREBASE_PROJECT_ID")
+    if not project:
+        return {"firebase": None}
+    return {"firebase": {"projectId": project, "apiKey": os.environ.get("FIREBASE_API_KEY", ""),
+                         "authDomain": f"{project}.firebaseapp.com"}}
+
+
 @app.middleware("http")
 async def lock_generated_games(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/games/generated/") or path.endswith("/game.html"):
+    if path.startswith("/games/generated/"):
         response.headers["Content-Security-Policy"] = GAME_CSP
     response.headers["Cache-Control"] = "no-store"
     return response

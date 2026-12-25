@@ -8,11 +8,12 @@ Built for the Sarvam Year-End Hackathon.
 
 ## What it does
 
-1. **Upload** a chapter as a PDF, or a photo of a page.
-2. **See the map.** The chapter is split into lessons, in order, with a "You are here" marker.
-3. **Play.** Tap a lesson and a game is made for that idea. It is built on first play, then saved.
-4. **Ask for help.** Press **Explain** to hear the current task in everyday speech, in one of 11 languages.
-5. **Track progress.** One bar for the chapter, one for your book (all the chapters you have added).
+1. **Sign in** with Google. Your Learnings and progress are yours alone.
+2. **Create a Learning** for a book or subject.
+3. **Add chapters** as PDFs or page photos.
+4. **Follow the path.** Each chapter becomes levels marked easy, medium or hard, with a "You are here" marker.
+5. **Play.** Each level is a game, built on first play and then saved.
+6. **Ask for help.** Press **Explain** to hear the task in everyday speech, in one of 11 languages.
 
 ## How it works
 
@@ -56,9 +57,13 @@ For work on the interface, keep the server running and start `npm run dev` in `w
 | Variable | What it is for | Default |
 |---|---|---|
 | `SARVAM_API_KEY` | Calls to Sarvam | none, required |
-| `APP_PASSWORD` | Asks visitors for a password (any username) | off |
+| `FIREBASE_PROJECT_ID` | Turns on Google sign-in and Firestore | off: a local guest, saved to files |
+| `FIREBASE_API_KEY` | The Firebase web app key, sent to the browser | none |
+| `APP_PASSWORD` | A shared password, for use without sign-in only | off |
 | `ALLOWED_HOSTS` | Host names the server answers to, comma separated | `127.0.0.1,localhost` |
-| `DATA_DIR` | Where chapters and games are saved | `data/` |
+| `DATA_DIR` | Where local mode saves | `data/` |
+
+Each user has daily limits: 5 chapters, 30 new games and 100 explanations.
 
 ### Tests
 
@@ -70,27 +75,30 @@ This covers the maths of the hand-made sample game only.
 
 ## Deploy
 
-The app runs on Google Cloud Run (`asia-south1`), with keys in Secret Manager and saved games in a Cloud Storage bucket. To ship a new version of an existing service:
+The app runs on Google Cloud Run, with Firebase Authentication and Firestore for users and data, and the Sarvam key in Secret Manager.
+
+1. In Firebase, enable Google sign-in, create a Firestore database and publish `firestore.rules`.
+2. Add your app's address to Firebase's authorised domains.
+3. Give the Cloud Run service account the Cloud Datastore User role on the Firebase project.
+4. Deploy with `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` set:
 
 ```sh
 gcloud run deploy pookiebookie --source . --project YOUR_PROJECT_ID --region asia-south1
 ```
-
-A public deployment should always set `APP_PASSWORD`, because every new game and explanation uses Sarvam credits.
 
 ## Limits
 
 - Upload one chapter at a time, up to 60 pages. Photos are one page each.
 - Prism's checks are probabilities. They don't verify maths.
 - Games are written by a model. They are not yet checked for being winnable or for correct maths.
-- Everyone on one deployment shares the same chapters. Progress is saved in each browser.
+- No payments or plans yet.
 
 ## Project layout
 
 ```
-server/    API, model prompts, chapters and games
-web/       React app: upload, lesson map, game screen
+server/    API, sign-in, storage, model prompts
+web/       React app: sign-in, Learnings, level path, game screen
 Dockerfile Container used by Cloud Run
-games/     Hand-made sample game and a model comparison page
+games/     Hand-made sample game
 scripts/   Generate games from a PDF with several models
 ```

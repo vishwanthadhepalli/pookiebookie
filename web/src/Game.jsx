@@ -2,27 +2,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
 import Explain from "./Explain.jsx";
 
-export default function Game({ chapter, number, done, onDone, onBack }) {
+export default function Game({ learningId, chapter, number, done, onDone, onBack }) {
   const lesson = chapter.lessons[number];
-  const base = `/api/chapters/${chapter.id}/lessons/${number}/game`;
+  const url = `/api/learnings/${learningId}/chapters/${chapter.id}/lessons/${number}/game`;
   const frame = useRef(null);
   const fixes = useRef(0);
-  const [version, setVersion] = useState(0); // 0 until the game is ready to load
+  const [game, setGame] = useState(null); // {html, key} once the game is ready
   const [status, setStatus] = useState("");
   const [question, setQuestion] = useState("");
 
   const build = useCallback(async (error = "") => {
-    setVersion(0);
+    setGame(null);
     setQuestion("");
     setStatus(error ? "That game crashed. Fixing it…" : "Making your game… the first time takes under a minute.");
     try {
-      await post(base, { error });
+      const { html } = await post(url, { error });
       setStatus("");
-      setVersion(Date.now());
+      setGame({ html, key: Date.now() });
     } catch (e) {
       setStatus(e.message);
     }
-  }, [base]);
+  }, [url]);
 
   useEffect(() => { build(); }, [build]);
 
@@ -52,8 +52,8 @@ export default function Game({ chapter, number, done, onDone, onBack }) {
       <Explain question={question || lesson.must_understand} />
       {status && <p className="status" role="status">{status}</p>}
       {!status && <p className="hint">{lesson.must_understand}</p>}
-      {version > 0 && (
-        <iframe ref={frame} key={version} src={`${base}.html?v=${version}`} sandbox="allow-scripts" title={lesson.name} />
+      {game && (
+        <iframe ref={frame} key={game.key} srcDoc={game.html} sandbox="allow-scripts" title={lesson.name} />
       )}
       {done && <button className="next" onClick={onBack}>Lesson done! Back to the map →</button>}
     </main>

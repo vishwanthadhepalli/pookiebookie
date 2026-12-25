@@ -44,3 +44,14 @@ nav button.on { background: #ffd166; color: #10142b; }
 .hint { font-size: 13px; color: #b9bfe8; text-align: center; }
 iframe { flex: 1; min-height: 0; width: 100%; border: 1px solid #2b3263; border-radius: 16px; }
 .next { background: #06d6a0; color: #10142b; }
+.primary { display: block; width: 100%; text-align: center; background: #ef476f; color: #fff; padding: 13px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+.upload { margin-top: 14px; }
+.profile { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.profile small { display: block; color: #b9bfe8; }
+.card { display: block; width: 100%; text-align: left; margin-bottom: 10px; padding: 4px 14px 12px; }
+.new { display: flex; gap: 8px; margin-top: 12px; }
+.new input { flex: 1; min-width: 0; font: 15px system-ui; padding: 10px; border-radius: 10px; border: 1px solid #6c74b8; background: #10142b; color: #fff; }
+.map li small.level { display: inline-block; font-size: 10px; text-transform: uppercase; border-radius: 6px; padding: 0 6px; margin-top: 2px; color: #10142b; }
+.level.easy { background: #b8ffe8; }
+.level.medium { background: #ffd166; }
+.level.hard { background: #ff9bb0; }

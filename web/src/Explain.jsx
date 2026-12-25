@@ -35,7 +35,11 @@ export default function Explain({ question }) {
     <>
       <div className="voice">
         <select aria-label="Language" value={language}
-                onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
+                onChange={(e) => {
+                  localStorage.setItem("lang", e.target.value);
+                  setLanguage(e.target.value);
+                  post("/api/me", { language: e.target.value }, "PUT").catch(() => {});
+                }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
         <button onClick={explain} disabled={busy}>🔊 Explain</button>

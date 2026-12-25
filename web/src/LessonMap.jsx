@@ -1,8 +1,8 @@
 const STEP = 120;
 const X = [50, 76, 50, 24]; // percent across, so the path winds
 
-export default function LessonMap({ chapter, progress, onPlay }) {
-  const done = chapter.lessons.map((_, i) => !!progress[`${chapter.id}:${i}`]);
+export default function LessonMap({ chapter, onPlay }) {
+  const done = chapter.lessons.map((_, i) => !!chapter.done[i]);
   const here = done.indexOf(false); // first lesson not finished
   const height = chapter.lessons.length * STEP;
   const point = (i) => [X[i % X.length], i * STEP + STEP / 2];
@@ -30,6 +30,7 @@ export default function LessonMap({ chapter, progress, onPlay }) {
               </button>
               {i === here && <em>You are here</em>}
               <span>{lesson.name}</span>
+              <small className={"level " + lesson.level}>{lesson.level}</small>
             </li>
           );
         })}
