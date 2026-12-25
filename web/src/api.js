@@ -13,5 +13,8 @@ export async function fetchFile(path) {
   return res.blob();
 }
 
+export const send = (path, blob) =>
+  api(path, { method: "POST", headers: { "Content-Type": blob.type }, body: blob });
+
 export const post = (path, body, method = "POST") =>
   api(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

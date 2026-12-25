@@ -66,7 +66,7 @@ function Page({ page, places, marking, onSelect }) {
       // Ignore taps: a selection needs some size.
       if (picked[2] - picked[0] < 0.08 || picked[3] - picked[1] < 0.02) return setDrag(null);
       setDrag(picked);
-      onSelect(crop(page.element, picked));
+      onSelect({ image: crop(page.element, picked), page: page.number, box: picked });
     },
     onPointerCancel: () => { start.current = null; setDrag(null); },
   } : {};
@@ -124,7 +124,8 @@ export default function BookPart({ learningId, chapterId, lesson, onClose }) {
                 places={lesson ? lesson.places.filter((p) => p.page === page.number) : []} />
         ))}
       </div>
-      {picture && <ReadAlong key={picture} image={picture} onClose={() => setPicture(null)} />}
+      {picture && <ReadAlong key={picture.image} learningId={learningId} chapterId={chapterId} {...picture}
+                            onClose={() => setPicture(null)} />}
     </div>,
     document.body,
   );

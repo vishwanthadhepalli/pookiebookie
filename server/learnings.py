@@ -63,6 +63,28 @@ def places(numbers, blocks: list) -> list:
     return [{"page": blocks[n]["page"], "box": blocks[n]["box"]} for n in picked[:6]]
 
 
+def highlighted_text(uid: str, learning_id: str, chapter_id: str, page: int, box: list) -> str:
+    """The text Document AI found inside the rectangle the student dragged (all 0 to 1)."""
+    path = chapter_path(uid, learning_id, chapter_id)
+    saved = get_store().get(f"{path}/extra/blocks")
+    if not saved:
+        raise HTTPException(409, "Upload this chapter again to use highlighting on it.")
+
+    def area(b):
+        return max(0, b[2] - b[0]) * max(0, b[3] - b[1])
+
+    def picked(block):
+        b = block["box"]
+        shared = area([max(b[0], box[0]), max(b[1], box[1]), min(b[2], box[2]), min(b[3], box[3])])
+        # Most of the block is highlighted, or the highlight sits mostly inside the block.
+        return shared > 0 and (shared >= 0.4 * area(b) or shared >= 0.5 * area(box))
+
+    text = "\n".join(b["text"] for b in saved["blocks"] if b["page"] == page and picked(b)).strip()
+    if not text:
+        raise HTTPException(422, "I found no text there. Highlight a paragraph or diagram.")
+    return text[:6000]
+
+
 def model_call(*args, **kwargs) -> str:
     try:
         return chat(*args, **kwargs)[0]
@@ -138,7 +160,9 @@ def make_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
     saved = file_of(uid, chapter_id)
     saved.parent.mkdir(parents=True, exist_ok=True)
     saved.write_bytes(data)
-    get_store().set(chapter_path(uid, learning_id, chapter_id), chapter)
+    path = chapter_path(uid, learning_id, chapter_id)
+    get_store().set(path, chapter)
+    get_store().set(f"{path}/extra/blocks", {"blocks": blocks})
     return public(chapter_id, chapter)
 
 

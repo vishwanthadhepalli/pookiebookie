@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
+import Ask from "./Ask.jsx";
 import Story from "./Story.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
@@ -7,7 +8,8 @@ import Waiting from "./Waiting.jsx";
 const CHOICES = [["cards", "📇", "Cards", "Quick picture notes"], ["comic", "💬", "Comic", "Two friends explain it"], ["video", "🎬", "Video", "Watch and listen"]];
 
 // What to make from a highlighted part: cards, a comic or a video.
-export default function ReadAlong({ image, onClose }) {
+export default function ReadAlong({ learningId, chapterId, page, box, image, onClose }) {
+  const where = { learning: learningId, chapter: chapterId, page };
   const [languages, setLanguages] = useState({});
   const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
   const [choice, setChoice] = useState(null);
@@ -26,7 +28,7 @@ export default function ReadAlong({ image, onClose }) {
     const key = style + language;
     if (!style || made[key] || asked.current.has(key)) return;
     asked.current.add(key);
-    post("/api/visualise", { image, language, style })
+    post("/api/visualise", { ...where, box, language, style })
       .then((data) => setMade((all) => ({ ...all, [key]: data })))
       .catch((e) => { asked.current.delete(key); setError(e.message); setChoice(null); });
   }, [choice, language]);
@@ -45,6 +47,7 @@ export default function ReadAlong({ image, onClose }) {
         <button onClick={onClose} aria-label="Close explanation">✕</button>
       </div>
       <img src={image} alt="The part you highlighted" />
+      <Ask where={where} box={box} language={language} onStart={voice.stop} />
       <div className="choices">
         {CHOICES.map(([id, icon, name, about]) => (
           <button key={id} className={choice === id ? "on" : ""} aria-pressed={choice === id}

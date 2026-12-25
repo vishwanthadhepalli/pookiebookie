@@ -137,3 +137,8 @@ main > * { animation: rise 0.35s backwards; }
 .timeline { display: flex; gap: 4px; margin-bottom: 10px; }
 .timeline button { flex: 1; height: 10px; padding: 0; }
 .timeline button.seen { background: #ffd166; }
+.ask > button { width: 100%; margin-top: 4px; background: #3a2f73; }
+.ask > button.recording { background: #ef476f; animation: pulse 1.2s infinite; }
+.reply { margin-top: 8px; padding: 10px; border-radius: 12px; background: #2b3263; }
+.reply p { margin-bottom: 8px; }
+.reply .you { color: #ffd166; font-size: 13px; }

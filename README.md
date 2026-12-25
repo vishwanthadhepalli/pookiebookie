@@ -16,6 +16,7 @@ Built for the Sarvam Year-End Hackathon.
 6. **Ask for help.** Press **Explain** to hear the task in everyday speech, in one of 11 languages.
 7. **Check the book.** **Book part** opens your page with the lines behind the level highlighted.
 8. **Read along.** Drag over any part of a page, then choose picture cards, a comic or a narrated video.
+9. **Ask your doubt.** Speak a question about the highlighted part and hear the answer in your language.
 
 ## How it works
 
@@ -28,6 +29,9 @@ Built for the Sarvam Year-End Hackathon.
 | Write each game | `deepseekv4.1-flash-1214`, hosted on Sarvam Token Factory |
 | Word the spoken explanation | Sarvam `sarvam-105b` |
 | Speak it | Sarvam Bulbul (`bulbul:v4-flash`) |
+| Hear a spoken doubt, and know its language | Sarvam speech to text (`saaras:v4`) |
+| Cards, comic and video scripts, and answers to doubts | Sarvam `sarvam-105b` |
+| Comic and video diagrams | `deepseekv4.1-flash-1214` |
 
 The app is React (Vite) with a Python FastAPI server.
 
