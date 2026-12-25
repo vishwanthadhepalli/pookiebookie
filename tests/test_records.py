@@ -43,6 +43,9 @@ class Records(unittest.TestCase):
         lesson = get_store().get(f"{self.path}/lessons/1")
         self.assertEqual((lesson["done"], lesson["explained"], lesson["uid"]), (True, 2, "me"))
         self.assertIsNone(learnings.read_chapter("someone-else", LEARNING, CHAPTER))
+        events = sorted(get_store().list("users/me/events"), key=lambda e: e[1]["at"])
+        self.assertEqual([e["type"] for _, e in events], ["level_done", "teach_back", "teach_back"])
+        self.assertEqual({e["uid"] for _, e in events}, {"me"})
 
 
 if __name__ == "__main__":

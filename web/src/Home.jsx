@@ -2,6 +2,7 @@ import { useState } from "react";
 import { post } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 import { starsOf } from "./Stars.jsx";
+import Week from "./Week.jsx";
 
 const RANKS = [[0, "🌱", "Sprout"], [50, "📗", "Reader"], [150, "🧭", "Explorer"], [300, "🦉", "Scholar"], [600, "🚀", "Master"]];
 
@@ -25,7 +26,7 @@ const BADGES = [
   ["🏆", "Chapter champ", (t) => t.finished >= 1],
 ];
 
-export default function Home({ user, learnings, onOpen, onCreated, onSignOut }) {
+export default function Home({ user, learnings, activity, onOpen, onCreated, onSignOut }) {
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -74,6 +75,8 @@ export default function Home({ user, learnings, onOpen, onCreated, onSignOut }) 
           <li><span>⭐</span><strong>{all.stars}</strong><small>Stars</small></li>
           <li><span>📚</span><strong>{all.chapters}</strong><small>Chapters</small></li>
         </ul>
+
+        <Week activity={activity} />
 
         <h2>Badges</h2>
         <ul className="badges">

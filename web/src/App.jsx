@@ -33,6 +33,8 @@ export default function App() {
     setData((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));
   }, []);
 
+  const today = () => setData((old) => ({ ...old, activity: [...old.activity, Date.now() / 1000] }));
+
   const learning = data?.learnings.find((l) => l.id === learningId);
   const chapter = learning?.chapters.find((c) => c.id === playing?.chapterId);
 
@@ -44,12 +46,13 @@ export default function App() {
         ...l,
         chapters: l.chapters.map((c) => (c.id === chapterId ? { ...c, done: { ...c.done, [number]: true } } : c)),
       }));
+      today();
     } catch (e) {
       setError(e.message);
     }
   }, [learningId, playing, change]);
 
-  const explained = (number, score) => change(learningId, (l) => ({
+  const explained = (number, score) => today() || change(learningId, (l) => ({
     ...l,
     chapters: l.chapters.map((c) => (c.id === playing?.chapterId ? { ...c, explained: { ...c.explained, [number]: score } } : c)),
   }));
@@ -76,14 +79,14 @@ export default function App() {
       )}
       {(user === undefined || (user && !data)) && !error && <p className="status">Loading…</p>}
       {data && !learning && (
-        <Home user={user} learnings={data.learnings} onOpen={setLearningId} onSignOut={signOut}
+        <Home user={user} learnings={data.learnings} activity={data.activity} onOpen={setLearningId} onSignOut={signOut}
               onCreated={(l) => { setData((d) => ({ ...d, learnings: [...d.learnings, l] })); setLearningId(l.id); }} />
       )}
       {learning && (
         <Learning learning={learning} onBack={() => setLearningId(null)}
                   onChapter={(c) => change(learning.id, (l) => ({ ...l, chapters: [...l.chapters, c] }))}
                   onPlay={(chapterId, number) => setPlaying({ chapterId, number })}
-                  onScore={(chapterId, number, score) => change(learning.id, (l) => ({
+                  onScore={(chapterId, number, score) => today() || change(learning.id, (l) => ({
                     ...l,
                     chapters: l.chapters.map((c) => (c.id === chapterId ? { ...c, explained: { ...c.explained, [number]: score } } : c)),
                   }))} />

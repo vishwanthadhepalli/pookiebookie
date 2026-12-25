@@ -20,6 +20,8 @@ The user profile is one record. Everything else sits under that user, and each r
 ```
 users/{uid}                          PROFILE: uid, name, email, language, createdAt
 ├── usage/{date}                     uid; chapters, games, explanations, readings   (daily counters)
+├── events/{eventId}                 uid, type (level_done | teach_back), learningId,
+│                                    chapterId, lesson, score, at
 └── learnings/{learningId}           uid, title, created
     └── chapters/{chapterId}         uid, learningId, chapterId, title, type, created, lessonCount
         ├── lessons/{lesson no}      uid, learningId, chapterId, number,
@@ -36,6 +38,8 @@ files/{uid}/{chapterId}-reel-{language}-{scene}.mp3      reel narration
 
 - `box` is `[x1, y1, x2, y2]` as fractions of the page.
 - Points, rank, badges and stars are not stored. They are calculated from `done` and `explained`.
+- The streak and weekly chart are calculated from `events`, in the student's own time zone.
+  History starts when events were added.
 - Voice recordings, spoken doubts and their answers are not saved.
 - Cards, comics and videos from Read along are not saved.
 - Chapters saved in the first layout (lessons inside the chapter record) are converted the first time
@@ -43,6 +47,5 @@ files/{uid}/{chapterId}-reel-{language}-{scene}.mp3      reel narration
 
 ## Not built yet
 
-- A dated history of activity, for streaks and a weekly chart. `doneAt` keeps only the latest play.
 - Deleting a chapter, a Learning or an account.
 - A Firestore document holds at most 1 MiB. `extra/blocks` is the one that grows with chapter length.

@@ -138,11 +138,19 @@ def lesson_lines(uid: str, learning_id: str, chapter_id: str, number: int) -> tu
     return lesson, (lines or lesson["must_understand"])[:5000]
 
 
+def log_event(uid: str, kind: str, learning_id: str, chapter_id: str, number: int, score: int = 0) -> None:
+    """A dated record of one thing the student did, for streaks and the weekly chart."""
+    get_store().set(f"users/{uid}/events/{uuid.uuid4().hex[:12]}",
+                    {**owner(uid, learning_id, chapter_id), "type": kind, "lesson": number,
+                     "score": score, "at": time.time()})
+
+
 def record_explained(uid: str, learning_id: str, chapter_id: str, number: int, score: int) -> int:
     """Keep the best teach-back score (0 to 2) for a lesson, and return it."""
     path, chapter = load_chapter(uid, learning_id, chapter_id, number)
     best = max(score, chapter.get("explained", {}).get(str(number), 0))
     get_store().set(f"{path}/lessons/{number}", {"explained": best, "explainedAt": time.time()})
+    log_event(uid, "teach_back", learning_id, chapter_id, number, score)
     return best
 
 
@@ -163,7 +171,8 @@ def me(uid: str = Depends(current_user)):
         chapters.sort(key=lambda x: x[1]["created"])
         learnings.append({"id": learning_id, "title": learning["title"],
                           "chapters": [public(*c) for c in chapters]})
-    return {"profile": store.get(f"users/{uid}") or {}, "learnings": learnings}
+    activity = sorted(e["at"] for _, e in store.list(f"users/{uid}/events"))
+    return {"profile": store.get(f"users/{uid}") or {}, "learnings": learnings, "activity": activity}
 
 
 class Profile(BaseModel):
@@ -294,4 +303,5 @@ def game(learning_id: str, chapter_id: str, number: int, req: Build,
 def done(learning_id: str, chapter_id: str, number: int, uid: str = Depends(current_user)):
     path, _ = load_chapter(uid, learning_id, chapter_id, number)
     get_store().set(f"{path}/lessons/{number}", {"done": True, "doneAt": time.time()})
+    log_event(uid, "level_done", learning_id, chapter_id, number)
     return {}
