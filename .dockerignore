@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+.venv
+data
+games/generated
+**/node_modules
+web/dist
+**/__pycache__

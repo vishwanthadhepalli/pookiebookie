@@ -1,8 +1,10 @@
 """Uploaded chapters: PDF -> lessons, and one game per lesson, built on first play."""
 import io
 import json
+import os
 import re
 import uuid
+from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -12,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from server.llm import GAME_PROMPT, LESSONS_PROMPT, ROOT, chat, unfence
 
-DATA = ROOT / "data" / "chapters"
+DATA = Path(os.environ.get("DATA_DIR", ROOT / "data")) / "chapters"
 GAME_MODEL = "deepseekv4.1-flash-1214"  # fastest and cheapest that worked in testing
 MAX_PDF, MAX_CHARS = 15_000_000, 80_000
 # Tells the app when a game crashes, so it can be sent back for a fix.
