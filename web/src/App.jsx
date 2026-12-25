@@ -22,8 +22,11 @@ export default function App() {
   const [progress, setProgress] = useState(load);
   const [status, setStatus] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [bookLanguage, setBookLanguage] = useState("en-IN");
+  const [languages, setLanguages] = useState({ "en-IN": "English" });
 
   useEffect(() => {
+    api("/api/languages").then(setLanguages).catch(() => {});
     api("/api/chapters").then(setChapters).catch((e) => { setChapters([]); setStatus(e.message); });
   }, []);
 
@@ -39,9 +42,9 @@ export default function App() {
     event.target.value = "";
     if (!file) return;
     setUploading(true);
-    setStatus("Reading your chapter and drawing the map…");
+    setStatus("Reading your pages and drawing the map… this can take a minute.");
     try {
-      const added = await api("/api/chapters", { method: "POST", headers: { "Content-Type": "application/pdf" }, body: file });
+      const added = await api(`/api/chapters?language=${bookLanguage}`, { method: "POST", headers: { "Content-Type": file.type }, body: file });
       setChapters((list) => [...(list || []), added]);
       choose(added.id);
       setStatus("");
@@ -74,8 +77,14 @@ export default function App() {
       </header>
 
       <label className={"upload" + (uploading ? " busy" : "")}>
-        {uploading ? "Working…" : "＋ Add a chapter (PDF)"}
-        <input type="file" accept="application/pdf" onChange={upload} disabled={uploading} />
+        {uploading ? "Working…" : "＋ Add a chapter (PDF or photo)"}
+        <input type="file" accept="application/pdf,image/jpeg,image/png" onChange={upload} disabled={uploading} />
+      </label>
+      <label className="book-language">
+        Book is in
+        <select value={bookLanguage} onChange={(e) => setBookLanguage(e.target.value)}>
+          {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+        </select>
       </label>
       {status && <p className="status" role="status">{status}</p>}
 

@@ -1,5 +1,4 @@
 """Uploaded chapters: PDF -> lessons, and one game per lesson, built on first play."""
-import io
 import json
 import os
 import re
@@ -9,14 +8,15 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
-from pypdf import PdfReader
 from starlette.concurrency import run_in_threadpool
 
+from server.docai import TYPES, read_document
 from server.llm import GAME_PROMPT, LESSONS_PROMPT, ROOT, chat, unfence
+from server.prism import is_study_material
 
 DATA = Path(os.environ.get("DATA_DIR", ROOT / "data")) / "chapters"
 GAME_MODEL = "deepseekv4.1-flash-1214"  # fastest and cheapest that worked in testing
-MAX_PDF, MAX_CHARS = 15_000_000, 80_000
+MAX_UPLOAD, MAX_CHARS = 15_000_000, 80_000
 # Tells the app when a game crashes, so it can be sent back for a fix.
 REPORTER = ("<script>addEventListener('error',function(e){parent.postMessage("
             "{type:'error',message:e.message+' (line '+e.lineno+')'},'*')})</script>")
@@ -50,20 +50,24 @@ def shelf():
     return [json.loads(f.read_text()) for f in files]
 
 
-def read_pdf(data: bytes) -> str:
+def read_upload(data: bytes, content_type: str, language: str) -> str:
     try:
-        text = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(data)).pages)
+        text = read_document(data, content_type, language)
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from error
     except Exception as error:
-        raise HTTPException(400, "That file isn't a readable PDF.") from error
-    if len(text.strip()) < 500:
-        raise HTTPException(400, "No text found. Scanned or photo pages aren't supported yet.")
+        raise HTTPException(502, f"Couldn't read that file: {str(error)[:200]}") from error
+    if len(text.strip()) < 200:
+        raise HTTPException(400, "Hardly any text found. Try a clearer photo or another file.")
     if len(text) > MAX_CHARS:
         raise HTTPException(400, "Too long. Upload one chapter at a time.")
+    if not is_study_material(text):
+        raise HTTPException(400, "That doesn't look like study material. Try a textbook page.")
     return text
 
 
-def make_chapter(data: bytes) -> dict:
-    text = read_pdf(data)
+def make_chapter(data: bytes, content_type: str, language: str) -> dict:
+    text = read_upload(data, content_type, language)
     reply = model_call("sarvam-105b", LESSONS_PROMPT, text, max_tokens=6000)
     try:
         found = json.loads(unfence(reply, "{", "}"))
@@ -81,13 +85,16 @@ def make_chapter(data: bytes) -> dict:
 
 
 @router.post("")
-async def upload(request: Request):
-    if request.headers.get("content-type") != "application/pdf":
-        raise HTTPException(415, "Send a PDF.")
+async def upload(request: Request, language: str = "en-IN"):
+    content_type = request.headers.get("content-type", "")
+    if content_type not in TYPES:
+        raise HTTPException(415, "Send a PDF, JPG or PNG.")
+    if not re.fullmatch(r"[a-z]{2,3}-IN", language):
+        raise HTTPException(400, "unknown language")
     data = await request.body()
-    if len(data) > MAX_PDF:
-        raise HTTPException(413, "PDF is over 15 MB. Upload one chapter at a time.")
-    return await run_in_threadpool(make_chapter, data)
+    if len(data) > MAX_UPLOAD:
+        raise HTTPException(413, "File is over 15 MB. Upload one chapter at a time.")
+    return await run_in_threadpool(make_chapter, data, content_type, language)
 
 
 class Build(BaseModel):

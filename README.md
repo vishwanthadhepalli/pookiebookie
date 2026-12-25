@@ -8,7 +8,7 @@ Built for the Sarvam Year-End Hackathon.
 
 ## What it does
 
-1. **Upload** a chapter as a PDF.
+1. **Upload** a chapter as a PDF, or a photo of a page.
 2. **See the map.** The chapter is split into lessons, in order, with a "You are here" marker.
 3. **Play.** Tap a lesson and a game is made for that idea. It is built on first play, then saved.
 4. **Ask for help.** Press **Explain** to hear the current task in everyday speech, in one of 11 languages.
@@ -18,7 +18,9 @@ Built for the Sarvam Year-End Hackathon.
 
 | Step | What does it |
 |---|---|
-| Read the PDF text | `pypdf` |
+| Read the PDF or photo | Sarvam Document AI |
+| Check the upload is study material | Sarvam Prism |
+| Check the explanation sticks to the question | Sarvam Prism |
 | Split the chapter into lessons | Sarvam `sarvam-105b` |
 | Write each game | `deepseekv4.1-flash-1214`, hosted on Sarvam Token Factory |
 | Word the spoken explanation | Sarvam `sarvam-105b` |
@@ -78,8 +80,8 @@ A public deployment should always set `APP_PASSWORD`, because every new game and
 
 ## Limits
 
-- PDFs need selectable text. Photos and scanned pages don't work yet.
-- Upload one chapter at a time.
+- Upload one chapter at a time, up to 60 pages. Photos are one page each.
+- Prism's checks are probabilities. They don't verify maths.
 - Games are written by a model. They are not yet checked for being winnable or for correct maths.
 - Everyone on one deployment shares the same chapters. Progress is saved in each browser.
 

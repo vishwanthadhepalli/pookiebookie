@@ -11,10 +11,12 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from server import chapters
 from server.llm import load_key
+from server.prism import explanation_score
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://api.sarvam.ai"
@@ -68,16 +70,25 @@ async def explain(req: Explain):
         raise HTTPException(400, "unknown language")
     name, voice = LANGUAGES[req.language]
     async with httpx.AsyncClient(timeout=60) as client:
-        data = await sarvam(client, "/v2/chat/completions", {
-            "model": "sarvam-105b",
-            "messages": [{"role": "system", "content": PROMPT.format(language=name)},
-                         {"role": "user", "content": f"<task>{req.text}</task>"}],
-            "reasoning_effort": "none",
-            "max_tokens": 600,
-        })
-        spoken = (data["choices"][0]["message"].get("content") or "").strip()
-        if not spoken:
-            raise HTTPException(502, "empty explanation")
+        best, best_score = "", -1.0
+        # Prism checks the wording against the task; one more try if it looks off.
+        for _ in range(2):
+            data = await sarvam(client, "/v2/chat/completions", {
+                "model": "sarvam-105b",
+                "messages": [{"role": "system", "content": PROMPT.format(language=name)},
+                             {"role": "user", "content": f"<task>{req.text}</task>"}],
+                "reasoning_effort": "none",
+                "max_tokens": 600,
+            })
+            spoken = (data["choices"][0]["message"].get("content") or "").strip()
+            if not spoken:
+                raise HTTPException(502, "empty explanation")
+            score = await run_in_threadpool(explanation_score, req.text, spoken)
+            if score is None or score > best_score:
+                best, best_score = spoken, score or 0.0
+            if score is None or score >= 0.5:
+                break
+        spoken = best
         audio = await sarvam(client, "/text-to-speech", {
             "text": spoken[:2500], "language_code": req.language, "model": "bulbul:v4-flash",
             "speaker": voice, "pace": 0.95, "output_audio_codec": "mp3",
