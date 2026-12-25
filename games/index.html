@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PookieBookie test</title>
+<style>
+  body { margin: 0; background: #0b0e1f; color: #fff; font: 15px system-ui; text-align: center; }
+  nav { padding: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  button { padding: 9px 14px; border: 0; border-radius: 10px; background: #2b3263; color: #fff; font: 700 14px system-ui; }
+  iframe { width: 390px; max-width: 100%; height: min(780px, calc(100dvh - 120px)); border: 1px solid #2b3263; border-radius: 16px; }
+  #log { padding: 6px; color: #ffd166; min-height: 20px; }
+</style>
+</head>
+<body>
+<nav></nav>
+<iframe id="game" sandbox="allow-scripts" title="Game"></iframe>
+<div id="log"></div>
+<script>
+const games = [
+  ["Sample", "trig-rescue/index.html"],
+  ["DeepSeek", "generated/deepseekv4.1-flash-1214.html"],
+  ["GLM 5.3", "generated/glm5.3.html"],
+  ["GLM first try", "generated/glm5.3-v1.html"],
+];
+const frame = document.getElementById("game"), log = document.getElementById("log");
+for (const [name, url] of games) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = async () => {
+    const res = await fetch(url, { cache: "no-store" });
+    log.textContent = res.ok ? "" : name + " isn't ready yet.";
+    frame.src = res.ok ? url : "about:blank";
+  };
+  document.querySelector("nav").append(b);
+}
+addEventListener("message", (e) => {
+  if (e.source === frame.contentWindow) log.textContent = JSON.stringify(e.data);
+});
+document.querySelector("button").click();
+</script>
+</body>
+</html>
