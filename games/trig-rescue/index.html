@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Rescue Squad: Sky City</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #10142b; color: #fff; font: 16px system-ui, sans-serif; height: 100dvh;
+         display: flex; flex-direction: column; max-width: 480px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; padding: 10px 14px; font-weight: 700; }
+  #mission { padding: 0 14px 8px; line-height: 1.4; }
+  canvas { flex: 1; width: 100%; min-height: 0; }
+  #msg { padding: 8px 14px; min-height: 58px; color: #ffd166; line-height: 1.4; }
+  #controls { padding: 8px 14px 18px; display: grid; gap: 10px; }
+  .row { display: flex; gap: 8px; }
+  button { flex: 1; padding: 13px; border: 0; border-radius: 12px; font: 700 16px system-ui;
+           background: #2b3263; color: #fff; }
+  button.on { background: #ffd166; color: #10142b; }
+  button.go { background: #ef476f; }
+  input[type=range] { width: 100%; accent-color: #ffd166; height: 32px; }
+  label { display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header><span id="title"></span><span id="score"></span></header>
+<p id="mission"></p>
+<canvas id="c"></canvas>
+<p id="msg" aria-live="polite"></p>
+<div id="controls"></div>
+
+<script src="maths.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const canvas = $("c"), g = canvas.getContext("2d");
+const send = (m) => parent.postMessage(m, "*");
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+let score = 0, level = 0, draw = () => {}, run = 0;
+
+function frame() {
+  const r = canvas.getBoundingClientRect(), d = devicePixelRatio || 1;
+  canvas.width = r.width * d; canvas.height = r.height * d;
+  g.setTransform(d, 0, 0, d, 0, 0);
+  draw(r.width, r.height);
+  requestAnimationFrame(frame);
+}
+
+function line(x1, y1, x2, y2, color, width = 3, dash = []) {
+  g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]);
+}
+function text(t, x, y, color = "#fff", size = 14) {
+  g.fillStyle = color; g.font = `700 ${size}px system-ui`; g.textAlign = "center"; g.fillText(t, x, y);
+}
+function addScore(n) { score += n; $("score").textContent = "⭐ " + score; }
+
+// Runs fn(progress 0..1) over `ms`, dropping it if a new level starts.
+function animate(ms, fn, end) {
+  const id = run, t0 = performance.now();
+  (function step(now) {
+    if (id !== run) return;
+    const p = Math.min(1, Math.max(0, (now - t0) / ms));
+    fn(p);
+    if (p < 1) requestAnimationFrame(step); else end();
+  })(t0);
+}
+
+function next(label, go) {
+  $("controls").innerHTML = "";
+  const b = document.createElement("button");
+  b.className = "go"; b.textContent = label; b.onclick = go;
+  $("controls").append(b);
+}
+
+// ---------- Level 1: choose the ratio, then size the ladder ----------
+function ladderLevel() {
+  run++;
+  const angle = pick([30, 45, 60]), height = pick([3, 4, 5, 6, 7]);
+  const need = Maths.ladderLength(height, angle);
+  let length = 3, shown = 0, ratio = null, fell = 0, mistakes = 0, reported = false;
+
+  $("title").textContent = "1 · Ladder Rescue";
+  $("mission").textContent =
+    `A kitten is stuck ${height} m up a pole. Your ladder leans at ${angle}° to the ground. How long must it be?`;
+  $("msg").textContent = "Step 1: which ratio links the height and the ladder?";
+  $("controls").innerHTML = `
+    <div class="row" id="ratios"><button>sin</button><button>cos</button><button>tan</button></div>
+    <label>Ladder length <b id="len">3.0 m</b></label>
+    <input id="slider" type="range" min="3" max="15" step="0.1" value="3" aria-label="Ladder length in metres">
+    <button class="go" id="launch" disabled>Raise the ladder!</button>`;
+
+  for (const b of $("ratios").children) b.onclick = () => {
+    const ok = b.textContent === "sin";
+    if (!reported) { reported = true; send({ type: "concept", id: "choose-ratio", correct: ok }); }
+    if (!ok) {
+      mistakes++;
+      $("msg").textContent = `${b.textContent} leaves out one of your sides. You know the side opposite the angle and want the slanted one.`;
+      return;
+    }
+    ratio = "sin"; b.className = "on"; $("launch").disabled = false;
+    $("msg").textContent = `Yes! sin ${angle}° = ${height} ÷ ladder. Now set the length.`;
+  };
+  $("slider").oninput = (e) => { length = +e.target.value; $("len").textContent = length.toFixed(1) + " m"; shown = 0; fell = 0; };
+
+  let tries = 0;
+  $("launch").onclick = () => {
+    $("launch").disabled = true; $("slider").disabled = true;
+    const ok = Math.abs(length - need) <= 0.15;
+    animate(900, (p) => { shown = p; }, () => {
+      if (tries++ === 0) send({ type: "concept", id: "ladder-length", correct: ok });
+      if (ok) {
+        addScore(Math.max(20, 100 - 20 * (mistakes + tries - 1)));
+        $("msg").textContent = `Saved! ${height} ÷ sin ${angle}° = ${need.toFixed(2)} m.`;
+        next("Next mission: Highway Chase →", chaseLevel);
+      } else {
+        $("msg").textContent = length < need
+          ? "Too short! It doesn't reach the kitten."
+          : "Too long! It shoots past the kitten.";
+        animate(700, (p) => { fell = p; }, () => { $("launch").disabled = false; $("slider").disabled = false; });
+      }
+    });
+  };
+
+  draw = (w, h) => {
+    const ground = h - 24, poleX = w * 0.78;
+    // Fit the longest ladder's run and rise on screen.
+    const scale = Math.min((ground - 24) / 9, (poleX - 16) / (need * Math.cos(Maths.rad(angle)) + 1));
+    const top = ground - height * scale, foot = poleX - need * Math.cos(Maths.rad(angle)) * scale;
+    line(0, ground, w, ground, "#6c74b8");
+    line(poleX, ground, poleX, top - 14, "#b9bfe8", 8);
+    text("🐱", poleX + 14, top + 6, "#fff", 24);
+    text(height + " m", poleX + 28, (top + ground) / 2);
+    const reach = length * scale * (shown || 0.12);
+    const a = Maths.rad(angle * (1 - 0.9 * fell));
+    line(foot, ground, foot + Math.cos(a) * reach, ground - Math.sin(a) * reach, "#ffd166", 7);
+    text(angle + "°", foot + 34, ground - 6, "#ffd166");
+  };
+}
+
+// ---------- Level 2: drop the gate before the car reaches the tower ----------
+function chaseLevel() {
+  run++;
+  const seconds = pick([4, 6, 8]);
+  const left = Maths.timeToTower(30, 60, seconds);
+  const d30 = 1 / Math.tan(Maths.rad(30)), d60 = 1 / Math.tan(Maths.rad(60));
+  let dist = d30, guess = 1, gate = 0, tries = 0;
+
+  $("title").textContent = "2 · Highway Chase";
+  $("mission").textContent =
+    `A runaway car heads for your tower at steady speed. You see it at 30° below you. ${seconds} seconds later it is at 60°. Drop the gate at the exact moment it reaches the tower.`;
+
+  function ready() {
+    dist = d30; gate = 0;
+    $("controls").innerHTML = `
+      <label>Drop the gate after the 60° sighting <b id="t"></b></label>
+      <input id="slider" type="range" min="1" max="8" step="0.5" value="${guess}" aria-label="Seconds after the second sighting">
+      <button class="go" id="launch">Start the chase!</button>`;
+    const show = () => { guess = +$("slider").value; $("t").textContent = guess + " s"; };
+    $("slider").oninput = show; show();
+    $("launch").onclick = chase;
+  }
+
+  function chase() {
+    $("launch").disabled = true; $("slider").disabled = true;
+    $("msg").textContent = "Watch the angle…";
+    const speed = (d30 - d60) / seconds;
+    const ok = Math.abs(guess - left) < 0.25;
+    const total = seconds + guess;
+    // Game time runs twice as fast as real time.
+    animate(total * 500, (p) => { dist = Math.max(0, d30 - speed * p * total); }, () => {
+      gate = 1;
+      if (tries++ === 0) send({ type: "concept", id: "moving-object", correct: ok });
+      if (ok) {
+        addScore(Math.max(30, 150 - 30 * (tries - 1)));
+        $("msg").textContent = `Caught it! It reached the tower exactly ${+left.toFixed(1)} s after the 60° sighting.`;
+        send({ type: "done" });
+        next("Play again", () => { score = 0; addScore(0); ladderLevel(); });
+      } else {
+        $("msg").textContent = (guess < left ? "Too early, the car stopped short and reversed away. " : "Too late, the car got through! ") +
+          "Hint: with tower height h, the car is h√3 away at 30° and h÷√3 away at 60°. Compare the two gaps.";
+        ready();
+        $("launch").textContent = "Try again";
+        dist = Math.max(0, d30 - speed * total); gate = 1;
+      }
+    });
+  }
+
+  ready();
+  $("msg").textContent = "Work it out first. You don't need the tower's height!";
+
+  draw = (w, h) => {
+    const ground = h - 30, towerX = w - 36;
+    const unit = Math.min((w - 90) / d30, ground - 40); // pixels per tower height
+    const top = ground - unit, carX = towerX - dist * unit;
+    const angle = dist > 0.001 ? Math.round((Math.atan(1 / dist) * 180) / Math.PI) : 90;
+    line(0, ground, w, ground, "#6c74b8");
+    line(towerX, ground, towerX, top, "#b9bfe8", 12);
+    text("🧍", towerX, top - 4, "#fff", 22);
+    line(towerX, top, towerX - d30 * unit, top, "#6c74b8", 2, [6, 6]);
+    line(towerX, top, carX, ground, "#ffd166", 2);
+    text(angle + "°", towerX - 46, top + 22, "#ffd166", 18);
+    g.save(); g.translate(carX, ground); g.scale(-1, 1); text("🚗", 0, -4, "#fff", 30); g.restore();
+    if (gate) line(towerX - 24, ground, towerX - 24, ground - 44, "#ef476f", 8);
+  };
+}
+
+addScore(0);
+ladderLevel();
+frame();
+send({ type: "ready" });
+</script>
+</body>
+</html>
