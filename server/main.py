@@ -181,16 +181,18 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
         raise HTTPException(400, "unknown language")
     seen = learnings.highlighted_text(uid, req.learning, req.chapter, req.blocks)
     spend(uid, "explanations")
-    try:
-        make = make_story if req.style == "story" else make_cards
-        made = make(tidy(seen), req.language)
-        # A figure's text is a machine's description of it, so it can't be quoted as the book's.
-        blocks = learnings.stored_blocks(uid, req.learning, req.chapter)
-        book = "\n".join(blocks[i]["text"] for i in sorted(set(req.blocks))
-                         if 0 <= i < len(blocks) and not is_figure(blocks[i]))
-        return {**made, "facts": key_facts(made["facts"], book)}
-    except Exception as error:
-        raise HTTPException(502, "Couldn't explain that part. Try highlighting it again.") from error
+    make = make_story if req.style == "story" else make_cards
+    for attempt in (1, 2):  # the model's reply is sometimes unreadable; a second try usually works
+        try:
+            made = make(tidy(seen), req.language)
+            # A figure's text is a machine's description of it, so it can't be quoted as the book's.
+            blocks = learnings.stored_blocks(uid, req.learning, req.chapter)
+            book = "\n".join(blocks[i]["text"] for i in sorted(set(req.blocks))
+                             if 0 <= i < len(blocks) and not is_figure(blocks[i]))
+            return {**made, "facts": key_facts(made["facts"], book)}
+        except Exception as error:
+            if attempt == 2:
+                raise HTTPException(502, "Couldn't explain that part. Try highlighting it again.") from error
 
 
 DOUBT_PROMPT = """A 15-year-old highlighted part of a textbook and asked a question about it aloud.
