@@ -6,7 +6,7 @@ import Stars from "./Stars.jsx";
 import useRecorder from "./useRecorder.js";
 import Waiting from "./Waiting.jsx";
 
-// The student teaches the lesson back to Pip, who says what they got and what to add.
+// The student teaches the lesson back to Anu, who says what they got and what to add.
 export default function TeachBack({ learningId, chapter, number, onScore, onClose }) {
   const lesson = chapter.lessons[number];
   const [result, setResult] = useState(null);
@@ -42,12 +42,12 @@ export default function TeachBack({ learningId, chapter, number, onScore, onClos
 
   return createPortal(
     <div className="sheet-back teach" onClick={(e) => e.stopPropagation()}>
-      <div className="sheet" role="dialog" aria-label="Explain it to Pip">
+      <div className="sheet" role="dialog" aria-label="Explain it to Anu">
         <div className="pip" aria-hidden="true">📕</div>
         <h3>{result ? ["Let's try once more", "You've got the idea!", "You taught it well!"][result.score] : `Teach me “${lesson.name}”`}</h3>
         <Stars count={(chapter.done[number] ? 1 : 0) + (result ? result.best : chapter.explained?.[number] || 0)} />
         {!result && !thinking && <p>Explain it in your own words, in any language. Imagine I've never heard of it.</p>}
-        {thinking && <div className="teach-wait"><Waiting message="Pip is thinking about what you said…" /></div>}
+        {thinking && <div className="teach-wait"><Waiting message="Anu is thinking about what you said…" /></div>}
         {error && <p className="status" role="alert">{error}</p>}
         {result && (
           <div className="verdict" aria-live="polite">

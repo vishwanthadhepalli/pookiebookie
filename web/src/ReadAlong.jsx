@@ -36,7 +36,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
   }, [choice, language]);
 
   const cards = style === "cards" && result?.cards;
-  const playCards = () => voice.play(cards.map((c) => ({ text: `${c.heading}. ${c.line}` })));
+  const playCards = () => voice.play(cards.map((c) => ({ text: `${c.heading}. ${c.line}`, voice: 1 })));
 
   return (
     <div className="along" role="dialog" aria-label="Explanation">
@@ -74,7 +74,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
           <ol>
             {cards.map((card, i) => (
               <li key={i} className={i === voice.active ? "on" : ""} style={{ "--i": i }}>
-                <button onClick={() => voice.play([{ text: `${card.heading}. ${card.line}` }], i)}>
+                <button onClick={() => voice.play([{ text: `${card.heading}. ${card.line}`, voice: 1 }], i)}>
                   <span aria-hidden="true">{card.icon}</span>
                   <strong>{card.heading}</strong>
                   <small>{card.line}</small>

@@ -31,7 +31,7 @@ FURNITURE = ("header", "footer", "page-number", "folio")
 SECTION_CHARS, SECTION_BLOCKS = 1200, 10
 EXAM = 3  # questions in an assessment
 PROMPT = """You turn part of a textbook into a quick, playful chat that a 15-year-old reads and taps
-through. Pip (who 0) is curious; Ola (who 1) explains. The text is numbered blocks like [12] text.
+through. Arjun (who 0, a man) is curious; Anu (who 1, a woman) explains; use the right gender forms. The text is numbered blocks like [12] text.
 Go through the blocks in order and cover every idea, fact and value. For each step:
 - "block": the number of the block it is about.
 - "say": 1 or 2 very short chat lines, each with "blocks": the numbers of the block or blocks that line
@@ -292,7 +292,7 @@ def part_of(plan: dict, number: int, made: dict, run: list[int], reteach: int | 
 def section(uid: str, learning_id: str, chapter_id: str, plan: dict, number: int, language: str, pace: str) -> dict:
     run = plan["units"][number]["blocks"]
     named = hashlib.sha1(",".join(map(str, run)).encode()).hexdigest()[:8]  # what it teaches, not just where
-    store, key = get_store(), f"{plan['path']}/extra/play-{plan['key']}-{number}-{named}-8-{pace}"
+    store, key = get_store(), f"{plan['path']}/extra/play-{plan['key']}-{number}-{named}-9-{pace}"
     saved = store.get(key)
     if not saved:
         saved = write(uid, plan["blocks"], run, language, f"{briefing(plan['units'], number)} {PACES[pace]}")

@@ -69,7 +69,7 @@ export default function LessonMap({ learningId, chapter, onPlay, onScore }) {
             <button className="primary" autoFocus onClick={() => onPlay(picked)}>
               {done[picked] ? "↻ Play again" : "▶ Play level"}
             </button>
-            <button className="book" onClick={() => setTeaching(true)}>🎙 Explain it to Pip</button>
+            <button className="book" onClick={() => setTeaching(true)}>🎙 Explain it to Anu</button>
             {chosen.places?.length > 0 && (
               <button className="book" onClick={() => setReading(true)}>📖 Book part</button>
             )}

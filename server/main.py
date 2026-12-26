@@ -112,7 +112,7 @@ text's own language."""
 
 
 STORY_PROMPT = """A 15-year-old highlighted part of a textbook. Teach that idea as a 4 to 6 panel
-comic between two friends: Pip (speaker 0, curious, asks and guesses) and Ola (speaker 1, explains
+comic between two friends: Arjun (speaker 0, a man, curious, asks and guesses) and Anu (speaker 1, a woman, explains
 with a real-life example). Each line is short, casual everyday {language} in {language} script,
 keeping common English words as people say them. Teach the idea, don't just describe the page.
 Use only what the text says; don't invent numbers. Say every number, unit, formula and term the text
@@ -314,7 +314,7 @@ async def speak(req: Speak, uid: str = Depends(current_user)):
     async with httpx.AsyncClient(timeout=60) as client:
         audio = await sarvam(client, "/text-to-speech", {
             "text": req.text, "language_code": req.language, "model": "bulbul:v4-flash",
-            "speaker": SECOND_VOICES[req.language] if req.voice else LANGUAGES[req.language][1],
+            "speaker": LANGUAGES[req.language][1] if req.voice else SECOND_VOICES[req.language],
             "pace": 0.95, "output_audio_codec": "mp3",
         })
     return {"audio": audio["audios"][0]}

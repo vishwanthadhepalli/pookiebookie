@@ -77,7 +77,7 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
             <div className="trophy" aria-hidden="true">🏆</div>
             <h3>Level complete!</h3>
             <p>{replay.current ? "Nice replay" : "+10 points"} · {lesson.name}</p>
-            <button className="primary" autoFocus onClick={() => { setParty(false); setTeaching(true); }}>🎙 Explain it to Pip for ⭐⭐</button>
+            <button className="primary" autoFocus onClick={() => { setParty(false); setTeaching(true); }}>🎙 Explain it to Anu for ⭐⭐</button>
             <button className="book" onClick={onNext || onBack}>{onNext ? "Next level →" : "See your path →"}</button>
             <button className="quiet" onClick={() => setParty(false)}>Stay here</button>
           </div>
