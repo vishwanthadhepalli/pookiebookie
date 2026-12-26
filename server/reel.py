@@ -1,6 +1,7 @@
 """ReelLearn: a whole chapter as a short narrated reel, made once per language and saved."""
 import base64
 import json
+import logging
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -11,10 +12,13 @@ from server.llm import load_key, unfence
 from server.prism import yes_probability
 from server.store import get_store, spend
 from server.triangles import solve
-from server.voices import LANGUAGES
+from server.voices import FLASH_ONLY, LANGUAGES, NARRATORS
 
+log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/learnings/{learning_id}/chapters/{chapter_id}/reel")
 KINDS = ("hook", "idea", "example", "mistake", "recap")
+# Pro acts the line out. The tag is only sent to the voice, never shown.
+MOODS = {"hook": "<happy>", "recap": "<happy>"}
 FIGURES = ("image", "photo", "chart", "diagram", "picture", "figure")
 PROMPT = """Make a 60 to 90 second learning reel script that covers every key idea of this chapter,
 for a 15-year-old. The chapter is numbered blocks like [12] text; blocks marked (FIGURE) are
@@ -97,6 +101,25 @@ def make(learning_id: str, chapter_id: str, language: str, uid: str = Depends(cu
     return reel
 
 
+def narrate(scene: dict, language: str) -> bytes:
+    """Voice one scene with Bulbul v4 Pro; Flash if Pro refuses or is busy."""
+    usual = LANGUAGES[language][1]
+    tries = (("bulbul:v4-pro", NARRATORS.get(language, usual), MOODS.get(scene["kind"], "") + scene["line"], 90),
+             ("bulbul:v4-flash", usual, scene["line"], 60))
+    for model, speaker, text, wait in tries[language in FLASH_ONLY:]:
+        try:
+            res = httpx.post("https://api.sarvam.ai/text-to-speech", timeout=wait,
+                             headers={"api-subscription-key": load_key()},
+                             json={"text": text, "language_code": language, "model": model,
+                                   "speaker": speaker, "pace": 1.0, "output_audio_codec": "mp3"})
+        except httpx.HTTPError:
+            continue
+        if res.status_code == 200:
+            return base64.b64decode(res.json()["audios"][0])
+        log.warning("%s refused a reel line: %s %s", model, res.status_code, res.text[:200])
+    raise HTTPException(502, "Couldn't make the voice. Try again.")
+
+
 @router.get("/audio/{number}")
 def audio(learning_id: str, chapter_id: str, number: int, language: str,
           uid: str = Depends(current_user)):
@@ -105,16 +128,10 @@ def audio(learning_id: str, chapter_id: str, number: int, language: str,
     reel = get_store().get(f"{path}/extra/reel-{language}") if language in LANGUAGES else None
     if not reel or not 0 <= number < len(reel["scenes"]):
         raise HTTPException(404, "not found")
-    saved = file_of(uid, f"{chapter_id}-reel-{language}-{number}.mp3")
+    saved = file_of(uid, f"{chapter_id}-reel-{language}-{number}-v2.mp3")
     if not saved.is_file():
         spend(uid, "readings")
-        res = httpx.post("https://api.sarvam.ai/text-to-speech", timeout=60,
-                         headers={"api-subscription-key": load_key()},
-                         json={"text": reel["scenes"][number]["line"], "language_code": language,
-                               "model": "bulbul:v4-flash", "speaker": LANGUAGES[language][1],
-                               "pace": 1.0, "output_audio_codec": "mp3"})
-        if res.status_code != 200:
-            raise HTTPException(502, "Couldn't make the voice. Try again.")
+        voice = narrate(reel["scenes"][number], language)
         saved.parent.mkdir(parents=True, exist_ok=True)
-        saved.write_bytes(base64.b64decode(res.json()["audios"][0]))
+        saved.write_bytes(voice)
     return {"audio": base64.b64encode(saved.read_bytes()).decode()}

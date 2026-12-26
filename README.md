@@ -30,7 +30,7 @@ Built for the Sarvam Year-End Hackathon.
 | Split the chapter into lessons | Sarvam `sarvam-105b` |
 | Write each game | `deepseekv4.1-flash-1214`, hosted on Sarvam Token Factory |
 | Word the spoken explanation | Sarvam `sarvam-105b` |
-| Speak it | Sarvam Bulbul (`bulbul:v4-flash`) |
+| Speak it | Sarvam Bulbul (`bulbul:v4-flash`; `bulbul:v4-pro` narrates reels) |
 | Hear a spoken doubt, and know its language | Sarvam speech to text (`saaras:v4`) |
 | Cards, comic and video scripts, and answers to doubts | Sarvam `sarvam-105b` |
 | Comic and video diagrams | `deepseekv4.1-flash-1214` |

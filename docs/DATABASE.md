@@ -33,7 +33,7 @@ users/{uid}                          PROFILE: uid, name, email, language, create
         └── extra/reel-{language}    uid, ..., title, scenes[] {kind, heading, line, figure, triangle}
 
 files/{uid}/{chapterId}                                  the uploaded PDF or photo
-files/{uid}/{chapterId}-reel-{language}-{scene}.mp3      reel narration
+files/{uid}/{chapterId}-reel-{language}-{scene}-v2.mp3   reel narration
 ```
 
 - `box` is `[x1, y1, x2, y2]` as fractions of the page.

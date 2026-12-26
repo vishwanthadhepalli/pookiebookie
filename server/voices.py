@@ -13,6 +13,13 @@ LANGUAGES = {
     "od-IN": ("Odia", "rashmita_or_companion"),
     "hi-IN": ("Hindi", "kavya_hi_conversational"),
 }
+# Bulbul v4 Pro storytellers, for recorded narration. Other languages keep their usual voice.
+NARRATORS = {
+    "ta-IN": "gokul_ta_narration", "en-IN": "aparna_en_companion", "te-IN": "kavitha_te_narration",
+    "kn-IN": "suchitra_kn_narration", "mr-IN": "mrunal_mr_narration", "pa-IN": "harpreet_pa_narration",
+}
+# No native v4 Pro voice for these, so they stay on their own Flash voice.
+FLASH_ONLY = ("ml-IN", "od-IN")
 SECOND_VOICES = {
     "ta-IN": "arun_ta_customer", "en-IN": "dev_en_conversational", "te-IN": "raviteja_te_narration",
     "kn-IN": "chetan_kn_conversation", "ml-IN": "midhun_ml_companion", "mr-IN": "nilesh_mr_conversation",
