@@ -16,7 +16,8 @@ from server.auth import current_user
 from server.docai import TYPES, read_document
 from server.llm import GAME_PROMPT, LESSONS_PROMPT, chat, unfence
 from server.prism import is_study_material
-from server.store import data_dir, get_store, spend
+from server.store import data_dir, get_store
+from server.users import log_event, spend
 
 GAME_MODEL = "deepseekv4.1-flash-1214"  # fastest and cheapest that worked in testing
 MAX_UPLOAD, MAX_CHARS = 15_000_000, 80_000
@@ -139,19 +140,12 @@ def lesson_lines(uid: str, learning_id: str, chapter_id: str, number: int) -> tu
     return lesson, (lines or lesson["must_understand"])[:5000]
 
 
-def log_event(uid: str, kind: str, learning_id: str, chapter_id: str, number: int, score: int = 0) -> None:
-    """A dated record of one thing the student did, for streaks and the weekly chart."""
-    get_store().set(f"users/{uid}/events/{uuid.uuid4().hex[:12]}",
-                    {**owner(uid, learning_id, chapter_id), "type": kind, "lesson": number,
-                     "score": score, "at": time.time()})
-
-
 def record_explained(uid: str, learning_id: str, chapter_id: str, number: int, score: int) -> int:
     """Keep the best teach-back score (0 to 2) for a lesson, and return it."""
     path, chapter = load_chapter(uid, learning_id, chapter_id, number)
     best = max(score, chapter.get("explained", {}).get(str(number), 0))
     get_store().set(f"{path}/lessons/{number}", {"explained": best, "explainedAt": time.time()})
-    log_event(uid, "teach_back", learning_id, chapter_id, number, score)
+    log_event(uid, "teach_back", {**owner(uid, learning_id, chapter_id), "lesson": number, "score": score})
     return best
 
 
@@ -162,8 +156,8 @@ def model_call(*args, **kwargs) -> str:
         raise HTTPException(502, str(error)[:300]) from error
 
 
-@router.get("/me")
-def me(uid: str = Depends(current_user)):
+def all_for(uid: str) -> list:
+    """Every Learning of one user, with its chapters and progress."""
     store = get_store()
     learnings = []
     for learning_id, learning in sorted(store.list(f"users/{uid}/learnings"), key=lambda x: x[1]["created"]):
@@ -172,22 +166,7 @@ def me(uid: str = Depends(current_user)):
         chapters.sort(key=lambda x: x[1]["created"])
         learnings.append({"id": learning_id, "title": learning["title"],
                           "chapters": [public(*c) for c in chapters]})
-    activity = sorted(e["at"] for _, e in store.list(f"users/{uid}/events"))
-    return {"profile": store.get(f"users/{uid}") or {}, "learnings": learnings, "activity": activity}
-
-
-class Profile(BaseModel):
-    name: str | None = Field(None, max_length=80)
-    email: str | None = Field(None, max_length=200)
-    language: str | None = Field(None, pattern=r"^[a-z]{2,3}-IN$")
-
-
-@router.put("/me")
-def save_profile(profile: Profile, uid: str = Depends(current_user)):
-    store, path = get_store(), f"users/{uid}"
-    new = {} if "createdAt" in (store.get(path) or {}) else {"createdAt": time.time()}
-    store.set(path, {**profile.model_dump(exclude_none=True), **new, "uid": uid})
-    return {}
+    return learnings
 
 
 class NewLearning(BaseModel):
@@ -304,5 +283,5 @@ def game(learning_id: str, chapter_id: str, number: int, req: Build,
 def done(learning_id: str, chapter_id: str, number: int, uid: str = Depends(current_user)):
     path, _ = load_chapter(uid, learning_id, chapter_id, number)
     get_store().set(f"{path}/lessons/{number}", {"done": True, "doneAt": time.time()})
-    log_event(uid, "level_done", learning_id, chapter_id, number)
+    log_event(uid, "level_done", {**owner(uid, learning_id, chapter_id), "lesson": number})
     return {}

@@ -10,8 +10,9 @@ from server.auth import current_user
 from server.learnings import chapter_path, chapter_text, file_of, model_call, owner, read_chapter
 from server.llm import load_key, unfence
 from server.prism import yes_probability
-from server.store import get_store, spend
+from server.store import get_store
 from server.triangles import solve
+from server.users import spend
 from server.voices import FLASH_ONLY, LANGUAGES, NARRATORS
 
 log = logging.getLogger(__name__)

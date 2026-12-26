@@ -1,0 +1,66 @@
+"""Users module: each account's profile, plan, daily usage and activity.
+
+Learning content lives in server/learnings.py. This module never imports it.
+"""
+import time
+import uuid
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+from server.auth import current_user
+from server.store import get_store
+
+# Per user per day, so one account can't drain the Sarvam credits. A paid plan is another row here;
+# only the server can change a user's plan.
+PLANS = {"free": {"chapters": 5, "games": 30, "explanations": 100, "readings": 300}}
+router = APIRouter(prefix="/api")
+
+
+def profile(uid: str) -> dict:
+    return get_store().get(f"users/{uid}") or {}
+
+
+def plan_of(uid: str) -> str:
+    plan = profile(uid).get("plan")
+    return plan if plan in PLANS else "free"
+
+
+def usage_path(uid: str) -> str:
+    return f"users/{uid}/usage/{date.today()}"
+
+
+def spend(uid: str, what: str) -> None:
+    """Count one use against today's limit for the user's plan."""
+    store, path = get_store(), usage_path(uid)
+    store.set(path, {"uid": uid})
+    if store.bump(path, what) > PLANS[plan_of(uid)][what]:
+        raise HTTPException(429, f"You've reached today's limit for {what}. Come back tomorrow.")
+
+
+def log_event(uid: str, kind: str, about: dict) -> None:
+    """A dated record of one thing the user did, for streaks and the weekly chart."""
+    get_store().set(f"users/{uid}/events/{uuid.uuid4().hex[:12]}",
+                    {**about, "uid": uid, "type": kind, "at": time.time()})
+
+
+def account(uid: str) -> dict:
+    store = get_store()
+    plan, used = plan_of(uid), store.get(usage_path(uid)) or {}
+    return {"profile": profile(uid),
+            "plan": {"name": plan, "limits": PLANS[plan], "used": {k: used.get(k, 0) for k in PLANS[plan]}},
+            "activity": sorted(e["at"] for _, e in store.list(f"users/{uid}/events"))}
+
+
+class Profile(BaseModel):
+    name: str | None = Field(None, max_length=80)
+    email: str | None = Field(None, max_length=200)
+    language: str | None = Field(None, pattern=r"^[a-z]{2,3}-IN$")
+
+
+@router.put("/me")
+def save_profile(changes: Profile, uid: str = Depends(current_user)):
+    new = {} if "createdAt" in profile(uid) else {"createdAt": time.time(), "plan": "free"}
+    get_store().set(f"users/{uid}", {**changes.model_dump(exclude_none=True), **new, "uid": uid})
+    return {}

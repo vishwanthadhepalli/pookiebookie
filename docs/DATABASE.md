@@ -12,13 +12,29 @@
 `server/store.py` gives both kinds of record storage the same interface. Only the server reads or
 writes; `firestore.rules` denies all browser access.
 
+## Modules
+
+One app serves many users; each user's records are kept apart under their own id.
+
+| Module | Code | Owns |
+|---|---|---|
+| Users | `server/users.py` | profile, plan and limits, daily usage, activity events |
+| Learnings | `server/learnings.py`, `server/reel.py` | Learnings, chapters, lessons, games, reels |
+| Sign-in | `server/auth.py` | who the request is from |
+| Storage | `server/store.py` | Firestore or local files |
+
+Learnings uses Users (to count usage and log activity). Users never imports Learnings.
+
+A plan is a row in `PLANS` (only `free` today). Users can't change their own plan. There is no billing,
+and no organisations or classrooms yet.
+
 ## Schema
 
 The user profile is one record. Everything else sits under that user, and each record also carries
 `uid`, so it can be traced on its own.
 
 ```
-users/{uid}                          PROFILE: uid, name, email, language, createdAt
+users/{uid}                          PROFILE: uid, name, email, language, createdAt, plan
 ├── usage/{date}                     uid; chapters, games, explanations, readings   (daily counters)
 ├── events/{eventId}                 uid, type (level_done | teach_back), learningId,
 │                                    chapterId, lesson, score, at

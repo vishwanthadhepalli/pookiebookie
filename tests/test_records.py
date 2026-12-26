@@ -2,7 +2,9 @@ import os
 import tempfile
 import unittest
 
-from server import learnings
+from fastapi import HTTPException
+
+from server import learnings, users
 from server.store import get_store
 
 LEARNING, CHAPTER = "a" * 12, "b" * 12
@@ -37,6 +39,16 @@ class Records(unittest.TestCase):
     def test_chapter_from_before_files_were_kept_still_loads(self):
         get_store().set(self.path, {"title": "T", "created": 1, "lessons": [{"name": "L", "must_understand": "x"}]})
         self.assertEqual(learnings.read_chapter("me", LEARNING, CHAPTER)["lessons"][0]["name"], "L")
+
+    def test_plan_limits_are_per_user_and_cannot_be_chosen_by_the_user(self):
+        users.save_profile(users.Profile(name="A", plan="gold"), uid="me")
+        self.assertEqual(users.profile("me")["plan"], "free")
+        for _ in range(users.PLANS["free"]["chapters"]):
+            users.spend("me", "chapters")
+        with self.assertRaises(HTTPException):
+            users.spend("me", "chapters")
+        users.spend("other", "chapters")
+        self.assertEqual(users.account("other")["plan"]["used"]["chapters"], 1)
 
     def test_progress_is_written_on_the_lesson_and_kept_private(self):
         get_store().set(self.path, {"title": "T", "type": "image/png", "created": 1})

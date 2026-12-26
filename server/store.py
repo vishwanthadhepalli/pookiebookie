@@ -5,17 +5,10 @@ Paths alternate collection/document, e.g. users/{uid}/learnings/{id}.
 import json
 import os
 import threading
-from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import HTTPException
-
 ROOT = Path(__file__).resolve().parent.parent
-# Per user per day, so one account can't drain the Sarvam credits.
-DAILY_LIMITS = {"chapters": 5, "games": 30, "explanations": 100, "readings": 300}
-
-
 def merged(old: dict, new: dict) -> dict:
     for key, value in new.items():
         both = isinstance(value, dict) and isinstance(old.get(key), dict)
@@ -78,10 +71,3 @@ def get_store():
     if project:
         return FirestoreStore(project)
     return FileStore(data_dir())
-
-
-def spend(uid: str, what: str) -> None:
-    store, path = get_store(), f"users/{uid}/usage/{date.today()}"
-    store.set(path, {"uid": uid})
-    if store.bump(path, what) > DAILY_LIMITS[what]:
-        raise HTTPException(429, f"You've reached today's limit for {what}. Come back tomorrow.")

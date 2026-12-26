@@ -17,11 +17,11 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings, reel
+from server import learnings, reel, users
 from server.auth import current_user
 from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
-from server.store import spend
+from server.users import spend
 from server.voices import LANGUAGES, SECOND_VOICES
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,8 +38,15 @@ GAME_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-in
 
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(","))
+app.include_router(users.router)
 app.include_router(learnings.router)
 app.include_router(reel.router)
+
+
+@app.get("/api/me")
+def me(uid: str = Depends(current_user)):
+    """The dashboard: the users module's account and the learnings module's content."""
+    return {**users.account(uid), "learnings": learnings.all_for(uid)}
 
 
 async def sarvam(client: httpx.AsyncClient, path: str, body: dict) -> dict:
