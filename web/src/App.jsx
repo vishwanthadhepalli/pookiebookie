@@ -3,6 +3,7 @@ import { api, post } from "./api.js";
 import { signIn, signOut, start } from "./auth.js";
 import Game from "./Game.jsx";
 import Home from "./Home.jsx";
+import Landing from "./Landing.jsx";
 import Learning from "./Learning.jsx";
 import Logo from "./Logo.jsx";
 
@@ -12,6 +13,8 @@ export default function App() {
   const [learningId, setLearningId] = useState(null);
   const [playing, setPlaying] = useState(null); // {chapterId, number}
   const [error, setError] = useState("");
+  // Without sign-in (on your own computer) the home page shows until you press start.
+  const [started, setStarted] = useState(() => localStorage.getItem("started") === "yes");
 
   useEffect(() => { start(setUser).catch((e) => setError(e.message)); }, []);
 
@@ -66,15 +69,26 @@ export default function App() {
                  onNext={next < chapter.lessons.length ? () => setPlaying({ chapterId: chapter.id, number: next }) : null} />;
   }
 
+  if (user === null || (user?.local && !started)) {
+    const begin = () => {
+      if (user) {
+        localStorage.setItem("started", "yes");
+        setStarted(true);
+        window.scrollTo(0, 0);
+      } else signIn().catch((e) => setError(e.message));
+    };
+    return (
+      <main>
+        <Logo />
+        <Landing action={user ? "Start learning" : "Continue with Google"} onStart={begin} error={error} />
+      </main>
+    );
+  }
+
   return (
     <main>
       <Logo />
       {error && <p className="status" role="alert">{error}</p>}
-      {user === null && (
-        <button className="primary" onClick={() => signIn().catch((e) => setError(e.message))}>
-          Continue with Google
-        </button>
-      )}
       {(user === undefined || (user && !data)) && !error && <p className="status">Loading…</p>}
       {data && !learning && (
         <Home user={user} learnings={data.learnings} activity={data.activity} onOpen={setLearningId} onSignOut={signOut}

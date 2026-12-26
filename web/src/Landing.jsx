@@ -1,0 +1,118 @@
+import { useEffect, useState } from "react";
+import Friend, { NAMES } from "./Friend.jsx";
+import Icon from "./Icon.jsx";
+
+// Anu (1) and Arjun (0) chatting at the top of the page, so you see how a lesson feels.
+const CHAT = [
+  [0, "curious", "Anu, this chapter is so long. Where do I even start?"],
+  [1, "happy", "Just mark the part you're stuck on. We'll take only that."],
+  [0, "surprised", "Wait, you'll explain it in my language?"],
+  [1, "happy", "Yes! Easy everyday words. Stop me anytime and ask."],
+  [0, "cheer", "Nice. Then ask me something, I'm ready!"],
+];
+
+const STEPS = [
+  ["book", "Add your chapter", "Upload a PDF or a photo of your book. You get a map of lessons to finish."],
+  ["mark", "Mark what's hard", "SpotLearn: swipe or tap the lines on the real page. Every tool teaches only those."],
+  ["interact", "Learn till it sticks", "Pick a tool, answer, explain it back, and go again on whatever you missed."],
+];
+
+const FEATURES = [
+  ["interact", "LearnInteract", "Anu and Arjun talk you through it, light up the lines on your page, ask questions and teach missed ideas again."],
+  ["cards", "Cards", "Quick picture notes of the part you marked."],
+  ["comic", "Comic", "The idea as a short comic between the two friends."],
+  ["video", "Video", "Watch the two of them explain it, with a diagram."],
+  ["reel", "ReelLearn", "A narrated reel with the key ideas, an example and a recap."],
+  ["mic", "Ask and teach back", "Ask a doubt by voice. Or explain a lesson to Anu and earn stars."],
+  ["play", "Lesson games", "A game made for each lesson, where playing it means using the idea."],
+  ["star", "Your progress", "Stars, XP, streaks and badges, saved to your account."],
+];
+
+const CYCLE = ["Learn", "Assess", "Relearn", "Improve", "Assess again", "Confident"];
+const LANGUAGES = ["Tamil", "Hindi", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi", "Odia", "English"];
+
+export default function Landing({ action, onStart, error }) {
+  const [at, setAt] = useState(0);
+  const [speaker, mood] = CHAT[at];
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAt((at + 1) % CHAT.length), 3200);
+    return () => clearTimeout(timer);
+  }, [at]);
+
+  const start = <button className="primary" onClick={onStart}>{action} <Icon name="next" /></button>;
+
+  return (
+    <div className="landing">
+      <section className="hero">
+        <div>
+          <h2>Stuck on a chapter? Talk it out.</h2>
+          <p>Upload your textbook chapter, mark the hard part, and two friends teach it to you in your own language.</p>
+          {start}
+          {error && <p className="status" role="alert">{error}</p>}
+        </div>
+        <div className="hero-stage">
+          <div className="hero-cast">
+            {[0, 1].map((who) => (
+              <figure key={who} className={who === speaker ? "on" : ""}>
+                <Friend who={who} mood={who === speaker || mood === "cheer" ? mood : "listening"} talking={who === speaker} />
+                <figcaption>{NAMES[who]}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p key={at} className={"hero-line side" + speaker}><b>{NAMES[speaker]}</b>{CHAT[at][2]}</p>
+        </div>
+      </section>
+
+      <section>
+        <h3>How it works</h3>
+        <ol className="steps">
+          {STEPS.map(([icon, name, about], i) => (
+            <li key={name}><span><Icon name={icon} /></span><strong>{i + 1}. {name}</strong><p>{about}</p></li>
+          ))}
+        </ol>
+      </section>
+
+      <section>
+        <h3>What you get</h3>
+        <ul className="features">
+          {FEATURES.map(([icon, name, about]) => (
+            <li key={name}><span><Icon name={icon} /></span><div><strong>{name}</strong><p>{about}</p></div></li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="meet">
+        <h3>Meet your study friends</h3>
+        <div className="pair">
+          <article>
+            <Friend who={1} mood="happy" />
+            <strong>Anu</strong>
+            <p>Explains things simply, with real-life examples. Never makes you feel silly for asking.</p>
+          </article>
+          <article>
+            <Friend who={0} mood="happy" />
+            <strong>Arjun</strong>
+            <p>Asks the questions you were too shy to ask, and guesses along with you.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="cycle">
+        <h3>It doesn't stop at "I read it"</h3>
+        <ol>{CYCLE.map((name) => <li key={name}>{name}</li>)}</ol>
+      </section>
+
+      <section className="speaks">
+        <h3>Speaks the way you do</h3>
+        <ul>{LANGUAGES.map((name) => <li key={name}>{name}</li>)}</ul>
+      </section>
+
+      <section className="last">
+        <h3>Fall in love with your books</h3>
+        {start}
+        <small>Anu and Arjun are AI and can get things wrong. Check important points with your book.</small>
+      </section>
+    </div>
+  );
+}
