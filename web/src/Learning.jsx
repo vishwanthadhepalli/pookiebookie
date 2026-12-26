@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 import BookPart from "./BookPart.jsx";
+import Icon from "./Icon.jsx";
 import LessonMap from "./LessonMap.jsx";
 import Reel from "./Reel.jsx";
 import Waiting from "./Waiting.jsx";
@@ -47,14 +48,15 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
   return (
     <>
       <div className="profile">
-        <button onClick={onBack}>← My Learnings</button>
+        <button className="back" onClick={onBack}><Icon name="back" /> My Learnings</button>
       </div>
       <h2>{learning.title}</h2>
       <Bar label="This Learning" {...count(learning.chapters)} />
 
       <label className={"primary upload" + (uploading ? " busy" : "") + (over ? " over" : "")}
              onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
-        {uploading ? "Working…" : over ? "Drop it here!" : "＋ Add a chapter (PDF or photo)"}
+        {!uploading && !over && <Icon name="plus" />}
+        {uploading ? "Working…" : over ? "Drop it here!" : "Add a chapter (PDF or photo)"}
         <input type="file" accept="application/pdf,image/jpeg,image/png" onChange={(e) => { upload(e.target.files[0]); e.target.value = ""; }} disabled={uploading} />
       </label>
       <label className="book-language">
@@ -76,9 +78,15 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
             ))}
           </nav>
           <Bar label={chapter.title} {...count([chapter])} />
-          <button className="primary reel-button" onClick={() => setReel(true)}>🎞 ReelLearn · the whole chapter</button>
+          <div className="tiles">
+            <button className="tile reel-button" onClick={() => setReel(true)}>
+              <Icon name="reel" /><strong>ReelLearn</strong><small>The whole chapter as a reel</small>
+            </button>
+            <button className="tile read" onClick={() => setReading(true)}>
+              <Icon name="book" /><strong>Read along</strong><small>Highlight what's hard</small>
+            </button>
+          </div>
           {reel && <Reel learningId={learning.id} chapterId={chapter.id} onClose={() => setReel(false)} />}
-          <button className="read" onClick={() => setReading(true)}>📖 Read along with this chapter</button>
           {reading && <BookPart learningId={learning.id} chapterId={chapter.id} onClose={() => setReading(false)} />}
           <LessonMap learningId={learning.id} chapter={chapter} onPlay={(number) => onPlay(chapter.id, number)}
                      onScore={(number, score) => onScore(chapter.id, number, score)} />

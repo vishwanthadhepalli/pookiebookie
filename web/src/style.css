@@ -233,3 +233,59 @@ h2 { font-weight: 800; }
 /* max-height leaves room for the number above the tallest bar. */
 .week i { width: 22px; max-height: 52px; flex: 0 1 auto; background: var(--violet); border-radius: 4px 4px 0 0; }
 .week li.today { color: var(--ink); font-weight: 800; }
+
+/* ---------- polish ---------- */
+body { font-family: "Nunito Variable", ui-rounded, system-ui, sans-serif; background: #fff radial-gradient(80rem 30rem at 50% -10rem, #efebff, #fff 70%) no-repeat; min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+:root { --line: #e9e8f6; --shadow: 0 1px 2px #1f25440a, 0 8px 24px -12px #3b2a8f26; }
+.icon { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; flex: none; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left; margin-bottom: 18px; }
+.brand svg { width: 46px; height: 46px; filter: drop-shadow(0 6px 10px #6c47ff40); }
+.brand h1 { font-size: 24px; line-height: 1.1; color: var(--ink); letter-spacing: -0.3px; }
+.brand h1 b { color: var(--violet); }
+.brand p { font-size: 12px; }
+h2 { letter-spacing: -0.2px; }
+
+button { border-width: 1px; box-shadow: var(--shadow); }
+button:not(:disabled):hover { transform: translateY(-1px); filter: none; }
+button:not(:disabled):active { transform: scale(0.97); }
+select { border-width: 1px; cursor: pointer; }
+.primary, .upload { border-radius: 18px; box-shadow: 0 10px 22px -10px #6c47ffb0; }
+
+.rank { position: relative; overflow: hidden; background: linear-gradient(135deg, #5b35f0, #8b5cf6 60%, #c06cf5); box-shadow: 0 16px 30px -16px #6c47ff; }
+.rank::after, .rank::before { content: ""; position: absolute; border-radius: 50%; background: #ffffff17; pointer-events: none; }
+.rank::after { width: 150px; height: 150px; right: -50px; top: -70px; }
+.rank::before { width: 90px; height: 90px; right: 60px; bottom: -55px; }
+.rank > * { position: relative; z-index: 1; }
+
+.stats li, .panel-card, .card, .week { background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.stats li { gap: 2px; padding: 14px 4px 10px; }
+.stats li > span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; font-size: 18px; }
+.stats .green > span { background: #e1f7ec; color: #148a53; }
+.stats .gold > span { background: #fff2cc; color: #b07d00; }
+.stats .blue > span { background: #e3efff; color: #2a6fd6; }
+.stats strong { line-height: 1.2; }
+.badges li > span:first-child { border-width: 2px; }
+.badges li.on > span:first-child { background: linear-gradient(160deg, #fff8e0, #ffe8a3); box-shadow: 0 6px 14px -6px #ffb800; }
+.week i { background: linear-gradient(#9b7bff, #6c47ff); }
+.card { padding: 14px 16px; }
+.card > .icon { color: var(--muted); }
+.new input { border-width: 1px; box-shadow: var(--shadow); }
+.new input:focus, select:focus-visible { outline: 3px solid #6c47ff40; border-color: var(--violet); }
+
+.back { font-size: 13px; padding: 7px 14px 7px 10px; border-radius: 20px; }
+.upload { background: #f6f3ff; color: var(--violet); border: 2px dashed #b9a8ff; box-shadow: none; }
+.upload.over { background: #ece6ff; }
+nav button { border-radius: 20px; }
+nav button.on { box-shadow: 0 8px 16px -10px #6c47ff; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.tile { display: grid; justify-items: start; gap: 2px; text-align: left; padding: 14px; border-radius: 20px; }
+.tile .icon { font-size: 26px; margin-bottom: 8px; }
+.tile strong { font-size: 16px; }
+.tile small { font-weight: 600; font-size: 11px; opacity: 0.8; }
+.tile.reel-button { margin: 0; color: #fff; border: 0; background: linear-gradient(140deg, #7b2ff7, #ef476f); box-shadow: 0 12px 24px -14px #ef476f; }
+.tile.read { margin: 0; width: auto; background: linear-gradient(140deg, #fff7dd, #ffe9ad); border-color: #ffe08a; color: #5a4200; }
+.map { margin-top: 30px; }
+.map li button { border-width: 5px; font-weight: 800; box-shadow: 0 6px 0 #dcdcf0, 0 12px 20px -10px #3b2a8f40; }
+.map li.done button { box-shadow: 0 6px 0 #148a53; }
+.map li.here button { box-shadow: 0 6px 0 #c68f00; }
+.icon.solid { fill: currentColor; }

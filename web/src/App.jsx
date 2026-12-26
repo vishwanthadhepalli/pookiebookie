@@ -4,6 +4,7 @@ import { signIn, signOut, start } from "./auth.js";
 import Game from "./Game.jsx";
 import Home from "./Home.jsx";
 import Learning from "./Learning.jsx";
+import Logo from "./Logo.jsx";
 
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined: still checking
@@ -67,10 +68,7 @@ export default function App() {
 
   return (
     <main>
-      <header>
-        <h1>PookieBookie</h1>
-        <p>Fall in love with your books</p>
-      </header>
+      <Logo />
       {error && <p className="status" role="alert">{error}</p>}
       {user === null && (
         <button className="primary" onClick={() => signIn().catch((e) => setError(e.message))}>

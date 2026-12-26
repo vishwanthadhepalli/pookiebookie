@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { post } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
+import Icon from "./Icon.jsx";
 import { starsOf } from "./Stars.jsx";
 import Week from "./Week.jsx";
 
@@ -71,9 +72,9 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
         </div>
 
         <ul className="stats">
-          <li><span>✅</span><strong>{all.done}</strong><small>Levels done</small></li>
-          <li><span>⭐</span><strong>{all.stars}</strong><small>Stars</small></li>
-          <li><span>📚</span><strong>{all.chapters}</strong><small>Chapters</small></li>
+          <li className="green"><span><Icon name="check" /></span><strong>{all.done}</strong><small>Levels done</small></li>
+          <li className="gold"><span><Icon name="star" /></span><strong>{all.stars}</strong><small>Stars</small></li>
+          <li className="blue"><span><Icon name="book" /></span><strong>{all.chapters}</strong><small>Chapters</small></li>
         </ul>
 
         <Week activity={activity} />
@@ -91,7 +92,7 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
       </section>
 
       <section>
-        {resume && <button className="primary resume" onClick={() => onOpen(resume.id)}>▶ Continue {resume.title}</button>}
+        {resume && <button className="primary resume" onClick={() => onOpen(resume.id)}><Icon name="play" /> Continue {resume.title}</button>}
         {all.total > 0 && <div className="panel-card"><Bar label="All your learning" done={all.done} total={all.total} /></div>}
 
         <h2>My Learnings</h2>
@@ -106,7 +107,7 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
                 <strong>{l.title}</strong>
                 <small>{l.chapters.length} {l.chapters.length === 1 ? "chapter" : "chapters"} · {done}/{total} levels</small>
               </span>
-              <span aria-hidden="true">›</span>
+              <Icon name="next" />
             </button>
           );
         })}
@@ -114,7 +115,7 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
         <form className="new" onSubmit={create}>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
                  placeholder="New Learning name" aria-label="New Learning name" />
-          <button disabled={busy || !title.trim()}>＋ Create</button>
+          <button disabled={busy || !title.trim()}><Icon name="plus" /> Create</button>
         </form>
         {error && <p className="status" role="alert">{error}</p>}
       </section>
