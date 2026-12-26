@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { api, fetchFile, post } from "./api.js";
 import { crop, drawPages } from "./BookPart.jsx";
 import Triangle from "./Triangle.jsx";
@@ -65,7 +64,7 @@ export default function Reel({ learningId, chapterId, onClose }) {
   }
 
   const scene = scenes[shown];
-  return createPortal(
+  return (
     <div className="reel" role="dialog" aria-label="ReelLearn"
          onTouchStart={(e) => { touch.current = e.touches[0].clientY; }}
          onTouchEnd={(e) => {
@@ -102,7 +101,6 @@ export default function Reel({ learningId, chapterId, onClose }) {
           </div>
         </>
       )}
-    </div>,
-    document.body,
+    </div>
   );
 }

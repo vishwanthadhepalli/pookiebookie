@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import Ask from "./Ask.jsx";
-import { api, fetchFile, post } from "./api.js";
-import { drawPages, style } from "./BookPart.jsx";
+import { post } from "./api.js";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 
@@ -12,33 +10,10 @@ const STAGES = ["Learn", "Assess", "Relearn", "Improve", "Assess again", "Confid
 const MOVES = { reteach: "Let me explain that one a different way.", fast: "You're quick, so let's speed up.",
                 slow: "Let's take it a bit slower.", normal: "On to the next part." };
 
-// The page the chat is on, with a spotlight on the part being talked about.
-function Spot({ page, blocks, now, picking, onPick }) {
-  const view = useRef(null), sheet = useRef(null);
-  const block = blocks.find((b) => b.id === now); // no spotlight during an assessment
-  useEffect(() => {
-    sheet.current.prepend(page.element);
-    const top = block && block.box[1] * sheet.current.clientHeight - view.current.clientHeight / 3;
-    view.current.scrollTo({ top: now === null ? 0 : top, behavior: "smooth" });
-    return () => page.element.remove();
-  }, [page, now]);
-  return (
-    <div className="spot-view" ref={view}>
-      <div className="leaf" ref={sheet}>
-        {!picking && block && <span className="spot" style={style(block.box)} />}
-        {picking && blocks.filter((b) => b.page === page.number).map((b) => (
-          <button key={b.id} className="pick" style={style(b.box)} aria-label={b.text.slice(0, 80)}
-                  onClick={() => onPick(b.id)} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default function Play({ learningId, chapterId, onClose }) {
+// Lives beside the book: `onBook` says which line to light, offer for tapping, or cover up.
+export default function Play({ learningId, chapterId, active, onBook, onClose }) {
   const [language] = useState(localStorage.getItem("lang") || "ta-IN");
   const [part, setPart] = useState(null);
-  const [pages, setPages] = useState(null);
   const [queue, setQueue] = useState([]);
   const [at, setAt] = useState(0);
   const [tries, setTries] = useState(0);
@@ -57,10 +32,7 @@ export default function Play({ learningId, chapterId, onClose }) {
   const step = queue[at];
   const task = step?.task && (tries === 1 ? step.task.retry : step.task);
 
-  // Draw the pages a part needs, then start it fresh.
-  async function load(data) {
-    const blob = await fetchFile(`${base}/file`);
-    const drawn = await drawPages(blob, [...new Set(data.blocks.map((b) => b.page))]);
+  function load(data) {
     setChat([]);
     setYellow(new Set());
     setRight(0);
@@ -69,7 +41,6 @@ export default function Play({ learningId, chapterId, onClose }) {
     setSolved(false);
     setFinished(0);
     setCoach(null);
-    setPages(drawn);
     setPart(data);
     setQueue(data.steps);
     started.current = Date.now();
@@ -149,10 +120,17 @@ export default function Play({ learningId, chapterId, onClose }) {
   const stage = finished && coach?.confident ? 5 : step?.quiz ? (relearning ? 4 : 1)
     : relearning ? (solved ? 3 : 2) : 0;
 
-  return createPortal(
-    <div className="reader play-book" role="dialog" aria-label="Play chapter">
+  useEffect(() => {
+    onBook(active && step && !finished ? { now: step.quiz ? null : block, cover: !!step.quiz && !picking,
+      picks: picking ? part.blocks : null, onPick: (id) => answer(id, "👆 This line") } : null);
+  }, [active, part, queue, at, tries, picking, finished, sound]);
+  useEffect(() => () => onBook(null), []);
+  useEffect(() => { if (!active) voice.stop(); }, [active]);
+
+  return (
+    <div className="play-book">
       <div className="top">
-        <strong>{part?.title || "Play chapter"}</strong>
+        <strong>{part?.title || "LearnInteract"}</strong>
         <button aria-pressed={sound} onClick={() => { voice.stop(); setSound(!sound); }}>{sound ? "🔊" : "🔇"}</button>
         <button onClick={onClose} aria-label="Close">✕</button>
       </div>
@@ -166,10 +144,6 @@ export default function Play({ learningId, chapterId, onClose }) {
       {!part && !error && <div className="along-wait"><Waiting message="Making your chat…" /></div>}
       {step && !finished && (
         <>
-          {(!step.quiz || task?.type === "tapline") && (
-            <Spot page={pages.find((p) => p.number === block.page)} blocks={part.blocks}
-                  now={step.quiz ? null : step.block} picking={picking} onPick={(id) => answer(id, "👆 This line")} />
-          )}
           <div className="talk" aria-live="polite">
             {chat.slice(-6).map((m, i) => (
               <p key={chat.length - i} className={"msg who" + m.who}>
@@ -209,7 +183,7 @@ export default function Play({ learningId, chapterId, onClose }) {
             </p>
           )}
           {coach?.part && (
-            <button className="primary" onClick={() => load(coach.part).catch((e) => setError(e.message))}>
+            <button className="primary" onClick={() => load(coach.part)}>
               {coach.coach.action === "reteach" ? "Relearn it ▸" : "Next section ▸"}
             </button>
           )}
@@ -217,7 +191,6 @@ export default function Play({ learningId, chapterId, onClose }) {
           <button onClick={onClose}>{coach?.part ? "Stop for now" : "Close"}</button>
         </div>
       )}
-    </div>,
-    document.body,
+    </div>
   );
 }

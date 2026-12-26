@@ -49,7 +49,7 @@ export const style = ([x1, y1, x2, y2]) => ({ left: `${x1 * 100}%`, top: `${y1 *
 const inside = (x, y, [x1, y1, x2, y2]) => x >= x1 - 0.01 && x <= x2 + 0.01 && y >= y1 - 0.005 && y <= y2 + 0.005;
 
 // Swipe across paragraphs and figures to mark them; tap one to add or remove it.
-function Page({ page, places, marking, blocks, chosen, onMark }) {
+export function Page({ page, places, marking, blocks, chosen, onMark, children }) {
   const holder = useRef(null);
   const stroke = useRef(null); // {last, moved, start} while a finger is down
   useEffect(() => { holder.current.prepend(page.element); return () => page.element.remove(); }, [page]);
@@ -99,6 +99,7 @@ function Page({ page, places, marking, blocks, chosen, onMark }) {
         {places.map(({ box }, i) => <mark key={i} style={style(box)} />)}
         {blocks.map((b) => (chosen.has(b.id) || marking)
           && <b key={b.id} className={chosen.has(b.id) ? "on" : ""} style={style(b.box)} />)}
+        {children}
       </div>
       <figcaption>Page {page.number}</figcaption>
     </figure>

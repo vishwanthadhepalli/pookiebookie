@@ -8,11 +8,13 @@ import Waiting from "./Waiting.jsx";
 const CHOICES = [["cards", "📇", "Cards", "Quick picture notes"], ["comic", "💬", "Comic", "Two friends explain it"], ["video", "🎬", "Video", "Watch and listen"]];
 
 // What to make from a highlighted part: cards, a comic or a video.
-export default function ReadAlong({ learningId, chapterId, blocks, images, onClose }) {
+// `choice`, when given, is picked by the toolbar beside the book and the buttons here are left out.
+export default function ReadAlong({ learningId, chapterId, blocks, images, onClose, choice: given }) {
   const where = { learning: learningId, chapter: chapterId };
   const [languages, setLanguages] = useState({});
   const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
-  const [choice, setChoice] = useState(null);
+  const [own, setChoice] = useState(null);
+  const choice = given === undefined ? own : given;
   const [made, setMade] = useState({}); // results by style and language, so switching costs nothing
   const [error, setError] = useState("");
   const voice = useVoice(language, setError);
@@ -44,13 +46,13 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
                 onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
-        <button onClick={onClose} aria-label="Close explanation">✕</button>
+        {onClose && <button onClick={onClose} aria-label="Close explanation">✕</button>}
       </div>
       <div className="clips">
         {images.filter(Boolean).map((src, i) => <img key={i} src={src} alt={`Highlighted part ${i + 1}`} />)}
       </div>
       <Ask where={where} blocks={blocks} language={language} onStart={voice.stop} />
-      <div className="choices">
+      {given === undefined && <div className="choices">
         {CHOICES.map(([id, icon, name, about]) => (
           <button key={id} className={choice === id ? "on" : ""} aria-pressed={choice === id}
                   onClick={() => { voice.stop(); setError(""); setChoice(id); }}>
@@ -58,7 +60,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
             {!choice && <small>{about}</small>}
           </button>
         ))}
-      </div>
+      </div>}
       {error && <p className="status" role="alert">{error}</p>}
       {choice && !result && <div className="along-wait"><Waiting message="Looking at your highlight…" /></div>}
       {result?.facts?.length > 0 && (
