@@ -44,6 +44,8 @@ users/{uid}                          PROFILE: uid, name, email, language, create
         │                            name, must_understand, level, places[] {page, box},
         │                            done, doneAt, explained (best score 0-2), explainedAt
         ├── games/{lesson no}        uid, learningId, chapterId, lesson, html
+        ├── learner/{section}            uid, ..., covered[], yellow[] (to replay), seconds, at
+        ├── extra/play-{language}-{n}-4  uid, ..., title, steps[] (the Play chapter chat)
         ├── extra/text               uid, learningId, chapterId, text
         ├── extra/blocks             uid, ..., blocks[] {page, box, text, tag, ...}
         └── extra/reel-{language}-2    uid, ..., title, scenes[] {kind, heading, line, figure, triangle}

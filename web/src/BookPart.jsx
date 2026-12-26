@@ -43,7 +43,7 @@ export function crop(element, [x1, y1, x2, y2]) {
   return canvas.toDataURL("image/jpeg", 0.85);
 }
 
-const style = ([x1, y1, x2, y2]) => ({ left: `${x1 * 100}%`, top: `${y1 * 100}%`,
+export const style = ([x1, y1, x2, y2]) => ({ left: `${x1 * 100}%`, top: `${y1 * 100}%`,
                                        width: `${(x2 - x1) * 100}%`, height: `${(y2 - y1) * 100}%` });
 // With a little slack, so a swipe along the edge of a line still counts.
 const inside = (x, y, [x1, y1, x2, y2]) => x >= x1 - 0.01 && x <= x2 + 0.01 && y >= y1 - 0.005 && y <= y2 + 0.005;

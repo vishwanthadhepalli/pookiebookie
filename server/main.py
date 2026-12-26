@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings, reel, users
+from server import learnings, play, reel, users
 from server.auth import current_user
 from server.facts import key_facts, tidy
 from server.llm import chat, load_key, unfence
@@ -42,6 +42,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=os.environ.get("ALLOWED_
 app.include_router(users.router)
 app.include_router(learnings.router)
 app.include_router(reel.router)
+app.include_router(play.router)
 
 
 @app.get("/api/me")

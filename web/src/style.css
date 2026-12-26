@@ -291,3 +291,20 @@ nav button.on { box-shadow: 0 8px 16px -10px #6c47ff; }
 .icon.solid { fill: currentColor; }
 .facts { margin-bottom: 10px; padding: 10px 14px; border: 1px solid #ffe08a; border-radius: 16px; background: #fffaeb; text-align: left; }
 .facts ul { margin: 6px 0 0 18px; display: grid; gap: 4px; font-size: 14px; }
+.play-chapter { margin-top: 14px; font-size: 16px; }
+.play-book progress { flex: none; height: 10px; }
+.spot-view { flex: 0 0 34%; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; }
+.spot { position: absolute; border: 3px solid var(--gold); border-radius: 6px; box-shadow: 0 0 0 2000px #1f254459; transition: all 0.3s; }
+.leaf .pick { position: absolute; padding: 0; border: 2px dashed var(--violet); border-radius: 6px; background: #6c47ff14; box-shadow: none; }
+.talk { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
+.msg { max-width: 85%; padding: 8px 12px; border-radius: 16px; background: var(--soft); align-self: flex-start; animation: rise 0.3s backwards; }
+.msg b { display: block; font-size: 11px; color: var(--pink); }
+.msg.who1 { background: #eee9ff; }
+.msg.who1 b { color: var(--violet); }
+.msg.who2 { align-self: flex-end; background: var(--violet); color: #fff; }
+.msg.who3 { background: #fffaeb; border: 1px solid #ffe08a; font-size: 13px; }
+.task { padding: 10px; border: 2px solid var(--violet); border-radius: 16px; }
+.answers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.answers button { flex: 1; min-width: 40%; }
+.play-book .ask > button { margin-top: 0; }
+.play-end { text-align: center; margin-top: 30px; display: grid; gap: 8px; }
