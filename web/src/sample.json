@@ -1,0 +1,51 @@
+{
+  "page": [
+    "Stand on flat ground and look at the top of a tower. The straight line from your eye to the top is called the line of sight.",
+    "The angle between the line of sight and the level line from your eye is the angle of elevation.",
+    "When you look down at something below your eye level, the angle is called the angle of depression."
+  ],
+  "languages": {
+    "ta-IN": {
+      "name": "Tanglish",
+      "lines": [
+        {"who": 0, "block": 0, "text": "Anu, இந்த line of sight-னா என்ன?"},
+        {"who": 1, "block": 0, "text": "Simple தான். உன் கண்ணுல இருந்து tower top-க்கு ஒரு நேரான line போடு. அது தான் line of sight."},
+        {"who": 1, "block": 1, "text": "அந்த line-க்கும், கண்ணுல இருந்து நேரா போற level line-க்கும் நடுவுல இருக்குற angle தான் angle of elevation."},
+        {"who": 0, "block": 2, "text": "அப்போ நான் மேல இருந்து கீழ பாத்தா?"},
+        {"who": 1, "block": 2, "text": "அது angle of depression. மேல பாத்தா elevation, கீழ பாத்தா depression."}
+      ],
+      "question": "நீ பறக்குற ஒரு kite-அ மேல பாக்குற. இது எந்த angle?",
+      "options": ["Angle of elevation", "Angle of depression"],
+      "right": "Super! மேல பாக்குறதால elevation தான்.",
+      "wrong": "Kite உன் கண்ணுக்கு மேல இருக்கு. மேல பாத்தா elevation."
+    },
+    "hi-IN": {
+      "name": "Hinglish",
+      "lines": [
+        {"who": 0, "block": 0, "text": "Anu, ये line of sight क्या होता है?"},
+        {"who": 1, "block": 0, "text": "Simple है। अपनी आँख से tower के top तक एक सीधी line सोचो। वही line of sight है।"},
+        {"who": 1, "block": 1, "text": "उस line और आँख से सीधी जाने वाली level line के बीच का angle ही angle of elevation है।"},
+        {"who": 0, "block": 2, "text": "और अगर मैं ऊपर से नीचे देखूँ तो?"},
+        {"who": 1, "block": 2, "text": "वो angle of depression है। ऊपर देखो तो elevation, नीचे देखो तो depression।"}
+      ],
+      "question": "तुम उड़ती हुई kite को ऊपर देख रहे हो। ये कौनसा angle है?",
+      "options": ["Angle of elevation", "Angle of depression"],
+      "right": "Super! ऊपर देख रहे हो, तो elevation ही है।",
+      "wrong": "Kite तुम्हारी आँख से ऊपर है। ऊपर देखो तो elevation।"
+    },
+    "en-IN": {
+      "name": "English",
+      "lines": [
+        {"who": 0, "block": 0, "text": "Anu, what's this line of sight thing?"},
+        {"who": 1, "block": 0, "text": "Easy. Picture a straight line from your eye to the top of the tower. That's your line of sight."},
+        {"who": 1, "block": 1, "text": "The angle between that line and the flat line from your eye is the angle of elevation."},
+        {"who": 0, "block": 2, "text": "And if I'm looking down from somewhere high?"},
+        {"who": 1, "block": 2, "text": "Then it's the angle of depression. Look up, elevation. Look down, depression."}
+      ],
+      "question": "You're looking up at a flying kite. Which angle is it?",
+      "options": ["Angle of elevation", "Angle of depression"],
+      "right": "Super! You're looking up, so it's elevation.",
+      "wrong": "The kite is above your eyes. Looking up means elevation."
+    }
+  }
+}

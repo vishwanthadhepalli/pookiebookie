@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import Sample from "./Sample.jsx";
 
 // Anu (1) and Arjun (0) chatting at the top of the page, so you see how a lesson feels.
 const CHAT = [
@@ -49,7 +50,10 @@ export default function Landing({ action, onStart, error }) {
         <div>
           <h2>Stuck on a chapter? Talk it out.</h2>
           <p>Upload your textbook chapter, mark the hard part, and two friends teach it to you in your own language.</p>
-          {start}
+          <div className="hero-buttons">
+            {start}
+            <button onClick={() => document.getElementById("sample").scrollIntoView({ behavior: "smooth" })}>Try a sample</button>
+          </div>
           {error && <p className="status" role="alert">{error}</p>}
         </div>
         <div className="hero-stage">
@@ -64,6 +68,8 @@ export default function Landing({ action, onStart, error }) {
           <p key={at} className={"hero-line side" + speaker}><b>{NAMES[speaker]}</b>{CHAT[at][2]}</p>
         </div>
       </section>
+
+      <Sample />
 
       <section>
         <h3>How it works</h3>
