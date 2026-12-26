@@ -13,7 +13,7 @@ from server.prism import yes_probability
 from server.store import get_store
 from server.triangles import solve
 from server.users import spend
-from server.voices import FLASH_ONLY, LANGUAGES, NARRATORS
+from server.voices import FLASH_ONLY, LANGUAGES, NARRATORS, talk
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/learnings/{learning_id}/chapters/{chapter_id}/reel")
@@ -56,7 +56,7 @@ def is_figure(block: dict) -> bool:
 
 def write_script(language: str, blocks: list) -> dict:
     numbered = "\n".join(f"[{i}]{' (FIGURE)' if is_figure(b) else ''} {b['text']}" for i, b in enumerate(blocks))
-    reply = model_call("sarvam-105b", PROMPT.format(language=LANGUAGES[language][0]), numbered,
+    reply = model_call("sarvam-105b", PROMPT.format(language=LANGUAGES[language][0]) + talk(language), numbered,
                        reasoning_effort="none", max_tokens=6000)
     try:
         found = json.loads(unfence(reply, "{", "}"))
@@ -82,7 +82,7 @@ def make(learning_id: str, chapter_id: str, language: str, uid: str = Depends(cu
         raise HTTPException(400, "unknown language")
     path = chapter_path(uid, learning_id, chapter_id)
     store = get_store()
-    saved = store.get(f"{path}/extra/reel-{language}")
+    saved = store.get(f"{path}/extra/reel-{language}-2")
     if saved:
         return saved
     if not read_chapter(uid, learning_id, chapter_id):
@@ -98,7 +98,7 @@ def make(learning_id: str, chapter_id: str, language: str, uid: str = Depends(cu
         "Is every statement in the script supported by the chapter, with nothing made up?")
     if score is not None and score < 0.4:
         reel = write_script(language, blocks)
-    store.set(f"{path}/extra/reel-{language}", {**owner(uid, learning_id, chapter_id), **reel})
+    store.set(f"{path}/extra/reel-{language}-2", {**owner(uid, learning_id, chapter_id), **reel})
     return reel
 
 
@@ -126,10 +126,10 @@ def audio(learning_id: str, chapter_id: str, number: int, language: str,
           uid: str = Depends(current_user)):
     """One scene's voice. Spoken once, then played from the saved file."""
     path = chapter_path(uid, learning_id, chapter_id)
-    reel = get_store().get(f"{path}/extra/reel-{language}") if language in LANGUAGES else None
+    reel = get_store().get(f"{path}/extra/reel-{language}-2") if language in LANGUAGES else None
     if not reel or not 0 <= number < len(reel["scenes"]):
         raise HTTPException(404, "not found")
-    saved = file_of(uid, f"{chapter_id}-reel-{language}-{number}-v2.mp3")
+    saved = file_of(uid, f"{chapter_id}-reel-{language}-{number}-v3.mp3")
     if not saved.is_file():
         spend(uid, "readings")
         voice = narrate(reel["scenes"][number], language)

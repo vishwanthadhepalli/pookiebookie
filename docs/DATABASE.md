@@ -46,10 +46,10 @@ users/{uid}                          PROFILE: uid, name, email, language, create
         ├── games/{lesson no}        uid, learningId, chapterId, lesson, html
         ├── extra/text               uid, learningId, chapterId, text
         ├── extra/blocks             uid, ..., blocks[] {page, box, text, tag, ...}
-        └── extra/reel-{language}    uid, ..., title, scenes[] {kind, heading, line, figure, triangle}
+        └── extra/reel-{language}-2    uid, ..., title, scenes[] {kind, heading, line, figure, triangle}
 
 files/{uid}/{chapterId}                                  the uploaded PDF or photo
-files/{uid}/{chapterId}-reel-{language}-{scene}-v2.mp3   reel narration
+files/{uid}/{chapterId}-reel-{language}-{scene}-v3.mp3   reel narration
 ```
 
 - `box` is `[x1, y1, x2, y2]` as fractions of the page.

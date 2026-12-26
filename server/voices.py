@@ -26,3 +26,36 @@ SECOND_VOICES = {
     "bn-IN": "arnab_bn_conversation", "gu-IN": "bhavik_gu_conversation", "pa-IN": "anand_pa_conversation",
     "od-IN": "manas_or_customer", "hi-IN": "rahul_hi_conversational",
 }
+
+# code -> (what people call the mix, how friends actually say it). The sample sets the tone only.
+SPOKEN = {
+    "ta-IN": ("Tanglish", "இந்த tower எவ்ளோ height-னு கண்டுபிடிக்கணும். Angle தெரியும்ல, அத வெச்சு easy-ஆ solve பண்ணலாம்."),
+    "hi-IN": ("Hinglish", "देखो, इस tower की height निकालनी है। Angle पता है ना, बस उसी से easily solve हो जाएगा।"),
+    "ml-IN": ("Manglish", "നോക്ക്, ഈ tower-ന്റെ height എത്രയാന്ന് കണ്ടുപിടിക്കണം. Angle അറിയാലോ, അത് വെച്ച് easy ആയിട്ട് solve ചെയ്യാം."),
+    "te-IN": ("Tenglish", "చూడు, ఈ tower height ఎంతో కనుక్కోవాలి. Angle తెలుసు కదా, దాంతో easy-గా solve చేయొచ్చు."),
+    "kn-IN": ("Kanglish", "ನೋಡು, ಈ tower height ಎಷ್ಟು ಅಂತ ಕಂಡುಹಿಡಿಬೇಕು. Angle ಗೊತ್ತಲ್ಲ, ಅದ್ರಿಂದ easy-ಆಗಿ solve ಮಾಡ್ಬೋದು."),
+    "mr-IN": ("Marathi-English mix", "बघ, या tower ची height काढायची आहे. Angle माहिती आहे ना, त्यानेच easily solve होईल."),
+    "bn-IN": ("Banglish", "দেখ, এই tower-এর height বের করতে হবে। Angle তো জানা আছে, ওটা দিয়েই easily solve হয়ে যাবে।"),
+    "gu-IN": ("Gujlish", "જો, આ tower ની height કાઢવાની છે. Angle ખબર છે ને, એનાથી જ easily solve થઈ જશે."),
+    "pa-IN": ("Punglish", "ਵੇਖ, ਇਸ tower ਦੀ height ਕੱਢਣੀ ਆ। Angle ਪਤਾ ਈ ਆ, ਉਹਦੇ ਨਾਲ easily solve ਹੋ ਜਾਊ।"),
+    "od-IN": ("Odia-English mix", "ଦେଖ, ଏ tower ର height କେତେ ବାହାର କରିବାକୁ ହେବ। Angle ତ ଜଣା ଅଛି, ସେଥିରେ easily solve ହୋଇଯିବ।"),
+}
+
+
+def talk(code: str) -> str:
+    """Added to every prompt that writes for a student, so nothing comes out bookish."""
+    if code not in SPOKEN:
+        return ("\n\nHOW TO TALK: simple everyday English, the way a friend explains it. Short words, "
+                "short sentences, no textbook phrasing.")
+    mix, sample = SPOKEN[code]
+    name = LANGUAGES[code][0]
+    return f"""
+
+HOW TO TALK (this overrides anything above about wording): {mix}, exactly how college friends chat.
+Never the formal or written {name} of textbooks and news.
+- Use the short spoken forms of {name} words, in {name} script.
+- Every school, science, maths and common English word stays in English, in English letters
+  (angle, height, distance, tower, triangle, problem, find, answer, easy, solve). Never translate
+  them and never spell them in {name} script.
+- Short sentences.
+Copy the tone of this sample, not its content: {sample}"""

@@ -22,7 +22,7 @@ from server.auth import current_user
 from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
 from server.users import spend
-from server.voices import LANGUAGES, SECOND_VOICES
+from server.voices import LANGUAGES, SECOND_VOICES, talk
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://api.sarvam.ai"
@@ -76,7 +76,7 @@ async def explain(req: Explain, uid: str = Depends(current_user)):
         for _ in range(2):
             data = await sarvam(client, "/v2/chat/completions", {
                 "model": "sarvam-105b",
-                "messages": [{"role": "system", "content": PROMPT.format(language=name)},
+                "messages": [{"role": "system", "content": PROMPT.format(language=name) + talk(req.language)},
                              {"role": "user", "content": f"<task>{req.text}</task>"}],
                 "reasoning_effort": "none",
                 "max_tokens": 600,
@@ -131,8 +131,8 @@ def draw(seen: str) -> str:
     return svg if "xmlns=" in svg else svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"', 1)
 
 
-def make_cards(seen: str, language: str) -> dict:
-    reply, _ = chat("sarvam-105b", CARDS_PROMPT.format(language=language), f"<text>{seen}</text>",
+def make_cards(seen: str, code: str) -> dict:
+    reply, _ = chat("sarvam-105b", CARDS_PROMPT.format(language=LANGUAGES[code][0]) + talk(code), f"<text>{seen}</text>",
                     reasoning_effort="none", max_tokens=1500)
     found = json.loads(unfence(reply, "{", "}"))
     cards = [{k: str(card[k]) for k in ("icon", "heading", "line")} for card in found["cards"][:4]]
@@ -140,11 +140,11 @@ def make_cards(seen: str, language: str) -> dict:
     return {"title": str(found["title"]), "cards": cards}
 
 
-def make_story(seen: str, language: str) -> dict:
+def make_story(seen: str, code: str) -> dict:
     """Comic and video share this: the script from Sarvam, the diagram drawn alongside."""
     with ThreadPoolExecutor() as pool:
         drawing = pool.submit(draw, seen)
-        reply, _ = chat("sarvam-105b", STORY_PROMPT.format(language=language), f"<text>{seen}</text>",
+        reply, _ = chat("sarvam-105b", STORY_PROMPT.format(language=LANGUAGES[code][0]) + talk(code), f"<text>{seen}</text>",
                         reasoning_effort="none", max_tokens=2500)
         found = json.loads(unfence(reply, "{", "}"))
         panels = [{"speaker": 1 if p.get("speaker") == 1 else 0,
@@ -171,7 +171,7 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
     spend(uid, "explanations")
     try:
         make = make_story if req.style == "story" else make_cards
-        return make(seen, LANGUAGES[req.language][0])
+        return make(seen, req.language)
     except Exception as error:
         raise HTTPException(502, "Couldn't explain that part. Try highlighting it again.") from error
 
@@ -199,7 +199,7 @@ async def ask(request: Request, learning: str, chapter: str, blocks: str, langua
         name, voice = LANGUAGES[code]
         data = await sarvam(client, "/v2/chat/completions", {
             "model": "sarvam-105b",
-            "messages": [{"role": "system", "content": DOUBT_PROMPT.format(language=name)},
+            "messages": [{"role": "system", "content": DOUBT_PROMPT.format(language=name) + talk(code)},
                          {"role": "user", "content": f"<text>{seen}</text>\n<question>{question[:600]}</question>"}],
             "reasoning_effort": "none", "max_tokens": 600,
         })
@@ -264,7 +264,7 @@ async def teach(request: Request, learning: str, chapter: str, number: int, lang
         name, voice = LANGUAGES[code]
         try:
             reply, _ = await run_in_threadpool(
-                chat, "sarvam-105b", TEACH_PROMPT.format(language=name),
+                chat, "sarvam-105b", TEACH_PROMPT.format(language=name) + talk(code),
                 f"<lesson>{lesson['name']}: {lesson['must_understand']}</lesson>\n"
                 f"<book>{lines}</book>\n<student>{said[:1500]}</student>",
                 reasoning_effort="low", max_tokens=6000)
