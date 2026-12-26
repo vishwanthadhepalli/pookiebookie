@@ -343,10 +343,10 @@ main:has(.workspace) .brand { display: none; }
 .play-book .talk { min-height: 140px; }
 .tool-body .reel { position: relative; inset: auto; z-index: auto; flex: 1; min-height: 420px; max-width: none; padding: 0; box-shadow: none; }
 .pane-map { overflow-x: hidden; }
-.pane-map .map li { width: 110px; }
+.pane-map .map li { width: 96px; }
 @media (min-width: 1000px) {
   .workspace { height: calc(100dvh - 20px); }
-  .panes { flex: 1; min-height: 0; grid-template-columns: minmax(0, 60fr) minmax(0, 24fr) minmax(0, 16fr); grid-template-rows: minmax(0, 1fr); }
+  .panes { flex: 1; min-height: 0; grid-template-columns: minmax(0, 60fr) minmax(0, 24fr) minmax(190px, 16fr); grid-template-rows: minmax(0, 1fr); }
   .pane-book, .pane-tools { height: auto; min-height: 0; }
   .pane-map { min-height: 0; overflow-y: auto; }
 }
