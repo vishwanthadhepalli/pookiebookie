@@ -19,7 +19,7 @@ Built for the Sarvam Year-End Hackathon.
 9. **Ask your doubt.** Speak a question about the highlighted part and hear the answer in your language.
 10. **ReelLearn.** A whole chapter as a narrated, swipeable reel, with your book's figures and triangles drawn to scale.
 11. **Teach it back.** Explain a level aloud. It is compared with your book, and you earn up to three stars.
-12. **Play chapter.** Read the chapter as a tap-through chat. A coach agent re-teaches what you miss and sets the pace.
+12. **LearnInteract.** Read the chapter as a tap-through chat beside your book. A coach agent re-teaches what you miss and sets the pace.
 
 ## How it works
 
