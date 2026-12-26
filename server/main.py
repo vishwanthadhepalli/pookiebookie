@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from server import learnings, play, reel, users
 from server.auth import current_user
+from server.reel import is_figure
 from server.facts import key_facts, tidy
 from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
@@ -181,7 +182,12 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
     spend(uid, "explanations")
     try:
         make = make_story if req.style == "story" else make_cards
-        return make(tidy(seen), req.language)
+        made = make(tidy(seen), req.language)
+        # A figure's text is a machine's description of it, so it can't be quoted as the book's.
+        blocks = learnings.stored_blocks(uid, req.learning, req.chapter)
+        book = "\n".join(blocks[i]["text"] for i in sorted(set(req.blocks))
+                         if 0 <= i < len(blocks) and not is_figure(blocks[i]))
+        return {**made, "facts": key_facts(made["facts"], book)}
     except Exception as error:
         raise HTTPException(502, "Couldn't explain that part. Try highlighting it again.") from error
 
