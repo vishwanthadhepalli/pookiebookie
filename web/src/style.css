@@ -497,3 +497,5 @@ main:has(.landing) { max-width: 1040px; }
 .sample-lines { display: flex; flex-direction: column; gap: 6px; }
 .landing .sample-talk .msg { color: var(--ink); }
 @media (min-width: 760px) { .sample { grid-template-columns: 1fr 1fr; } }
+.voice button { background: var(--accent); border-color: var(--accent); box-shadow: none; }
+.next { box-shadow: none; border-radius: 99px; }
