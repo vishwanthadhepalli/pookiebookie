@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Icon from "./Icon.jsx";
 
 const LINES = ["Reading your chapter…", "Inventing a game…", "Drawing the world…", "Adding the challenge…", "Almost there…"];
 const spot = (n) => ({ left: `${8 + ((n * 47) % 76)}%`, top: `${6 + ((n * 61) % 78)}%` });
@@ -21,12 +22,12 @@ export default function Waiting({ message }) {
 
   return (
     <div className="waiting">
-      <div className="mascot" aria-hidden="true">📖</div>
+      <div className="mascot" aria-hidden="true"><Icon name="book" /></div>
       <p role="status">{message || LINES[line]}</p>
       <small>Pop the bubbles while you wait · {popped} popped</small>
       <div className="bubbles">
         {bubbles.map((id) => (
-          <button key={id} style={spot(id)} onPointerDown={() => pop(id)} aria-label="Pop bubble">🫧</button>
+          <button key={id} style={spot(id)} onPointerDown={() => pop(id)} aria-label="Pop bubble" />
         ))}
       </div>
     </div>

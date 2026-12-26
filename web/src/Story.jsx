@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Friend, { NAMES } from "./Friend.jsx";
+import Icon from "./Icon.jsx";
 
 // An <img> never runs scripts or loads anything, so a model-written SVG is safe here.
 function Diagram({ svg }) {
@@ -32,7 +33,7 @@ export default function Story({ kind, story, voice }) {
           ))}
         </div>
         <button className="primary" onClick={() => (voice.active < 0 ? playAll() : voice.stop())}>
-          {voice.active < 0 ? "▶ Read the comic to me" : "⏸ Stop"}
+          {voice.active < 0 ? <><Icon name="play" /> Read the comic to me</> : <><Icon name="pause" /> Stop</>}
         </button>
       </>
     );
@@ -44,7 +45,7 @@ export default function Story({ kind, story, voice }) {
   return (
     <div className="video">
       <div className="stage">
-        {now.diagram ? <Diagram svg={svg} /> : <div className="backdrop" aria-hidden="true">✨</div>}
+        {now.diagram ? <Diagram svg={svg} /> : <div className="backdrop" aria-hidden="true"><Icon name="idea" /></div>}
         <div className="cast">
           {[0, 1].map((who) => (
             <Friend key={who} who={who} mood={who === now.speaker ? now.mood : "happy"} talking={playing && who === now.speaker} />
@@ -59,7 +60,7 @@ export default function Story({ kind, story, voice }) {
         ))}
       </div>
       <button className="primary" onClick={() => (playing ? voice.stop() : playAll(shown === panels.length - 1 ? 0 : shown))}>
-        {playing ? "⏸ Pause" : "▶ Play video"}
+        {playing ? <><Icon name="pause" /> Pause</> : <><Icon name="play" /> Play video</>}
       </button>
     </div>
   );

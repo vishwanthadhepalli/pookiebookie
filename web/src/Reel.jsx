@@ -4,8 +4,10 @@ import { crop, drawPages } from "./BookPart.jsx";
 import Triangle from "./Triangle.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
+import Icon from "./Icon.jsx";
 
-const TAGS = { hook: "🤔 Wonder", idea: "💡 Key idea", example: "🧮 Example", mistake: "⚠️ Watch out", recap: "✅ Recap" };
+const TAGS = { hook: ["help", "Wonder"], idea: ["idea", "Key idea"], example: ["example", "Example"],
+               mistake: ["warn", "Watch out"], recap: ["check", "Recap"] };
 
 // Cuts the book's own figures out of the uploaded pages.
 async function figures(url, scenes) {
@@ -73,29 +75,29 @@ export default function Reel({ learningId, chapterId, blocks, onClose }) {
          }}>
       <div className="segments">{scenes.map((_, i) => <i key={i} className={i <= shown ? "seen" : ""} />)}</div>
       <div className="top">
-        <strong>🎞 {reel?.title || "ReelLearn"}</strong>
+        <strong><Icon name="reel" /> {reel?.title || "ReelLearn"}</strong>
         <select aria-label="Language" value={language}
                 onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
-        <button onClick={onClose} aria-label="Close reel">✕</button>
+        <button onClick={onClose} aria-label="Close reel"><Icon name="close" /></button>
       </div>
       {error && <p className="status" role="alert">{error}</p>}
       {!reel && !error && <Waiting message="Making a reel from what you marked…" />}
       {scene && (
         <>
           <div className={"slide " + scene.kind} key={shown} onClick={() => (playing ? voice.stop() : play(shown))}>
-            <span className="kind">{TAGS[scene.kind]}</span>
+            <span className="kind"><Icon name={TAGS[scene.kind][0]} /> {TAGS[scene.kind][1]}</span>
             <h2>{scene.heading}</h2>
             {pictures[shown] ? <img src={pictures[shown]} alt="Figure from your book" />
               : scene.triangle ? <Triangle t={scene.triangle} />
-              : <div className="big" aria-hidden="true">{TAGS[scene.kind].split(" ")[0]}</div>}
+              : <div className="big" aria-hidden="true"><Icon name={TAGS[scene.kind][0]} /></div>}
             <p aria-live="polite">{scene.line}</p>
           </div>
           <div className="controls">
             <button onClick={() => go(shown - 1)} disabled={shown === 0} aria-label="Previous scene">↑</button>
             <button className="primary" onClick={() => (playing ? voice.stop() : play(shown === scenes.length - 1 ? 0 : shown))}>
-              {playing ? "⏸ Pause" : "▶ Play reel"}
+              {playing ? <><Icon name="pause" /> Pause</> : <><Icon name="play" /> Play reel</>}
             </button>
             <button onClick={() => go(shown + 1)} disabled={shown === scenes.length - 1} aria-label="Next scene">↓</button>
           </div>

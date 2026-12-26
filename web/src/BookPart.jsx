@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api, fetchFile } from "./api.js";
 import ReadAlong from "./ReadAlong.jsx";
+import Icon from "./Icon.jsx";
 
 // Draws the pages a lesson comes from: PDF pages onto canvases, a photo as it is.
 export async function drawPages(blob, numbers) {
@@ -150,11 +151,11 @@ export default function BookPart({ learningId, chapterId, lesson, onClose }) {
   return createPortal(
     <div className="reader" role="dialog" aria-label="Book part" onClick={(e) => e.stopPropagation()}>
       <div className="top">
-        <strong>📖 {lesson ? lesson.name : "SpotLearn"}</strong>
-        <button autoFocus onClick={onClose}>Close ✕</button>
+        <strong><Icon name="book" /> {lesson ? lesson.name : "SpotLearn"}</strong>
+        <button autoFocus onClick={onClose}>Close <Icon name="close" /></button>
       </div>
       <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
-        {marking ? "✏️ Swipe or tap the parts you want · tap here to scroll" : "✏️ Highlight parts to understand them"}
+        <Icon name="mark" /> {marking ? "Swipe or tap the parts you want · tap here to scroll" : "Highlight parts to understand them"}
       </button>
       <div className="pages" ref={body}>
         {error && <p className="status" role="alert">{error}</p>}

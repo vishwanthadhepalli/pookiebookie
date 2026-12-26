@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import BookPart from "./BookPart.jsx";
 import Stars, { starsOf } from "./Stars.jsx";
 import TeachBack from "./TeachBack.jsx";
+import Icon from "./Icon.jsx";
 
 const STEP = 120;
 const X = [50, 76, 50, 24]; // percent across, so the path winds
@@ -42,7 +43,7 @@ export default function LessonMap({ learningId, chapter, onPlay, onScore }) {
             <li key={i} ref={i === here ? current : null} className={state} style={{ left: `${x}%`, top: y, "--i": i }}>
               <button onClick={() => setPicked(i)}
                       aria-label={`Lesson ${i + 1}: ${lesson.name}${done[i] ? ", completed" : ""}`}>
-                {done[i] ? "★" : i + 1}
+                {done[i] ? <Icon name="star" /> : i + 1}
               </button>
               {i === here && <em>You are here</em>}
               <span>{lesson.name}</span>
@@ -52,7 +53,7 @@ export default function LessonMap({ learningId, chapter, onPlay, onScore }) {
           );
         })}
       </ol>
-      {here === -1 && <p className="status">Chapter complete! 🎉</p>}
+      {here === -1 && <p className="status">Chapter complete!</p>}
       {chosen && reading && (
         <BookPart learningId={learningId} chapterId={chapter.id} lesson={chosen} onClose={() => setReading(false)} />
       )}
@@ -67,11 +68,11 @@ export default function LessonMap({ learningId, chapter, onPlay, onScore }) {
             <h3>{picked + 1}. {chosen.name}</h3>
             <p>{chosen.must_understand}</p>
             <button className="primary" autoFocus onClick={() => onPlay(picked)}>
-              {done[picked] ? "↻ Play again" : "▶ Play level"}
+              {done[picked] ? <><Icon name="replay" /> Play again</> : <><Icon name="play" /> Play level</>}
             </button>
-            <button className="book" onClick={() => setTeaching(true)}>🎙 Explain it to Anu</button>
+            <button className="book" onClick={() => setTeaching(true)}><Icon name="mic" /> Explain it to Anu</button>
             {chosen.places?.length > 0 && (
-              <button className="book" onClick={() => setReading(true)}>📖 Book part</button>
+              <button className="book" onClick={() => setReading(true)}><Icon name="book" /> Book part</button>
             )}
             <button className="quiet" onClick={() => setPicked(null)}>Not now</button>
           </div>

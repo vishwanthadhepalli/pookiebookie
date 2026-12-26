@@ -1,3 +1,4 @@
+import Icon from "./Icon.jsx";
 // Days are the student's own calendar days, so they are counted here and not on the server.
 const dayOf = (date) => date.toDateString();
 const daysAgo = (n) => {
@@ -24,7 +25,7 @@ export default function Week({ activity }) {
   return (
     <div className="panel-card week">
       <div className="week-head">
-        <strong>🔥 {streak} day streak</strong>
+        <strong><Icon name="flame" /> {streak} day streak</strong>
         <small>Activities this week</small>
       </div>
       <ol>

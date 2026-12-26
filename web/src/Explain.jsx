@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, post } from "./api.js";
+import Icon from "./Icon.jsx";
 
 export default function Explain({ question }) {
   const [languages, setLanguages] = useState({});
@@ -42,7 +43,7 @@ export default function Explain({ question }) {
                 }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
-        <button onClick={explain} disabled={busy}>🔊 Explain</button>
+        <button onClick={explain} disabled={busy}><Icon name="sound" /> Explain</button>
       </div>
       {said && <p className="said" aria-live="polite">{said}</p>}
     </>

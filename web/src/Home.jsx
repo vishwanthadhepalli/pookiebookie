@@ -5,7 +5,7 @@ import Icon from "./Icon.jsx";
 import { starsOf } from "./Stars.jsx";
 import Week from "./Week.jsx";
 
-const RANKS = [[0, "🌱", "Sprout"], [50, "📗", "Reader"], [150, "🧭", "Explorer"], [300, "🦉", "Scholar"], [600, "🚀", "Master"]];
+const RANKS = [[0, "sprout", "Sprout"], [50, "reader", "Reader"], [150, "explorer", "Explorer"], [300, "scholar", "Scholar"], [600, "master", "Master"]];
 
 // Everything here is counted from real progress; nothing is stored separately.
 function tally(learnings) {
@@ -20,11 +20,11 @@ function tally(learnings) {
 }
 
 const BADGES = [
-  ["📚", "First chapter", (t) => t.chapters >= 1],
-  ["🎯", "First level", (t) => t.done >= 1],
-  ["🎙", "Teacher", (t) => t.taught >= 1],
-  ["⭐", "10 stars", (t) => t.stars >= 10],
-  ["🏆", "Chapter champ", (t) => t.finished >= 1],
+  ["first", "First chapter", (t) => t.chapters >= 1],
+  ["interact", "First level", (t) => t.done >= 1],
+  ["mic", "Teacher", (t) => t.taught >= 1],
+  ["star", "10 stars", (t) => t.stars >= 10],
+  ["badge", "Chapter champ", (t) => t.finished >= 1],
 ];
 
 export default function Home({ user, learnings, activity, onOpen, onCreated, onSignOut }) {
@@ -53,7 +53,7 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
       <div className="profile wide">
         <span className="avatar" aria-hidden="true">{user.name[0]}</span>
         <div>
-          <strong>Hi {user.name.split(" ")[0]} 👋</strong>
+          <strong>Hi {user.name.split(" ")[0]}</strong>
           <small>{user.email || "Guest on this device"}</small>
         </div>
         {!user.local && <button onClick={onSignOut}>Sign out</button>}
@@ -61,14 +61,14 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
 
       <section>
         <div className="rank">
-          <span className="rank-icon" aria-hidden="true">{icon}</span>
+          <span className="rank-icon" aria-hidden="true"><Icon name={icon} /></span>
           <div>
             <small>Your rank</small>
             <strong>{name}</strong>
           </div>
           <b>{all.points} XP</b>
           <progress max={ahead ? ahead[0] - floor : 1} value={ahead ? all.points - floor : 1} aria-label="Rank progress" />
-          <small className="to-go">{ahead ? `${ahead[0] - all.points} XP to ${ahead[1]} ${ahead[2]}` : "Top rank reached!"}</small>
+          <small className="to-go">{ahead ? `${ahead[0] - all.points} XP to ${ahead[2]}` : "Top rank reached!"}</small>
         </div>
 
         <ul className="stats">
@@ -81,9 +81,9 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
 
         <h2>Badges</h2>
         <ul className="badges">
-          {BADGES.map(([emoji, label, earned]) => (
+          {BADGES.map(([icon, label, earned]) => (
             <li key={label} className={earned(all) ? "on" : ""}>
-              <span aria-hidden="true">{emoji}</span>
+              <span><Icon name={icon} /></span>
               <small>{label}</small>
               <span className="sr">{earned(all) ? "earned" : "locked"}</span>
             </li>

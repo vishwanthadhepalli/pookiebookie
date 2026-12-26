@@ -4,6 +4,7 @@ import Friend, { NAMES } from "./Friend.jsx";
 import { post } from "./api.js";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
+import Icon from "./Icon.jsx";
 
 const STAGES = ["Learn", "Assess", "Relearn", "Improve", "Assess again", "Confident"];
 // Shown when the coach's own line can't be used.
@@ -88,7 +89,7 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
     const block = part.blocks.find((b) => b.id === step.block);
     if (step.quiz) return say(step.say);
     const lines = step.say.length ? step.say
-      : [{ who: 1, line: /image|photo|figure|diagram/i.test(block.tag) ? "👆 Look at this picture" : block.text, blocks: [block.id] }];
+      : [{ who: 1, line: /image|photo|figure|diagram/i.test(block.tag) ? "Look at this picture" : block.text, blocks: [block.id] }];
     // Read aloud, the highlight follows the voice; silent, one line comes per tap so it can't race ahead.
     const now = sound ? lines : lines.slice(0, 1);
     setMore(lines.length - now.length);
@@ -103,13 +104,13 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
     if (step.quiz) { // one try, no hints: this is what shows whether it stuck
       if (value === task.answer) setRight((n) => n + 1);
       else setYellow((old) => new Set(old).add(step.block));
-      say([you, { who: 1, line: value === task.answer ? "✅ Got it" : "❌ We'll work on this one" }]);
+      say([you, { who: 1, line: value === task.answer ? "Got it" : "We'll work on this one", mark: value === task.answer }]);
       setSolved(true);
     } else if (value === task.answer) {
-      say([you, { who: 1, line: "✅ Super!" }]);
+      say([you, { who: 1, line: "Super!", mark: true }]);
       setSolved(true);
     } else if (tries === 0) {
-      say([you, { who: 1, line: `❌ ${step.task.why}` }]);
+      say([you, { who: 1, line: step.task.why, mark: false }]);
       setTries(1);
     } else {
       const correct = task.type === "tapline" ? "the lit line" : task.options[task.answer];
@@ -130,7 +131,7 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
     // Learning is over: now the assessment, with questions not seen in practice.
     const quiz = part.quiz.map((q) => ({ ...q, quiz: true, say: [] }));
     if (quiz.length && !step.quiz) {
-      quiz[0].say = [{ who: 0, line: "📝 Check time! One try each, no hints." }];
+      quiz[0].say = [{ who: 0, line: "Check time! One try each, no hints." }];
       setChat([]);
       setQueue(quiz);
       return setAt(0);
@@ -170,7 +171,7 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
   useEffect(() => {
     onBook(active && step && !finished ? {
       now: step.quiz || picking ? [] : part.blocks.filter((b) => lit.includes(b.id)), cover: !!step.quiz && !picking,
-      picks: picking ? part.blocks : null, onPick: (id) => answer(id, "👆 This line") } : null);
+      picks: picking ? part.blocks : null, onPick: (id) => answer(id, "This line") } : null);
   }, [active, part, queue, at, tries, picking, finished, sound, lit]);
   useEffect(() => () => onBook(null), []);
   useEffect(() => { if (!active) voice.stop(); }, [active]);
@@ -181,9 +182,9 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
         <strong>{part ? `${part.number + 1}/${part.sections} · ${part.title}` : plan?.title || "LearnInteract"}</strong>
         <button aria-pressed={sound} aria-label={sound ? "Turn voice off" : "Turn voice on"}
                 onClick={() => { voice.stop(); localStorage.setItem("sound", sound ? "off" : "on"); setSound(!sound); }}>
-          {sound ? "🔊" : "🔇"}
+          <Icon name={sound ? "sound" : "mute"} />
         </button>
-        <button onClick={onClose} aria-label="Close">✕</button>
+        <button onClick={onClose} aria-label="Close"><Icon name="close" /></button>
       </div>
       <progress max={total} value={covered} aria-label="Part of this section covered" />
       {part && (
@@ -210,10 +211,10 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
             <h3>You'll learn {plan.concepts.length === 1 ? "this idea" : `these ${plan.concepts.length} ideas`}</h3>
             <ol>
               {plan.concepts.map((c, i) => (
-                <li key={i}><strong>{c.confident ? "🌟 " : ""}{c.name}</strong><small>{c.about}</small></li>
+                <li key={i}><strong>{c.confident && <Icon name="star" />} {c.name}</strong><small>{c.about}</small></li>
               ))}
             </ol>
-            <button className="primary" onClick={begin}>Start ▸</button>
+            <button className="primary" onClick={begin}>Start <Icon name="next" /></button>
           </div>
         ))}
       {step && !finished && (
@@ -222,7 +223,8 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
             {chat.filter((m) => !later.includes(m)).slice(-6).map((m, i, shown) => (
               <p key={chat.length - later.length - shown.length + i} className={"msg who" + m.who} onClick={() => m.blocks && setLit([...m.blocks])}>
                 {m.who < 2 && <b>{NAMES[m.who]}</b>}
-                {m.who === 3 ? `📖 “${m.line}”` : m.line}
+                {m.mark !== undefined && <span className={m.mark ? "yes" : "no"}><Icon name={m.mark ? "check" : "close"} /></span>}
+                {m.who === 3 ? <><Icon name="book" /> “{m.line}”</> : m.line}
               </p>
             ))}
             {task && !solved && !more && !talking && (
@@ -230,7 +232,7 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
                 <strong>{task.type === "swipe" ? "True or false? " : task.type === "tapline" ? "Tap it on the page: " : ""}{task.question}</strong>
                 <div className="answers">
                   {task.type === "guess" && task.options.map((o, i) => <button key={o} onClick={() => answer(i, o)}>{o}</button>)}
-                  {task.type === "swipe" && ["👍 True", "👎 False"].map((o, i) => <button key={o} onClick={() => answer(i, o)}>{o}</button>)}
+                  {task.type === "swipe" && ["True", "False"].map((o, i) => <button key={o} onClick={() => answer(i, o)}>{o}</button>)}
                 </div>
               </div>
             )}
@@ -240,17 +242,17 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
             <Ask key={step.block} where={{ learning: learningId, chapter: chapterId }} blocks={[step.block]}
                  language={language} onStart={voice.stop} onState={setDoubt} />
           )}
-          {talking && task && !solved && <button onClick={voice.stop}>Skip the voice ▸</button>}
-          {more > 0 && !step.quiz && <button className="primary" onClick={nextLine}>Next line ▸</button>}
-          {solved && !(more > 0 && !step.quiz) && <button className="primary" onClick={next}>Next ▸</button>}
+          {talking && task && !solved && <button onClick={voice.stop}>Skip the voice <Icon name="next" /></button>}
+          {more > 0 && !step.quiz && <button className="primary" onClick={nextLine}>Next line <Icon name="next" /></button>}
+          {solved && !(more > 0 && !step.quiz) && <button className="primary" onClick={next}>Next <Icon name="next" /></button>}
         </>
       )}
       {finished > 0 && (
         <div className="play-end">
-          <div className="trophy">{coach?.confident ? "🏆" : "💪"}</div>
+          <div className="trophy"><Icon name={coach?.confident ? "badge" : "strong"} /></div>
           <h2>{part.reteach === null ? `Part ${part.number + 1} of ${part.sections} covered` : "Re-learn done"}</h2>
           {step?.quiz && <p>Assessment: {right} of {queue.length} right</p>}
-          {coach && <p>{coach.confident ? "🌟 You're confident on this one" : coach.left ? `Ideas still to master: ${coach.left}` : "Too few questions to be sure"} · confident in {coach.sure} of {part.sections} parts</p>}
+          {coach && <p>{coach.confident ? "You're confident on this one" : coach.left ? `Ideas still to master: ${coach.left}` : "Too few questions to be sure"} · confident in {coach.sure} of {part.sections} parts</p>}
           {!coach && !error && <Waiting message="Your coach is thinking…" />}
           {!coach && error && <button className="primary" onClick={() => report(finished)}>Try again</button>}
           {coach?.part && (
@@ -260,10 +262,10 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
           )}
           {coach?.part && (
             <button className="primary" onClick={() => load(coach.part)}>
-              {coach.coach.action === "reteach" ? "Relearn it ▸" : "Next part ▸"}
+              {coach.coach.action === "reteach" ? "Relearn it" : "Next part"} <Icon name="next" />
             </button>
           )}
-          {coach && !coach.part && <h2>🎉 You've covered what you marked!</h2>}
+          {coach && !coach.part && <h2>You've covered what you marked!</h2>}
           <button onClick={onClose}>{coach?.part ? "Stop for now" : "Close"}</button>
         </div>
       )}

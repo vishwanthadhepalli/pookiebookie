@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { send } from "./api.js";
 import useRecorder from "./useRecorder.js";
+import Icon from "./Icon.jsx";
 
 // Ask a doubt about the highlighted part by voice, and hear the answer.
 export default function Ask({ where, blocks, language, onStart, onState }) {
@@ -44,14 +45,14 @@ export default function Ask({ where, blocks, language, onStart, onState }) {
   return (
     <div className="ask">
       <button className={recording ? "recording" : ""} disabled={thinking} onClick={tap}>
-        {recording ? "⏹ Listening… tap when done" : thinking ? "Thinking…" : "🎤 Ask your doubt"}
+        {recording ? <><Icon name="stop" /> Listening… tap when done</> : thinking ? "Thinking…" : <><Icon name="mic" /> Ask your doubt</>}
       </button>
       {error && <p className="status" role="alert">{error}</p>}
       {reply && (
         <div className="reply" aria-live="polite">
           <p className="you">{reply.question}</p>
           <p>{reply.answer}</p>
-          <button onClick={() => { audio.current.currentTime = 0; audio.current.play(); }}>🔊 Hear again · {reply.language}</button>
+          <button onClick={() => { audio.current.currentTime = 0; audio.current.play(); }}><Icon name="sound" /> Hear again · {reply.language}</button>
         </div>
       )}
     </div>

@@ -6,9 +6,10 @@ import LessonMap from "./LessonMap.jsx";
 import Play from "./Play.jsx";
 import ReadAlong from "./ReadAlong.jsx";
 import Reel from "./Reel.jsx";
+import Icon from "./Icon.jsx";
 
-const TOOLS = [["interact", "🎯", "LearnInteract"], ["cards", "📇", "Cards"], ["comic", "💬", "Comic"],
-               ["video", "🎬", "Video"], ["reel", "🎞", "ReelLearn"]];
+const TOOLS = [["interact", "LearnInteract"], ["cards", "Cards"], ["comic", "Comic"],
+               ["video", "Video"], ["reel", "ReelLearn"]];
 const FROM_MARKS = ["cards", "comic", "video"];
 
 // The book to read on the left, the tools that help beside it, and the lesson map.
@@ -69,7 +70,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
       <section className="pane pane-book" aria-label="Your book">
         <div className="pane-head">
           <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
-            ✏️ {marking ? "SpotLearn is on: swipe or tap what you want" : "SpotLearn: mark what's hard"}
+            <Icon name="mark" /> {marking ? "SpotLearn is on: swipe or tap what you want" : "SpotLearn: mark what's hard"}
           </button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>
@@ -89,22 +90,22 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
             </Page>
           ))}
         </div>
-        {focus?.cover && <p className="cover-note">📝 Your book is covered during the check</p>}
+        {focus?.cover && <p className="cover-note">Your book is covered during the check</p>}
       </section>
 
       <section className="pane pane-tools" aria-label="Learning tools">
         <div className="toolbar">
-          {TOOLS.map(([id, icon, name]) => (
+          {TOOLS.map(([id, name]) => (
             <button key={id} className={"tool-" + id + (tool === id ? " on" : "")} aria-pressed={tool === id}
                     onClick={() => open(id)}>
-              <span aria-hidden="true">{icon}</span>{name}
+              <span><Icon name={id} /></span>{name}
             </button>
           ))}
         </div>
         {!tool && <p className="status">Mark what you want in your book, then pick a tool.</p>}
         {tool && !taken[group] && (
           <div className="tool-body">
-            <p className="status">✏️ Mark a part in your book first. Only that part is taught.</p>
+            <p className="status">Mark a part in your book first. Only that part is taught.</p>
             {marks.length > 0 && <button className="primary" onClick={() => take(group)}>Use my marks</button>}
           </div>
         )}

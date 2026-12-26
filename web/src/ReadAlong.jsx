@@ -4,8 +4,9 @@ import Ask from "./Ask.jsx";
 import Story from "./Story.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
+import Icon from "./Icon.jsx";
 
-const CHOICES = [["cards", "📇", "Cards", "Quick picture notes"], ["comic", "💬", "Comic", "Two friends explain it"], ["video", "🎬", "Video", "Watch and listen"]];
+const CHOICES = [["cards", "Cards", "Quick picture notes"], ["comic", "Comic", "Two friends explain it"], ["video", "Video", "Watch and listen"]];
 
 // What to make from a highlighted part: cards, a comic or a video.
 // `choice`, when given, is picked by the toolbar beside the book and the buttons here are left out.
@@ -46,17 +47,17 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
                 onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
-        {onClose && <button onClick={onClose} aria-label="Close explanation">✕</button>}
+        {onClose && <button onClick={onClose} aria-label="Close explanation"><Icon name="close" /></button>}
       </div>
       <div className="clips">
         {images.filter(Boolean).map((src, i) => <img key={i} src={src} alt={`Highlighted part ${i + 1}`} />)}
       </div>
       <Ask where={where} blocks={blocks} language={language} onStart={voice.stop} />
       {given === undefined && <div className="choices">
-        {CHOICES.map(([id, icon, name, about]) => (
+        {CHOICES.map(([id, name, about]) => (
           <button key={id} className={choice === id ? "on" : ""} aria-pressed={choice === id}
                   onClick={() => { voice.stop(); setError(""); setChoice(id); }}>
-            <span aria-hidden="true">{icon}</span>{name}
+            <span><Icon name={id} /></span>{name}
             {!choice && <small>{about}</small>}
           </button>
         ))}
@@ -65,7 +66,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
       {choice && !result && <div className="along-wait"><Waiting message="Looking at your highlight…" /></div>}
       {result?.facts?.length > 0 && (
         <div className="facts">
-          <strong>📌 Key points from your book</strong>
+          <strong><Icon name="pin" /> Key points from your book</strong>
           <ul>{result.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
         </div>
       )}
@@ -83,7 +84,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
             ))}
           </ol>
           <button className="primary" onClick={() => (voice.active < 0 ? playCards() : voice.stop())}>
-            {voice.active < 0 ? "▶ Read the cards to me" : "⏸ Stop"}
+            {voice.active < 0 ? <><Icon name="play" /> Read the cards to me</> : <><Icon name="pause" /> Stop</>}
           </button>
         </>
       )}

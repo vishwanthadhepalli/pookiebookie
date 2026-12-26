@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 export const NAMES = ["Arjun", "Anu"];
 const LOOKS = [
   { skin: "#c68a62", shade: "#b0764f", hair: "#231b2e", top: "#1fb871", sleeve: "#178f57" },
-  { skin: "#d29a73", shade: "#bb825c", hair: "#2b1b25", top: "#6c47ff", sleeve: "#4f30d6" },
+  { skin: "#d29a73", shade: "#bb825c", hair: "#2b1b25", top: "#c2452d", sleeve: "#9c3521" },
 ];
 const INK = "#1f2544";
 const MOUTHS = {
@@ -68,7 +68,7 @@ export default function Friend({ who, mood = "happy", talking, level }) {
           <>
             <path d="M20 45 C16 18 32 8 50 8 C70 8 84 20 80 46 C76 32 68 24 60 18 C52 28 36 30 26 28 C22 33 21 39 20 45 Z" fill={look.hair} />
             <g fill="#ffb800"><circle cx="20" cy="56" r="3.5" /><circle cx="80" cy="56" r="3.5" /></g>
-            <circle cx="50" cy="27" r="2" fill="#ff4d7d" />
+            <circle cx="50" cy="27" r="2" fill="#c2452d" />
           </>
         )}
         <path d="M50 49 Q47 55 52 56" fill="none" stroke={look.shade} strokeWidth="2.5" strokeLinecap="round" />
