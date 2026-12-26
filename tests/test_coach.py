@@ -22,12 +22,14 @@ class Store:
 
 
 class Coach(unittest.TestCase):
-    def test_code_limits_what_the_coach_may_choose(self):
+    def test_the_cycle_decides_that_a_missed_idea_is_relearnt(self):
         ask = {"action": "reteach", "block": 3, "style": "steps"}
         self.assertEqual(coach.allowed(ask, {3: []})["action"], "reteach")
         self.assertEqual(coach.allowed(ask, {})["action"], "next")
-        self.assertEqual(coach.allowed(ask, {3: ["steps"]})["action"], "next")
-        self.assertEqual(coach.allowed({"pace": "warp", "message": "You got 9"}, {}),
+        self.assertEqual(coach.allowed(ask, {3: ["steps"]})["style"], "example")
+        self.assertEqual(coach.allowed({"action": "next", "message": "Onward"}, {3: []}),
+                         {"action": "reteach", "block": 3, "style": "example", "pace": "normal", "message": ""})
+        self.assertEqual(coach.allowed({"action": "next", "pace": "warp", "message": "You got 9"}, {}),
                          {"action": "next", "pace": "normal", "message": ""})
 
     def test_a_missing_quote_in_the_coachs_message_is_repaired(self):
@@ -49,6 +51,14 @@ class Coach(unittest.TestCase):
                 mock.patch.object(play, "verify", return_value=[{"block": 0, "task": {"type": "guess"}}]):
             self.assertEqual(play.write("u", BLOCKS, [0], "en-IN", "")["title"], r"\theta and \(x\)")
 
+    def test_confident_is_earned_in_an_assessment(self):
+        with mock.patch.object(play, "get_store", return_value=Store()), \
+                mock.patch.object(play, "load", return_value=("c", BLOCKS, [[0]])), \
+                mock.patch.object(play, "log_event"), mock.patch.object(coach, "model_call", return_value="{}"):
+            read = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[], seconds=5), uid="u")
+            passed = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[], seconds=5, right=2, of=2), uid="u")
+        self.assertEqual((read["confident"], passed["confident"], passed["sure"]), (False, True, 1))
+
     def test_one_reteach_per_part_then_move_on(self):
         store = Store()
         always = {"action": "reteach", "block": 0, "style": "steps", "pace": "slow"}
@@ -63,6 +73,7 @@ class Coach(unittest.TestCase):
         self.assertEqual(first["part"]["reteach"], 0)
         self.assertEqual((second["coach"]["action"], second["part"]), ("next", None))
         self.assertEqual(store.docs["c/learner/0"]["tried"], [{"block": 0, "style": "steps", "helped": False}])
+        self.assertFalse(second["confident"])
 
 
 if __name__ == "__main__":

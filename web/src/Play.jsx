@@ -7,24 +7,31 @@ import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 
 const NAMES = ["Pip", "Ola"];
+const STAGES = ["Learn", "Assess", "Relearn", "Improve", "Assess again", "Confident"];
 // Shown when the coach's own line can't be used.
 const MOVES = { reteach: "Let me explain that one a different way.", fast: "You're quick, so let's speed up.",
                 slow: "Let's take it a bit slower.", normal: "On to the next part." };
 
+// The assessment's question: the one not seen yet, but choosing beats finding a line on the page.
+function check(first, seenSecond) {
+  const order = seenSecond ? [first, first.retry] : [first.retry, first];
+  return order.find((q) => q.type !== "tapline") || order[0];
+}
+
 // The page the chat is on, with a spotlight on the part being talked about.
 function Spot({ page, blocks, now, picking, onPick }) {
   const view = useRef(null), sheet = useRef(null);
-  const block = blocks.find((b) => b.id === now);
+  const block = blocks.find((b) => b.id === now); // no spotlight during an assessment
   useEffect(() => {
     sheet.current.prepend(page.element);
-    const top = block.box[1] * sheet.current.clientHeight - view.current.clientHeight / 3;
-    view.current.scrollTo({ top, behavior: "smooth" });
+    const top = block && block.box[1] * sheet.current.clientHeight - view.current.clientHeight / 3;
+    view.current.scrollTo({ top: now === null ? 0 : top, behavior: "smooth" });
     return () => page.element.remove();
   }, [page, now]);
   return (
     <div className="spot-view" ref={view}>
       <div className="leaf" ref={sheet}>
-        {!picking && <span className="spot" style={style(block.box)} />}
+        {!picking && block && <span className="spot" style={style(block.box)} />}
         {picking && blocks.filter((b) => b.page === page.number).map((b) => (
           <button key={b.id} className="pick" style={style(b.box)} aria-label={b.text.slice(0, 80)}
                   onClick={() => onPick(b.id)} />
@@ -48,7 +55,9 @@ export default function Play({ learningId, chapterId, onClose }) {
   const [error, setError] = useState("");
   const [finished, setFinished] = useState(0); // seconds taken, once done
   const [coach, setCoach] = useState(null); // the coach's next move: { coach, part }
+  const [right, setRight] = useState(0); // correct answers in the assessment
   const started = useRef(0);
+  const fumbled = useRef(new Set()); // learn steps answered wrong, so their second question has been seen
   const end = useRef(null);
   const voice = useVoice(language, setError);
   const base = `/api/learnings/${learningId}/chapters/${chapterId}`;
@@ -61,6 +70,8 @@ export default function Play({ learningId, chapterId, onClose }) {
     const drawn = await drawPages(blob, [...new Set(data.blocks.map((b) => b.page))]);
     setChat([]);
     setYellow(new Set());
+    setRight(0);
+    fumbled.current = new Set();
     setAt(0);
     setTries(0);
     setSolved(false);
@@ -86,6 +97,7 @@ export default function Play({ learningId, chapterId, onClose }) {
     setTries(0);
     setSolved(!step.task);
     const block = part.blocks.find((b) => b.id === step.block);
+    if (step.quiz) return say(step.say);
     say(step.say.length ? step.say
       : [{ who: 1, line: /image|photo|figure|diagram/i.test(block.tag) ? "👆 Look at this picture" : block.text }]);
   }, [queue, at]);
@@ -94,23 +106,37 @@ export default function Play({ learningId, chapterId, onClose }) {
 
   function answer(value, label) {
     const you = { who: 2, line: label };
-    if (value === task.answer) {
+    if (step.quiz) { // one try, no hints: this is what shows whether it stuck
+      if (value === task.answer) setRight((n) => n + 1);
+      else setYellow((old) => new Set(old).add(step.block));
+      say([you, { who: 1, line: value === task.answer ? "✅ Got it" : "❌ We'll work on this one" }]);
+      setSolved(true);
+    } else if (value === task.answer) {
       say([you, { who: 1, line: "✅ Super!" }]);
       setSolved(true);
     } else if (tries === 0) {
+      fumbled.current.add(at);
       say([you, { who: 1, line: `❌ ${step.task.why}` }]);
       setTries(1);
     } else {
-      const right = task.type === "tapline" ? "the lit line" : task.options[task.answer];
-      say([you, { who: 1, line: `Answer: ${right}` }, { who: 3, line: step.task.quote }]);
+      const correct = task.type === "tapline" ? "the lit line" : task.options[task.answer];
+      say([you, { who: 1, line: `Answer: ${correct}` }, { who: 3, line: step.task.quote }]);
       setSolved(true);
-      setYellow((old) => new Set(old).add(step.block));
     }
   }
 
   function next() {
     voice.stop();
     if (at + 1 < queue.length) return setAt(at + 1);
+    // Learning is over: ask again, using the question not seen yet where there is one.
+    const quiz = queue.flatMap((s, i) => (s.task && !s.quiz
+      ? [{ block: s.block, quiz: true, say: [], task: check(s.task, fumbled.current.has(i)) }] : []));
+    if (quiz.length && !step.quiz) {
+      quiz[0].say = [{ who: 0, line: "📝 Check time! One try each, no hints." }];
+      setChat([]);
+      setQueue(quiz);
+      return setAt(0);
+    }
     const seconds = Math.round((Date.now() - started.current) / 1000);
     setFinished(seconds || 1);
     report(seconds || 1);
@@ -120,15 +146,18 @@ export default function Play({ learningId, chapterId, onClose }) {
   function report(seconds) {
     setError("");
     post(`${base}/play/${part.number}/next?language=${language}`,
-         { yellow: [...yellow], seconds, reteach: part.reteach })
+         { yellow: [...yellow], seconds, reteach: part.reteach, right, of: step.quiz ? queue.length : 0 })
       .then(setCoach)
       .catch((e) => setError(e.message));
   }
 
   const picking = task?.type === "tapline" && !solved;
   const total = part?.blocks.length || 1;
-  const covered = finished ? total : new Set(queue.slice(0, at).map((s) => s.block)).size;
+  const covered = finished || step?.quiz ? total : new Set(queue.slice(0, at).map((s) => s.block)).size;
   const block = step && part.blocks.find((b) => b.id === step.block);
+  const relearning = part && part.reteach !== null;
+  const stage = finished && coach?.confident ? 5 : step?.quiz ? (relearning ? 4 : 1)
+    : relearning ? (solved ? 3 : 2) : 0;
 
   return createPortal(
     <div className="reader play-book" role="dialog" aria-label="Play chapter">
@@ -138,12 +167,19 @@ export default function Play({ learningId, chapterId, onClose }) {
         <button onClick={onClose} aria-label="Close">✕</button>
       </div>
       <progress max={total} value={covered} aria-label="Part of this section covered" />
+      {part && (
+        <ol className="stages">
+          {STAGES.map((name, i) => <li key={name} aria-current={i === stage ? "step" : undefined}>{name}</li>)}
+        </ol>
+      )}
       {error && <p className="status" role="alert">{error}</p>}
       {!part && !error && <div className="along-wait"><Waiting message="Making your chat…" /></div>}
       {step && !finished && (
         <>
-          <Spot page={pages.find((p) => p.number === block.page)} blocks={part.blocks} now={step.block}
-                picking={picking} onPick={(id) => answer(id, "👆 This line")} />
+          {(!step.quiz || task?.type === "tapline") && (
+            <Spot page={pages.find((p) => p.number === block.page)} blocks={part.blocks}
+                  now={step.quiz ? null : step.block} picking={picking} onPick={(id) => answer(id, "👆 This line")} />
+          )}
           <div className="talk" aria-live="polite">
             {chat.slice(-6).map((m, i) => (
               <p key={chat.length - i} className={"msg who" + m.who}>
@@ -162,16 +198,19 @@ export default function Play({ learningId, chapterId, onClose }) {
             )}
             <span ref={end} />
           </div>
-          <Ask key={step.block} where={{ learning: learningId, chapter: chapterId }} blocks={[step.block]}
-               language={language} onStart={voice.stop} />
+          {!step.quiz && (
+            <Ask key={step.block} where={{ learning: learningId, chapter: chapterId }} blocks={[step.block]}
+                 language={language} onStart={voice.stop} />
+          )}
           {solved && <button className="primary" onClick={next}>Next ▸</button>}
         </>
       )}
       {finished > 0 && (
         <div className="play-end">
-          <div className="trophy">{yellow.size ? "💪" : "🏆"}</div>
+          <div className="trophy">{coach?.confident ? "🏆" : "💪"}</div>
           <h2>{part.reteach === null ? `Section ${part.number + 1} of ${part.sections} covered` : "Re-learn done"}</h2>
-          <p>{yellow.size ? `${yellow.size} to get better at` : "Everything is green!"}</p>
+          {step?.quiz && <p>Assessment: {right} of {queue.length} right</p>}
+          {coach && <p>{coach.confident ? "🌟 You're confident on this one" : coach.left ? `Ideas still to master: ${coach.left}` : "Read, not tested"} · confident in {coach.sure} of {part.sections} sections</p>}
           {!coach && !error && <Waiting message="Your coach is thinking…" />}
           {!coach && error && <button className="primary" onClick={() => report(finished)}>Try again</button>}
           {coach?.part && (
@@ -181,7 +220,7 @@ export default function Play({ learningId, chapterId, onClose }) {
           )}
           {coach?.part && (
             <button className="primary" onClick={() => load(coach.part).catch((e) => setError(e.message))}>
-              {coach.coach.action === "reteach" ? "Learn it again ▸" : "Next section ▸"}
+              {coach.coach.action === "reteach" ? "Relearn it ▸" : "Next section ▸"}
             </button>
           )}
           {coach && !coach.part && <h2>🎉 Chapter complete!</h2>}

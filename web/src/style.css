@@ -308,3 +308,8 @@ nav button.on { box-shadow: 0 8px 16px -10px #6c47ff; }
 .answers button { flex: 1; min-width: 40%; }
 .play-book .ask > button { margin-top: 0; }
 .play-end { text-align: center; margin-top: 30px; display: grid; gap: 8px; }
+
+/* learn → assess → relearn → confident */
+.stages { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; justify-content: center; }
+.stages li { font-size: .7rem; padding: 2px 8px; border-radius: 99px; background: #eef0f6; color: #5b6075; }
+.stages li[aria-current] { background: #6c47ff; color: #fff; font-weight: 800; }

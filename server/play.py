@@ -219,7 +219,9 @@ def start(learning_id: str, chapter_id: str, language: str, uid: str = Depends(c
 
 
 class Result(BaseModel):
-    yellow: list[int] = Field(max_length=40)  # blocks still not understood
+    yellow: list[int] = Field(max_length=40)  # blocks missed in the assessment
+    right: int = Field(0, ge=0, le=40)
+    of: int = Field(0, ge=0, le=40)
     seconds: int = Field(ge=0, le=36000)
     reteach: int | None = None  # set when the round just played was a re-teach of this block
 
@@ -244,7 +246,10 @@ def turn(learning_id: str, chapter_id: str, number: int, language: str, result: 
         yellow = missed
         log_event(uid, "section_done", {**mine, "section": number})
     doc = {**mine, "section": number, "covered": run, "yellow": yellow, "tried": tried,
-           "seconds": doc.get("seconds", 0) + result.seconds, "pace": doc.get("pace", "normal"), "at": time.time()}
+           "seconds": doc.get("seconds", 0) + result.seconds, "pace": doc.get("pace", "normal"), "at": time.time(),
+           "scores": [*doc.get("scores", []), {"right": min(result.right, result.of), "of": result.of}]}
+    # Confident is earned in an assessment, never just by reading.
+    doc["confident"] = not yellow and any(s["of"] for s in doc["scores"])
     can = {i: [t["style"] for t in tried if t["block"] == i] for i in yellow}
     can = {i: styles for i, styles in can.items() if not styles}  # one re-teach per part
     every = [t for d in [*past.values(), doc] for t in d.get("tried", [])]
@@ -275,4 +280,6 @@ def turn(learning_id: str, chapter_id: str, number: int, language: str, result: 
     if choice["action"] == "next" and number + 1 < len(runs):
         part = section(uid, learning_id, chapter_id, number + 1, language, choice["pace"])
     log_event(uid, "coach", {**mine, "section": number, "action": choice["action"], "pace": choice["pace"]})
-    return {"coach": {k: choice[k] for k in ("action", "pace", "message")}, "part": part}
+    sure = sum(bool(d.get("confident")) for d in {**past, number: doc}.values())
+    return {"coach": {k: choice[k] for k in ("action", "pace", "message")}, "part": part,
+            "confident": doc["confident"], "sure": sure, "left": len(yellow)}
