@@ -79,7 +79,8 @@ def read_chapter(uid: str, learning_id: str, chapter_id: str) -> dict | None:
     if "lessonCount" not in chapter:
         move_lessons(uid, learning_id, chapter_id, chapter)
     found = sorted((doc for _, doc in store.list(f"{path}/lessons")), key=lambda doc: doc["number"])
-    return {"title": chapter["title"], "type": chapter["type"], "created": chapter["created"],
+    # The earliest chapters have no file type: their pages were never kept.
+    return {"title": chapter["title"], "type": chapter.get("type"), "created": chapter.get("created", 0),
             "lessons": [{k: doc[k] for k in LESSON_FIELDS if k in doc} for doc in found],
             "done": {str(d["number"]): True for d in found if d.get("done")},
             "explained": {str(d["number"]): d["explained"] for d in found if d.get("explained")}}

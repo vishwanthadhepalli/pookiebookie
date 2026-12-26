@@ -34,6 +34,10 @@ class Records(unittest.TestCase):
         for record in ("", "/lessons/3", "/games/0", "/extra/text"):
             self.assertEqual(store.get(self.path + record)["uid"], "me", record)
 
+    def test_chapter_from_before_files_were_kept_still_loads(self):
+        get_store().set(self.path, {"title": "T", "created": 1, "lessons": [{"name": "L", "must_understand": "x"}]})
+        self.assertEqual(learnings.read_chapter("me", LEARNING, CHAPTER)["lessons"][0]["name"], "L")
+
     def test_progress_is_written_on_the_lesson_and_kept_private(self):
         get_store().set(self.path, {"title": "T", "type": "image/png", "created": 1})
         learnings.save_lessons("me", LEARNING, CHAPTER, LESSONS[:2], "book", {}, {})
