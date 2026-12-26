@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { send } from "./api.js";
 import useRecorder from "./useRecorder.js";
 
 // Ask a doubt about the highlighted part by voice, and hear the answer.
-export default function Ask({ where, blocks, language, onStart }) {
+export default function Ask({ where, blocks, language, onStart, onState }) {
   const [thinking, setThinking] = useState(false);
   const [reply, setReply] = useState(null);
   const [error, setError] = useState("");
+  const [answering, setAnswering] = useState(false);
   const { recording, start, stop, audio, alive } = useRecorder(answer, setError);
+
+  // Lets the characters on screen listen, think and answer along.
+  useEffect(() => {
+    onState?.(recording ? "listening" : thinking ? "thinking" : answering ? "talking" : null);
+  }, [recording, thinking, answering]);
+  useEffect(() => () => onState?.(null), []);
 
   async function answer(blob) {
     setThinking(true);
@@ -15,6 +22,8 @@ export default function Ask({ where, blocks, language, onStart }) {
       const data = await send(`/api/ask?${new URLSearchParams({ ...where, blocks: blocks.join(), language })}`, blob);
       if (!alive.current) return;
       setReply(data);
+      audio.current.onplay = () => setAnswering(true);
+      audio.current.onpause = audio.current.onended = () => setAnswering(false);
       audio.current.src = "data:audio/mpeg;base64," + data.audio;
       audio.current.play().catch(() => {});
     } catch (e) {

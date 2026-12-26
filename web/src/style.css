@@ -143,9 +143,29 @@ main > * { animation: rise 0.35s backwards; }
 .bubble { flex: 1; background: #fff; color: var(--ink); border-radius: 14px; padding: 8px 10px; text-align: left; font-weight: 500; }
 .bubble b { display: block; font-size: 11px; color: var(--pink); }
 .friend { width: 64px; height: 64px; flex: none; }
-.friend.talking { animation: bounce 0.35s ease-in-out infinite alternate; }
-.friend.talking .mouth { animation: talk 0.25s ease-in-out infinite alternate; transform-origin: 50px 60px; }
+.friend { overflow: visible; }
+.friend .body { transform-origin: 50px 92px; animation: breathe 3s ease-in-out infinite alternate; transition: transform 0.3s; }
+.friend.talking .body { animation: bounce 0.35s ease-in-out infinite alternate; }
+.friend.listening .body { animation: none; transform: rotate(-5deg); }
+.friend.thinking .body { animation: none; transform: rotate(5deg); }
+.friend.cheer .body { animation: jump 0.45s ease-in-out 3 alternate; }
+.friend.oops .body { animation: shake 0.18s ease-in-out 4 alternate; }
+.friend.cheer .arm.left { transform: rotate(110deg); transform-origin: 20px 56px; }
+.friend.cheer .arm.right { transform: rotate(-110deg); transform-origin: 80px 56px; }
+.friend .eyes { transform-origin: 50px 43px; animation: blink 4s infinite; }
+/* Without a loudness reading (the comic, a doubt's answer) the mouth moves by itself. */
+.friend .mouth { transform-origin: 50px 65px; }
+.friend.talking.free .mouth { animation: talk 0.25s ease-in-out infinite alternate; }
 @keyframes talk { to { transform: scaleY(2.2); } }
+@keyframes breathe { to { transform: scale(1.02, 0.98); } }
+@keyframes jump { to { transform: translateY(-9px); } }
+@keyframes shake { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.friends { display: flex; justify-content: center; gap: 28px; padding: 8px 0 2px; border-radius: 18px; background: linear-gradient(#efeaff, #fff); flex: none; }
+.friends figure { display: grid; justify-items: center; margin: 0; transform: scale(0.88); opacity: 0.8; transition: transform 0.25s, opacity 0.25s; }
+.friends figure.on { transform: scale(1.08); opacity: 1; }
+.friends .friend { width: 72px; height: 72px; }
+.friends figcaption { font-size: 11px; font-weight: 800; color: var(--muted); }
 .diagram { display: block; width: 100%; max-height: 220px; object-fit: contain; margin-bottom: 6px; }
 .stage { background: linear-gradient(#e9e5ff, #fff); border: 2px solid var(--line); border-radius: 16px; padding: 8px; }
 .backdrop { height: 150px; display: grid; place-items: center; font-size: 60px; }
