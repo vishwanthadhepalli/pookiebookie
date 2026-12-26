@@ -48,7 +48,8 @@ class Coach(unittest.TestCase):
     def test_maths_backslashes_dont_break_the_script(self):
         reply = r'{"title": "\theta and \(x\)", "steps": []}'
         with mock.patch.object(play, "model_call", return_value=reply), mock.patch.object(play, "spend"), \
-                mock.patch.object(play, "verify", return_value=[{"block": 0, "task": {"type": "guess"}}]):
+                mock.patch.object(play, "verify", return_value=[{"block": 0, "task": {"question": "q", "retry": {"question": "r"}}}]), \
+                mock.patch.object(play, "exam", return_value=[]):
             self.assertEqual(play.write("u", BLOCKS, [0], "en-IN", "")["title"], r"\theta and \(x\)")
 
     def test_confident_is_earned_in_an_assessment(self):
@@ -56,13 +57,22 @@ class Coach(unittest.TestCase):
                 mock.patch.object(play, "load", return_value=("c", BLOCKS, [[0]])), \
                 mock.patch.object(play, "log_event"), mock.patch.object(coach, "model_call", return_value="{}"):
             read = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[], seconds=5), uid="u")
-            passed = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[], seconds=5, right=2, of=2), uid="u")
+            passed = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[], seconds=5, right=3, of=3), uid="u")
         self.assertEqual((read["confident"], passed["confident"], passed["sure"]), (False, True, 1))
+
+    def test_assessment_questions_are_new_and_proven(self):
+        q = {"type": "guess", "block": 0, "options": ["15 m", "x"], "answer": 0, "quote": "15 m away"}
+        reply = json.dumps({"questions": [{**q, "question": "Seen?"}, {**q, "question": "New?"},
+                                          {**q, "question": "Unproven?", "quote": "30 m away"}]})
+        with mock.patch.object(play, "model_call", return_value=reply), \
+                mock.patch.object(play, "verify", side_effect=lambda steps, text: steps):
+            made = play.exam(BLOCKS, [0], "en-IN", "text", ["Seen?"])
+        self.assertEqual([m["task"]["question"] for m in made], ["New?"])
 
     def test_one_reteach_per_part_then_move_on(self):
         store = Store()
         always = {"action": "reteach", "block": 0, "style": "steps", "pace": "slow"}
-        made = {"title": "t", "steps": []}
+        made = {"title": "t", "steps": [], "quiz": []}
         with mock.patch.object(play, "get_store", return_value=store), \
                 mock.patch.object(play, "load", return_value=("c", BLOCKS, [[0]])), \
                 mock.patch.object(play, "write", return_value=made), \

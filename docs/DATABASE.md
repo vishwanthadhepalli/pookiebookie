@@ -45,7 +45,7 @@ users/{uid}                          PROFILE: uid, name, email, language, create
         │                            done, doneAt, explained (best score 0-2), explainedAt
         ├── games/{lesson no}        uid, learningId, chapterId, lesson, html
         ├── learner/{section}            uid, ..., covered[], yellow[] (still missed), tried[{block,style,helped}], pace, seconds, scores[{right,of}], confident, at
-        ├── extra/play-{language}-{n}-5-{pace}uid, ..., title, steps[] (the Play chapter chat)
+        ├── extra/play-{language}-{n}-6-{pace}uid, ..., title, steps[] (the Play chapter chat)
         ├── extra/text               uid, learningId, chapterId, text
         ├── extra/blocks             uid, ..., blocks[] {page, box, text, tag, ...}
         └── extra/reel-{language}-2    uid, ..., title, scenes[] {kind, heading, line, figure, triangle}
@@ -69,7 +69,8 @@ files/{uid}/{chapterId}-reel-{language}-{scene}-v3.mp3   reel narration
 - A Firestore document holds at most 1 MiB. `extra/blocks` is the one that grows with chapter length.
 
 ## The Play chapter coach
-Each section follows learn → assess → relearn → improve → assess → confident.
+Each section follows learn → assess → relearn → improve → assess → confident. An assessment is three
+fresh checked questions (`quiz` in the saved part), and confident needs all three.
 After each round `POST .../play/{n}/next` saves `learner/{n}`, then `server/coach.py` reads it and picks:
 how to re-teach a missed part (always, once per part, in a new style), else the pace of the next section.
 `server/check.py` answers every choice question blind and drops those it disagrees with.

@@ -12,12 +12,6 @@ const STAGES = ["Learn", "Assess", "Relearn", "Improve", "Assess again", "Confid
 const MOVES = { reteach: "Let me explain that one a different way.", fast: "You're quick, so let's speed up.",
                 slow: "Let's take it a bit slower.", normal: "On to the next part." };
 
-// The assessment's question: the one not seen yet, but choosing beats finding a line on the page.
-function check(first, seenSecond) {
-  const order = seenSecond ? [first, first.retry] : [first.retry, first];
-  return order.find((q) => q.type !== "tapline") || order[0];
-}
-
 // The page the chat is on, with a spotlight on the part being talked about.
 function Spot({ page, blocks, now, picking, onPick }) {
   const view = useRef(null), sheet = useRef(null);
@@ -57,7 +51,6 @@ export default function Play({ learningId, chapterId, onClose }) {
   const [coach, setCoach] = useState(null); // the coach's next move: { coach, part }
   const [right, setRight] = useState(0); // correct answers in the assessment
   const started = useRef(0);
-  const fumbled = useRef(new Set()); // learn steps answered wrong, so their second question has been seen
   const end = useRef(null);
   const voice = useVoice(language, setError);
   const base = `/api/learnings/${learningId}/chapters/${chapterId}`;
@@ -71,7 +64,6 @@ export default function Play({ learningId, chapterId, onClose }) {
     setChat([]);
     setYellow(new Set());
     setRight(0);
-    fumbled.current = new Set();
     setAt(0);
     setTries(0);
     setSolved(false);
@@ -115,7 +107,6 @@ export default function Play({ learningId, chapterId, onClose }) {
       say([you, { who: 1, line: "✅ Super!" }]);
       setSolved(true);
     } else if (tries === 0) {
-      fumbled.current.add(at);
       say([you, { who: 1, line: `❌ ${step.task.why}` }]);
       setTries(1);
     } else {
@@ -128,9 +119,8 @@ export default function Play({ learningId, chapterId, onClose }) {
   function next() {
     voice.stop();
     if (at + 1 < queue.length) return setAt(at + 1);
-    // Learning is over: ask again, using the question not seen yet where there is one.
-    const quiz = queue.flatMap((s, i) => (s.task && !s.quiz
-      ? [{ block: s.block, quiz: true, say: [], task: check(s.task, fumbled.current.has(i)) }] : []));
+    // Learning is over: now the assessment, with questions not seen in practice.
+    const quiz = part.quiz.map((q) => ({ ...q, quiz: true, say: [] }));
     if (quiz.length && !step.quiz) {
       quiz[0].say = [{ who: 0, line: "📝 Check time! One try each, no hints." }];
       setChat([]);
@@ -210,7 +200,7 @@ export default function Play({ learningId, chapterId, onClose }) {
           <div className="trophy">{coach?.confident ? "🏆" : "💪"}</div>
           <h2>{part.reteach === null ? `Section ${part.number + 1} of ${part.sections} covered` : "Re-learn done"}</h2>
           {step?.quiz && <p>Assessment: {right} of {queue.length} right</p>}
-          {coach && <p>{coach.confident ? "🌟 You're confident on this one" : coach.left ? `Ideas still to master: ${coach.left}` : "Read, not tested"} · confident in {coach.sure} of {part.sections} sections</p>}
+          {coach && <p>{coach.confident ? "🌟 You're confident on this one" : coach.left ? `Ideas still to master: ${coach.left}` : "Too few questions to be sure"} · confident in {coach.sure} of {part.sections} sections</p>}
           {!coach && !error && <Waiting message="Your coach is thinking…" />}
           {!coach && error && <button className="primary" onClick={() => report(finished)}>Try again</button>}
           {coach?.part && (
