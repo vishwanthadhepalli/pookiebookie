@@ -319,7 +319,7 @@ main:has(.workspace) .brand { display: none; }
 .workspace .profile h2 { margin: 0; }
 .add-chapter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .add-chapter .upload { flex: 1; margin: 0; }
-.workspace .add-chapter .upload { flex: 0 0 auto; padding: 8px 16px; }
+.workspace .add-chapter .upload { flex: 0 0 auto; width: auto; white-space: nowrap; padding: 8px 16px; }
 .add-chapter .book-language { margin: 0; }
 .workspace nav { margin-top: 0; }
 .panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
