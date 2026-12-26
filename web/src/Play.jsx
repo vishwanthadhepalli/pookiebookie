@@ -239,7 +239,7 @@ export default function Play({ learningId, chapterId, blocks, active, onBook, on
             <span ref={end} />
           </div>
           {!step.quiz && (
-            <Ask key={step.block} where={{ learning: learningId, chapter: chapterId }} blocks={[step.block]}
+            <Ask key={step.block} where={{ learning: learningId, chapter: chapterId }} blocks={blocks}
                  language={language} onStart={voice.stop} onState={setDoubt} />
           )}
           {talking && task && !solved && <button onClick={voice.stop}>Skip the voice <Icon name="next" /></button>}
