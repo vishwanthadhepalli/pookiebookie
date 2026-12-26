@@ -289,3 +289,5 @@ nav button.on { box-shadow: 0 8px 16px -10px #6c47ff; }
 .map li.done button { box-shadow: 0 6px 0 #148a53; }
 .map li.here button { box-shadow: 0 6px 0 #c68f00; }
 .icon.solid { fill: currentColor; }
+.facts { margin-bottom: 10px; padding: 10px 14px; border: 1px solid #ffe08a; border-radius: 16px; background: #fffaeb; text-align: left; }
+.facts ul { margin: 6px 0 0 18px; display: grid; gap: 4px; font-size: 14px; }

@@ -61,6 +61,12 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
       </div>
       {error && <p className="status" role="alert">{error}</p>}
       {choice && !result && <div className="along-wait"><Waiting message="Looking at your highlight…" /></div>}
+      {result?.facts?.length > 0 && (
+        <div className="facts">
+          <strong>📌 Key points from your book</strong>
+          <ul>{result.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+        </div>
+      )}
       {cards && (
         <>
           <ol>
