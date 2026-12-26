@@ -44,8 +44,8 @@ users/{uid}                          PROFILE: uid, name, email, language, create
         │                            name, must_understand, level, places[] {page, box},
         │                            done, doneAt, explained (best score 0-2), explainedAt
         ├── games/{lesson no}        uid, learningId, chapterId, lesson, html
-        ├── learner/{section}            uid, ..., covered[], yellow[] (to replay), seconds, at
-        ├── extra/play-{language}-{n}-4  uid, ..., title, steps[] (the Play chapter chat)
+        ├── learner/{section}            uid, ..., covered[], yellow[] (still missed), tried[{block,style,helped}], pace, seconds, at
+        ├── extra/play-{language}-{n}-5-{pace}uid, ..., title, steps[] (the Play chapter chat)
         ├── extra/text               uid, learningId, chapterId, text
         ├── extra/blocks             uid, ..., blocks[] {page, box, text, tag, ...}
         └── extra/reel-{language}-2    uid, ..., title, scenes[] {kind, heading, line, figure, triangle}
@@ -67,3 +67,9 @@ files/{uid}/{chapterId}-reel-{language}-{scene}-v3.mp3   reel narration
 
 - Deleting a chapter, a Learning or an account.
 - A Firestore document holds at most 1 MiB. `extra/blocks` is the one that grows with chapter length.
+
+## The Play chapter coach
+After each round `POST .../play/{n}/next` saves `learner/{n}`, then `server/coach.py` reads it and picks:
+re-teach one missed part (once per part, in a new style) or go on at a fast, normal or slow pace.
+`server/check.py` answers every choice question blind and drops those it disagrees with.
+Each decision is logged as a `coach` event.

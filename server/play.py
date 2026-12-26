@@ -13,6 +13,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from server.auth import current_user
+from server.check import verify
+from server.coach import PACES, STYLES, decide
 from server.facts import tidy
 from server.learnings import chapter_path, model_call, owner, read_chapter, stored_blocks
 from server.llm import unfence
@@ -156,52 +158,121 @@ def load(uid: str, learning_id: str, chapter_id: str) -> tuple[str, list, list]:
     return chapter_path(uid, learning_id, chapter_id), blocks, sections(blocks)
 
 
-@router.post("/{number}")
-def play(learning_id: str, chapter_id: str, number: int, language: str, uid: str = Depends(current_user)):
+def write(uid: str, blocks: list, run: list[int], language: str, extra: str, title_needed=True) -> dict:
+    """The model writes the chat, code and a second model check it."""
+    spend(uid, "explanations")
+    text = "\n".join(f"[{i}]{' (FIGURE)' if is_figure(blocks[i]) else ''} {tidy(blocks[i]['text'])[:600]}"
+                     for i in run)
+    prompt = PROMPT.format(language=LANGUAGES[language][0]) + talk(language) + "\n" + extra
+    for attempt in (1, 2, 3):  # the model's JSON is sometimes broken; another go usually isn't
+        try:
+            reply = unfence(model_call("sarvam-105b", prompt, text, reasoning_effort="none", max_tokens=6000),
+                            "{", "}")
+            # Maths often arrives as \tan or \theta, which plain JSON can't read.
+            found = json.loads(re.sub(r'(?<!\\)\\(?![\\"n/])', r"\\\\", reply))
+            steps = verify(build(found, run, blocks), text)
+            assert any(s["task"] for s in steps) or all(is_figure(blocks[i]) for i in run)
+            return {"title": str(found.get("title", "")), "steps": steps}
+        except Exception as error:
+            log.warning("play section attempt %s failed: %r", attempt, error)
+    # Still nothing usable: the student reads this part from the book and moves on.
+    return {"title": "", "steps": build({}, run, blocks), "plain": True}
+
+
+def shown(blocks: list, run: list[int]) -> list:
+    return [{"id": i, "page": blocks[i]["page"], "box": blocks[i]["box"],
+             "text": tidy(blocks[i]["text"])[:600], "tag": blocks[i].get("tag", "")} for i in run]
+
+
+def section(uid: str, learning_id: str, chapter_id: str, number: int, language: str, pace: str) -> dict:
+    path, blocks, runs = load(uid, learning_id, chapter_id)
+    store, key = get_store(), f"{path}/extra/play-{language}-{number}-5-{pace}"
+    saved = store.get(key)
+    if not saved:
+        saved = write(uid, blocks, runs[number], language, PACES[pace])
+        if not saved.get("plain"):  # try again next time
+            store.set(key, {**owner(uid, learning_id, chapter_id), **saved})
+    return {"title": saved["title"], "steps": saved["steps"], "number": number, "sections": len(runs),
+            "reteach": None, "blocks": shown(blocks, runs[number])}
+
+
+def memory(path: str) -> dict:
+    """What we remember of this student in this chapter, by section number."""
+    return {int(n): doc for n, doc in get_store().list(f"{path}/learner")}
+
+
+def known_language(language: str) -> None:
     if language not in LANGUAGES:
         raise HTTPException(400, "unknown language")
-    path, blocks, runs = load(uid, learning_id, chapter_id)
-    if not 0 <= number < len(runs):
-        raise HTTPException(404, "not found")
-    run, store = runs[number], get_store()
-    saved = store.get(f"{path}/extra/play-{language}-{number}-4")
-    if not saved:
-        spend(uid, "explanations")
-        text = "\n".join(f"[{i}]{' (FIGURE)' if is_figure(blocks[i]) else ''} {tidy(blocks[i]['text'])[:600]}"
-                         for i in run)
-        prompt = PROMPT.format(language=LANGUAGES[language][0]) + talk(language)
-        for attempt in (1, 2, 3):  # the model's JSON is sometimes broken; another go usually isn't
-            try:
-                found = json.loads(unfence(model_call("sarvam-105b", prompt, text, reasoning_effort="none",
-                                                      max_tokens=6000), "{", "}"))
-                saved = {"title": str(found["title"]), "steps": build(found, run, blocks)}
-                assert any(s["task"] for s in saved["steps"])
-                break
-            except Exception as error:
-                log.warning("play section attempt %s failed: %r", attempt, error)
-                if attempt == 3:
-                    raise HTTPException(502, "Couldn't make this part playable. Try again.") from error
-        store.set(f"{path}/extra/play-{language}-{number}-4", {**owner(uid, learning_id, chapter_id), **saved})
-    return {"title": saved["title"], "steps": saved["steps"], "sections": len(runs),
-            "last": store.get(f"{path}/learner/{number}"),
-            "blocks": [{"id": i, "page": blocks[i]["page"], "box": blocks[i]["box"],
-                        "text": tidy(blocks[i]["text"])[:600], "tag": blocks[i].get("tag", "")} for i in run]}
+
+
+@router.post("/start")
+def start(learning_id: str, chapter_id: str, language: str, uid: str = Depends(current_user)):
+    """Carry on where the student stopped, at the pace the coach last chose."""
+    known_language(language)
+    path, _, runs = load(uid, learning_id, chapter_id)
+    past = memory(path)
+    number = next((n for n in range(len(runs)) if n not in past),
+                  next((n for n in sorted(past) if past[n]["yellow"] and n < len(runs)), 0))
+    pace = max(past.values(), key=lambda d: d["at"]).get("pace", "normal") if past else "normal"
+    return section(uid, learning_id, chapter_id, number, language, pace)
 
 
 class Result(BaseModel):
     yellow: list[int] = Field(max_length=40)  # blocks still not understood
     seconds: int = Field(ge=0, le=36000)
+    reteach: int | None = None  # set when the round just played was a re-teach of this block
 
 
-@router.post("/{number}/done")
-def done(learning_id: str, chapter_id: str, number: int, result: Result, uid: str = Depends(current_user)):
-    """Remember this section: what was covered, what to replay and how long it took."""
-    path, _, runs = load(uid, learning_id, chapter_id)
+@router.post("/{number}/next")
+def turn(learning_id: str, chapter_id: str, number: int, language: str, result: Result,
+         uid: str = Depends(current_user)):
+    """One turn of the coach: remember the round, choose a move, make it."""
+    known_language(language)
+    path, blocks, runs = load(uid, learning_id, chapter_id)
     if not 0 <= number < len(runs):
         raise HTTPException(404, "not found")
-    mine = owner(uid, learning_id, chapter_id)
-    get_store().set(f"{path}/learner/{number}",
-                    {**mine, "section": number, "covered": runs[number], "seconds": result.seconds,
-                     "yellow": [i for i in result.yellow if i in runs[number]], "at": time.time()})
-    log_event(uid, "section_done", {**mine, "section": number})
-    return {}
+    run, mine, store = runs[number], owner(uid, learning_id, chapter_id), get_store()
+    past = memory(path)
+    doc = past.get(number) or {}
+    tried = doc.get("tried", [])
+    missed = [i for i in result.yellow if i in run]
+    if result.reteach is not None and tried and tried[-1]["block"] == result.reteach:
+        tried[-1]["helped"] = result.reteach not in missed
+        yellow = [i for i in doc["yellow"] if i != result.reteach] + [i for i in missed if i == result.reteach]
+    else:
+        yellow = missed
+        log_event(uid, "section_done", {**mine, "section": number})
+    doc = {**mine, "section": number, "covered": run, "yellow": yellow, "tried": tried,
+           "seconds": doc.get("seconds", 0) + result.seconds, "pace": doc.get("pace", "normal"), "at": time.time()}
+    can = {i: [t["style"] for t in tried if t["block"] == i] for i in yellow}
+    can = {i: styles for i, styles in can.items() if not styles}  # one re-teach per part
+    every = [t for d in [*past.values(), doc] for t in d.get("tried", [])]
+    choice = decide({
+        "section": number + 1, "of": len(runs), "seconds": result.seconds, "parts": len(run),
+        "missed": [{"block": i, "text": tidy(blocks[i]["text"])[:300]} for i in yellow],
+        "can_reteach": list(can), "helped": [t["style"] for t in every if t.get("helped")],
+        "did_not_help": [t["style"] for t in every if t.get("helped") is False],
+        "past": [{"section": n + 1, "missed": len(d["yellow"]), "pace": d.get("pace")}
+                 for n, d in sorted(past.items()) if n != number][-5:],
+    }, can, language, LANGUAGES[language][0])
+
+    part = None
+    if choice["action"] == "reteach":
+        block, style = choice["block"], choice["style"]
+        extra = (f"The student got this wrong. Explain it a new way, {STYLES[style]}, with no new numbers. "
+                 "Give a task.")
+        made = write(uid, blocks, [block], language, extra)
+        if not made.get("plain"):
+            doc["tried"] = [*tried, {"block": block, "style": style}]
+            part = {"title": made["title"], "steps": made["steps"], "number": number, "sections": len(runs),
+                    "reteach": block, "blocks": shown(blocks, [block])}
+        else:
+            choice = {**choice, "action": "next", "message": ""}
+    if choice["action"] == "next":
+        doc["pace"] = choice["pace"]
+    store.set(f"{path}/learner/{number}", doc)
+    if choice["action"] == "next" and number + 1 < len(runs):
+        part = section(uid, learning_id, chapter_id, number + 1, language, choice["pace"])
+    log_event(uid, "coach", {**mine, "section": number, "action": choice["action"], "pace": choice["pace"]})
+    return {"coach": {k: choice[k] for k in ("action", "pace", "message")}, "part": part}

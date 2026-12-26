@@ -1,0 +1,69 @@
+import json
+import unittest
+from unittest import mock
+
+from server import check, coach, play
+
+BLOCKS = [{"text": "A tower is 15 m away.", "tag": "paragraph", "page": 1, "box": [0, 0, 1, 1]}]
+
+
+class Store:
+    def __init__(self):
+        self.docs = {}
+
+    def get(self, path):
+        return self.docs.get(path)
+
+    def set(self, path, doc):
+        self.docs[path] = doc
+
+    def list(self, path):
+        return [(k[len(path) + 1:], v) for k, v in self.docs.items() if k.startswith(path + "/")]
+
+
+class Coach(unittest.TestCase):
+    def test_code_limits_what_the_coach_may_choose(self):
+        ask = {"action": "reteach", "block": 3, "style": "steps"}
+        self.assertEqual(coach.allowed(ask, {3: []})["action"], "reteach")
+        self.assertEqual(coach.allowed(ask, {})["action"], "next")
+        self.assertEqual(coach.allowed(ask, {3: ["steps"]})["action"], "next")
+        self.assertEqual(coach.allowed({"pace": "warp", "message": "You got 9"}, {}),
+                         {"action": "next", "pace": "normal", "message": ""})
+
+    def test_a_missing_quote_in_the_coachs_message_is_repaired(self):
+        reply = '{"action": "next", "pace": "slow", "message": Seri, polaam."}'
+        with mock.patch.object(coach, "model_call", return_value=reply):
+            self.assertEqual(coach.decide({}, {}, "ta-IN", "Tamil")["pace"], "slow")
+
+    def test_a_question_the_checker_disagrees_with_is_dropped(self):
+        q = {"type": "guess", "question": "How far?", "options": ["15 m", "x"], "answer": 0}
+        steps = [{"block": 0, "task": {**q, "retry": dict(q)}}, {"block": 0, "task": {**q, "retry": dict(q)}}]
+        with mock.patch.object(check, "model_call", return_value='{"answers": {"0": 1, "1": 0, "2": 0}}'):
+            first, second = check.verify(steps, "text")
+        self.assertIsNone(first["task"])
+        self.assertEqual(second["task"]["retry"]["type"], "tapline")
+
+    def test_maths_backslashes_dont_break_the_script(self):
+        reply = r'{"title": "\theta and \(x\)", "steps": []}'
+        with mock.patch.object(play, "model_call", return_value=reply), mock.patch.object(play, "spend"), \
+                mock.patch.object(play, "verify", return_value=[{"block": 0, "task": {"type": "guess"}}]):
+            self.assertEqual(play.write("u", BLOCKS, [0], "en-IN", "")["title"], r"\theta and \(x\)")
+
+    def test_one_reteach_per_part_then_move_on(self):
+        store = Store()
+        always = {"action": "reteach", "block": 0, "style": "steps", "pace": "slow"}
+        made = {"title": "t", "steps": []}
+        with mock.patch.object(play, "get_store", return_value=store), \
+                mock.patch.object(play, "load", return_value=("c", BLOCKS, [[0]])), \
+                mock.patch.object(play, "write", return_value=made), \
+                mock.patch.object(play, "log_event"), \
+                mock.patch.object(coach, "model_call", return_value=json.dumps(always)):
+            first = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[0], seconds=5), uid="u")
+            second = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[0], seconds=5, reteach=0), uid="u")
+        self.assertEqual(first["part"]["reteach"], 0)
+        self.assertEqual((second["coach"]["action"], second["part"]), ("next", None))
+        self.assertEqual(store.docs["c/learner/0"]["tried"], [{"block": 0, "style": "steps", "helped": False}])
+
+
+if __name__ == "__main__":
+    unittest.main()

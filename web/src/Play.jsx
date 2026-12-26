@@ -7,6 +7,9 @@ import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 
 const NAMES = ["Pip", "Ola"];
+// Shown when the coach's own line can't be used.
+const MOVES = { reteach: "Let me explain that one a different way.", fast: "You're quick, so let's speed up.",
+                slow: "Let's take it a bit slower.", normal: "On to the next part." };
 
 // The page the chat is on, with a spotlight on the part being talked about.
 function Spot({ page, blocks, now, picking, onPick }) {
@@ -44,6 +47,7 @@ export default function Play({ learningId, chapterId, onClose }) {
   const [sound, setSound] = useState(false);
   const [error, setError] = useState("");
   const [finished, setFinished] = useState(0); // seconds taken, once done
+  const [coach, setCoach] = useState(null); // the coach's next move: { coach, part }
   const started = useRef(0);
   const end = useRef(null);
   const voice = useVoice(language, setError);
@@ -51,17 +55,25 @@ export default function Play({ learningId, chapterId, onClose }) {
   const step = queue[at];
   const task = step?.task && (tries === 1 ? step.task.retry : step.task);
 
+  // Draw the pages a part needs, then start it fresh.
+  async function load(data) {
+    const blob = await fetchFile(`${base}/file`);
+    const drawn = await drawPages(blob, [...new Set(data.blocks.map((b) => b.page))]);
+    setChat([]);
+    setYellow(new Set());
+    setAt(0);
+    setTries(0);
+    setSolved(false);
+    setFinished(0);
+    setCoach(null);
+    setPages(drawn);
+    setPart(data);
+    setQueue(data.steps);
+    started.current = Date.now();
+  }
+
   useEffect(() => {
-    post(`${base}/play/0?language=${language}`, {})
-      .then(async (data) => {
-        const blob = await fetchFile(`${base}/file`);
-        const drawn = await drawPages(blob, [...new Set(data.blocks.map((b) => b.page))]);
-        setPart(data);
-        setPages(drawn);
-        setQueue(data.steps);
-        started.current = Date.now();
-      })
-      .catch((e) => setError(e.message));
+    post(`${base}/play/start?language=${language}`, {}).then(load).catch((e) => setError(e.message));
   }, []);
 
   const say = (lines) => {
@@ -76,7 +88,7 @@ export default function Play({ learningId, chapterId, onClose }) {
     const block = part.blocks.find((b) => b.id === step.block);
     say(step.say.length ? step.say
       : [{ who: 1, line: /image|photo|figure|diagram/i.test(block.tag) ? "👆 Look at this picture" : block.text }]);
-  }, [at, queue.length > 0]);
+  }, [queue, at]);
 
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [chat, solved, tries]);
 
@@ -85,7 +97,6 @@ export default function Play({ learningId, chapterId, onClose }) {
     if (value === task.answer) {
       say([you, { who: 1, line: "✅ Super!" }]);
       setSolved(true);
-      if (step.revision) setYellow((old) => new Set([...old].filter((id) => id !== step.block)));
     } else if (tries === 0) {
       say([you, { who: 1, line: `❌ ${step.task.why}` }]);
       setTries(1);
@@ -97,18 +108,21 @@ export default function Play({ learningId, chapterId, onClose }) {
     }
   }
 
-  async function next() {
+  function next() {
     voice.stop();
     if (at + 1 < queue.length) return setAt(at + 1);
-    // Before the end, what was missed comes round once more.
-    const again = queue.filter((s) => s.task && !s.revision && yellow.has(s.block));
-    if (again.length && !queue.some((s) => s.revision)) {
-      setQueue([...queue, ...again.map((s) => ({ ...s, say: [{ who: 0, line: "🔁 Quick revision!" }], revision: true }))]);
-      return setAt(at + 1);
-    }
     const seconds = Math.round((Date.now() - started.current) / 1000);
     setFinished(seconds || 1);
-    post(`${base}/play/0/done`, { yellow: [...yellow], seconds }).catch((e) => setError(e.message));
+    report(seconds || 1);
+  }
+
+  // Tell the coach how it went; it answers with what to do next.
+  function report(seconds) {
+    setError("");
+    post(`${base}/play/${part.number}/next?language=${language}`,
+         { yellow: [...yellow], seconds, reteach: part.reteach })
+      .then(setCoach)
+      .catch((e) => setError(e.message));
   }
 
   const picking = task?.type === "tapline" && !solved;
@@ -156,10 +170,22 @@ export default function Play({ learningId, chapterId, onClose }) {
       {finished > 0 && (
         <div className="play-end">
           <div className="trophy">{yellow.size ? "💪" : "🏆"}</div>
-          <h2>Section 1 of {part.sections} covered</h2>
-          <p>All {total} parts read in {Math.floor(finished / 60)}m {finished % 60}s</p>
-          <p>{yellow.size ? `${yellow.size} to replay later` : "Everything is green!"}</p>
-          <button className="primary" onClick={onClose}>Done</button>
+          <h2>{part.reteach === null ? `Section ${part.number + 1} of ${part.sections} covered` : "Re-learn done"}</h2>
+          <p>{yellow.size ? `${yellow.size} to get better at` : "Everything is green!"}</p>
+          {!coach && !error && <Waiting message="Your coach is thinking…" />}
+          {!coach && error && <button className="primary" onClick={() => report(finished)}>Try again</button>}
+          {coach?.part && (
+            <p className="msg who1"><b>Coach</b>
+              {coach.coach.message || MOVES[coach.coach.action === "reteach" ? "reteach" : coach.coach.pace]}
+            </p>
+          )}
+          {coach?.part && (
+            <button className="primary" onClick={() => load(coach.part).catch((e) => setError(e.message))}>
+              {coach.coach.action === "reteach" ? "Learn it again ▸" : "Next section ▸"}
+            </button>
+          )}
+          {coach && !coach.part && <h2>🎉 Chapter complete!</h2>}
+          <button onClick={onClose}>{coach?.part ? "Stop for now" : "Close"}</button>
         </div>
       )}
     </div>,
