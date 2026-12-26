@@ -20,8 +20,8 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   // With a mouse you can mark and still scroll; on a touch screen marking has to be switched on.
   const [marking, setMarking] = useState(() => matchMedia("(pointer: fine)").matches);
   const [tool, setTool] = useState(null);
-  const [interact, setInteract] = useState(false); // stays running while you look at other tools
-  const [asked, setAsked] = useState(null); // the marked parts sent to be explained
+  // The marked parts each tool is teaching. LearnInteract stays running while you look at other tools.
+  const [taken, setTaken] = useState({ read: null, interact: null, reel: null });
   const [focus, setFocus] = useState(null); // what LearnInteract wants from the book
   const [error, setError] = useState("");
   const book = useRef(null);
@@ -47,18 +47,21 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   });
 
   const marks = [...chosen].sort((a, b) => a - b);
-  const stale = asked && marks.length > 0 && marks.join() !== asked.blocks.join();
+  const group = FROM_MARKS.includes(tool) ? "read" : tool;
+  const { read, interact, reel } = taken;
+  const stale = taken[group] && marks.length > 0 && marks.join() !== taken[group].blocks.join();
 
-  function useMarks() {
+  function take(name) {
     const picked = blocks.filter((b) => chosen.has(b.id));
     const images = picked.slice(0, 4).map((b) => crop(pages?.find((p) => p.number === b.page)?.element, b.box));
-    setAsked({ blocks: marks, images });
+    setTaken((old) => ({ ...old, [name]: { blocks: marks, images } }));
   }
 
   function open(id) {
     setTool(id);
-    if (id === "interact") setInteract(true);
-    if (FROM_MARKS.includes(id) && marks.length && pages) useMarks();
+    const name = FROM_MARKS.includes(id) ? "read" : id;
+    // A running LearnInteract is only restarted when you ask for it.
+    if (marks.length && pages && !(name === "interact" && taken.interact)) take(name);
   }
 
   return (
@@ -96,29 +99,31 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
             </button>
           ))}
         </div>
-        {!tool && <p className="status">Read your book, and pick a tool when you want help.</p>}
+        {!tool && <p className="status">Mark what you want in your book, then pick a tool.</p>}
+        {tool && !taken[group] && (
+          <div className="tool-body">
+            <p className="status">✏️ Mark a part in your book first. Only that part is taught.</p>
+            {marks.length > 0 && <button className="primary" onClick={() => take(group)}>Use my marks</button>}
+          </div>
+        )}
+        {stale && <button className="primary" onClick={() => take(group)}>Use my new marks</button>}
         {interact && (
           <div className="tool-body" hidden={tool !== "interact"}>
-            <Play learningId={learningId} chapterId={chapter.id} active={tool === "interact"} onBook={setFocus}
-                  onClose={() => { setInteract(false); setTool(null); }} />
+            <Play key={interact.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={interact.blocks}
+                  active={tool === "interact"} onBook={setFocus}
+                  onClose={() => { setTaken((old) => ({ ...old, interact: null })); setTool(null); }} />
           </div>
         )}
-        {FROM_MARKS.includes(tool) && !asked && (
+        {read && (
+          <div className="tool-body" hidden={group !== "read"}>
+            <ReadAlong key={read.blocks.join()} learningId={learningId} chapterId={chapter.id} {...read}
+                       choice={group === "read" ? tool : null} />
+          </div>
+        )}
+        {tool === "reel" && reel && (
           <div className="tool-body">
-            <p className="status">✏️ Mark a part in your book first. Then it's made here.</p>
-            {marks.length > 0 && <button className="primary" onClick={useMarks}>Use my marks</button>}
-          </div>
-        )}
-        {asked && (
-          <div className="tool-body" hidden={!FROM_MARKS.includes(tool)}>
-            {stale && FROM_MARKS.includes(tool) && <button className="primary" onClick={useMarks}>Use my new marks</button>}
-            <ReadAlong key={asked.blocks.join()} learningId={learningId} chapterId={chapter.id} {...asked}
-                       choice={FROM_MARKS.includes(tool) ? tool : null} />
-          </div>
-        )}
-        {tool === "reel" && (
-          <div className="tool-body">
-            <Reel learningId={learningId} chapterId={chapter.id} onClose={() => setTool(null)} />
+            <Reel key={reel.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={reel.blocks}
+                  onClose={() => setTool(null)} />
           </div>
         )}
       </section>

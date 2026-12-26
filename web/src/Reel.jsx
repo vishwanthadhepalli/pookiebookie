@@ -19,7 +19,7 @@ async function figures(url, scenes) {
   }));
 }
 
-export default function Reel({ learningId, chapterId, onClose }) {
+export default function Reel({ learningId, chapterId, blocks, onClose }) {
   const chapter = `/api/learnings/${learningId}/chapters/${chapterId}`;
   const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
   const [languages, setLanguages] = useState({});
@@ -41,7 +41,7 @@ export default function Reel({ learningId, chapterId, onClose }) {
     setPictures({});
     setShown(0);
     setError("");
-    post(`${chapter}/reel?language=${language}`, {})
+    post(`${chapter}/reel?language=${language}&blocks=${blocks.join()}`, {})
       .then((made) => {
         if (!current) return;
         setReel(made);
@@ -54,7 +54,7 @@ export default function Reel({ learningId, chapterId, onClose }) {
   const scenes = reel?.scenes || [];
   const play = (from) => voice.play(scenes.slice(from).map((s, i) => ({
     text: s.line,
-    load: async () => (await api(`${chapter}/reel/audio/${from + i}?language=${language}`)).audio,
+    load: async () => (await api(`${chapter}/reel/audio/${from + i}?language=${language}&blocks=${blocks.join()}`)).audio,
   })), from);
 
   function go(to) {
@@ -81,7 +81,7 @@ export default function Reel({ learningId, chapterId, onClose }) {
         <button onClick={onClose} aria-label="Close reel">✕</button>
       </div>
       {error && <p className="status" role="alert">{error}</p>}
-      {!reel && !error && <Waiting message="Making your reel from the whole chapter…" />}
+      {!reel && !error && <Waiting message="Making a reel from what you marked…" />}
       {scene && (
         <>
           <div className={"slide " + scene.kind} key={shown} onClick={() => (playing ? voice.stop() : play(shown))}>

@@ -3,6 +3,7 @@ import unittest
 from unittest import mock
 
 from server import check, coach, play
+from server.learnings import selection
 
 BLOCKS = [{"text": "A tower is 15 m away.", "tag": "paragraph", "page": 1, "box": [0, 0, 1, 1]}]
 
@@ -56,8 +57,8 @@ class Coach(unittest.TestCase):
         with mock.patch.object(play, "get_store", return_value=Store()), \
                 mock.patch.object(play, "load", return_value=("c", BLOCKS, [[0]])), \
                 mock.patch.object(play, "log_event"), mock.patch.object(coach, "model_call", return_value="{}"):
-            read = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[], seconds=5), uid="u")
-            passed = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[], seconds=5, right=3, of=3), uid="u")
+            read = play.turn("l", "c", 0, "en-IN", "0", play.Result(yellow=[], seconds=5), uid="u")
+            passed = play.turn("l", "c", 0, "en-IN", "0", play.Result(yellow=[], seconds=5, right=3, of=3), uid="u")
         self.assertEqual((read["confident"], passed["confident"], passed["sure"]), (False, True, 1))
 
     def test_assessment_questions_are_new_and_proven(self):
@@ -78,11 +79,11 @@ class Coach(unittest.TestCase):
                 mock.patch.object(play, "write", return_value=made), \
                 mock.patch.object(play, "log_event"), \
                 mock.patch.object(coach, "model_call", return_value=json.dumps(always)):
-            first = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[0], seconds=5), uid="u")
-            second = play.turn("l", "c", 0, "en-IN", play.Result(yellow=[0], seconds=5, reteach=0), uid="u")
+            first = play.turn("l", "c", 0, "en-IN", "0", play.Result(yellow=[0], seconds=5), uid="u")
+            second = play.turn("l", "c", 0, "en-IN", "0", play.Result(yellow=[0], seconds=5, reteach=0), uid="u")
         self.assertEqual(first["part"]["reteach"], 0)
         self.assertEqual((second["coach"]["action"], second["part"]), ("next", None))
-        self.assertEqual(store.docs["c/learner/0"]["tried"], [{"block": 0, "style": "steps", "helped": False}])
+        self.assertEqual(store.docs[f"c/learner/{selection('0')[1]}-0"]["tried"], [{"block": 0, "style": "steps", "helped": False}])
         self.assertFalse(second["confident"])
 
 

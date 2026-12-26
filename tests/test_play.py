@@ -17,6 +17,10 @@ class Play(unittest.TestCase):
         steps = build({"steps": [{"block": 0, "say": [{"who": 0, "line": "15 m!"}], "task": None}]}, [0, 2], BLOCKS)
         self.assertEqual([s["block"] for s in steps], [0, 2])
 
+    def test_only_the_marked_parts_are_taught(self):
+        self.assertEqual(sections(BLOCKS, [2]), [[2]])
+        self.assertEqual(sections(BLOCKS, [1]), [])
+
     def test_a_task_needs_the_books_words_and_no_new_numbers(self):
         def made(t):
             return build({"steps": [{"block": 0, "say": [], "task": t}]}, [0], BLOCKS)[0]["task"]

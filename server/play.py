@@ -3,6 +3,7 @@
 The model writes each section once, with both routes (right and wrong). Code decides what is covered,
 throws out any task it can't tie to the book's own words, and remembers how the student did.
 """
+import hashlib
 import json
 import logging
 import random
@@ -16,7 +17,7 @@ from server.auth import current_user
 from server.check import verify
 from server.coach import PACES, STYLES, decide
 from server.facts import tidy
-from server.learnings import chapter_path, model_call, owner, read_chapter, stored_blocks
+from server.learnings import chapter_path, model_call, owner, read_chapter, selection, stored_blocks
 from server.llm import unfence
 from server.reel import is_figure
 from server.store import get_store
@@ -67,11 +68,11 @@ Reply with JSON only:
 Write all questions and options in casual everyday {language}."""
 
 
-def sections(blocks: list) -> list[list[int]]:
-    """Every paragraph and figure of the chapter, in reading order, cut into short runs."""
+def sections(blocks: list, picked: list | None = None) -> list[list[int]]:
+    """The marked paragraphs and figures (or all of them), in reading order, cut into short runs."""
     runs, run, size = [], [], 0
     for i, b in enumerate(blocks):
-        if b.get("tag") in FURNITURE or not b["text"].strip():
+        if b.get("tag") in FURNITURE or not b["text"].strip() or (picked is not None and i not in picked):
             continue
         run.append(i)
         size += min(len(b["text"]), 400)
@@ -165,11 +166,14 @@ def build(found: dict, run: list[int], blocks: list) -> list[dict]:
     return [s for i in run for s in (steps[i] or [{"block": i, "say": [], "task": None}])]
 
 
-def load(uid: str, learning_id: str, chapter_id: str) -> tuple[str, list, list]:
+def load(uid: str, learning_id: str, chapter_id: str, picked: list) -> tuple[str, list, list]:
     if not read_chapter(uid, learning_id, chapter_id):
         raise HTTPException(404, "not found")
     blocks = stored_blocks(uid, learning_id, chapter_id)
-    return chapter_path(uid, learning_id, chapter_id), blocks, sections(blocks)
+    runs = sections(blocks, picked)
+    if not runs:
+        raise HTTPException(422, "Mark a paragraph or figure of your book first.")
+    return chapter_path(uid, learning_id, chapter_id), blocks, runs
 
 
 def read_json(reply: str) -> dict:
@@ -231,9 +235,12 @@ def shown(blocks: list, run: list[int]) -> list:
              "text": tidy(blocks[i]["text"])[:600], "tag": blocks[i].get("tag", "")} for i in run]
 
 
-def section(uid: str, learning_id: str, chapter_id: str, number: int, language: str, pace: str) -> dict:
-    path, blocks, runs = load(uid, learning_id, chapter_id)
-    store, key = get_store(), f"{path}/extra/play-{language}-{number}-6-{pace}"
+def section(uid: str, learning_id: str, chapter_id: str, number: int, language: str, pace: str,
+            picked: list) -> dict:
+    path, blocks, runs = load(uid, learning_id, chapter_id, picked)
+    # Saved by what it teaches, so the same marks never pay twice.
+    named = hashlib.sha1(",".join(map(str, runs[number])).encode()).hexdigest()[:10]
+    store, key = get_store(), f"{path}/extra/play-{language}-{named}-6-{pace}"
     saved = store.get(key)
     if not saved:
         saved = write(uid, blocks, runs[number], language, PACES[pace])
@@ -243,9 +250,11 @@ def section(uid: str, learning_id: str, chapter_id: str, number: int, language: 
             "reteach": None, "blocks": shown(blocks, runs[number])}
 
 
-def memory(path: str) -> dict:
-    """What we remember of this student in this chapter, by section number."""
-    return {int(n): doc for n, doc in get_store().list(f"{path}/learner")}
+def memory(path: str, choice: str) -> tuple[dict, list]:
+    """What we remember of this student: this selection by section number, and the whole chapter."""
+    every = get_store().list(f"{path}/learner")
+    mine = {int(n.split("-")[1]): doc for n, doc in every if n.startswith(f"{choice}-")}
+    return mine, [doc for _, doc in every]
 
 
 def known_language(language: str) -> None:
@@ -254,15 +263,16 @@ def known_language(language: str) -> None:
 
 
 @router.post("/start")
-def start(learning_id: str, chapter_id: str, language: str, uid: str = Depends(current_user)):
-    """Carry on where the student stopped, at the pace the coach last chose."""
+def start(learning_id: str, chapter_id: str, language: str, blocks: str, uid: str = Depends(current_user)):
+    """Carry on where the student stopped in this selection, at the pace the coach last chose."""
     known_language(language)
-    path, _, runs = load(uid, learning_id, chapter_id)
-    past = memory(path)
+    picked, chosen = selection(blocks)
+    path, _, runs = load(uid, learning_id, chapter_id, picked)
+    past, _ = memory(path, chosen)
     number = next((n for n in range(len(runs)) if n not in past),
                   next((n for n in sorted(past) if past[n]["yellow"] and n < len(runs)), 0))
     pace = max(past.values(), key=lambda d: d["at"]).get("pace", "normal") if past else "normal"
-    return section(uid, learning_id, chapter_id, number, language, pace)
+    return section(uid, learning_id, chapter_id, number, language, pace, picked)
 
 
 class Result(BaseModel):
@@ -274,15 +284,16 @@ class Result(BaseModel):
 
 
 @router.post("/{number}/next")
-def turn(learning_id: str, chapter_id: str, number: int, language: str, result: Result,
+def turn(learning_id: str, chapter_id: str, number: int, language: str, blocks: str, result: Result,
          uid: str = Depends(current_user)):
     """One turn of the coach: remember the round, choose a move, make it."""
     known_language(language)
-    path, blocks, runs = load(uid, learning_id, chapter_id)
+    picked, chosen = selection(blocks)
+    path, blocks, runs = load(uid, learning_id, chapter_id, picked)
     if not 0 <= number < len(runs):
         raise HTTPException(404, "not found")
     run, mine, store = runs[number], owner(uid, learning_id, chapter_id), get_store()
-    past = memory(path)
+    past, chapter_memory = memory(path, chosen)
     doc = past.get(number) or {}
     tried = doc.get("tried", [])
     missed = [i for i in result.yellow if i in run]
@@ -299,7 +310,7 @@ def turn(learning_id: str, chapter_id: str, number: int, language: str, result: 
     doc["confident"] = not yellow and result.of >= EXAM
     can = {i: [t["style"] for t in tried if t["block"] == i] for i in yellow}
     can = {i: styles for i, styles in can.items() if not styles}  # one re-teach per part
-    every = [t for d in [*past.values(), doc] for t in d.get("tried", [])]
+    every = [t for d in [*chapter_memory, doc] for t in d.get("tried", [])]
     choice = decide({
         "section": number + 1, "of": len(runs), "seconds": result.seconds, "parts": len(run),
         "missed": [{"block": i, "text": tidy(blocks[i]["text"])[:300]} for i in yellow],
@@ -323,9 +334,9 @@ def turn(learning_id: str, chapter_id: str, number: int, language: str, result: 
             choice = {**choice, "action": "next", "message": ""}
     if choice["action"] == "next":
         doc["pace"] = choice["pace"]
-    store.set(f"{path}/learner/{number}", doc)
+    store.set(f"{path}/learner/{chosen}-{number}", doc)
     if choice["action"] == "next" and number + 1 < len(runs):
-        part = section(uid, learning_id, chapter_id, number + 1, language, choice["pace"])
+        part = section(uid, learning_id, chapter_id, number + 1, language, choice["pace"], picked)
     log_event(uid, "coach", {**mine, "section": number, "action": choice["action"], "pace": choice["pace"]})
     sure = sum(bool(d.get("confident")) for d in {**past, number: doc}.values())
     return {"coach": {k: choice[k] for k in ("action", "pace", "message")}, "part": part,

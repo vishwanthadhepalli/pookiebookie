@@ -2,6 +2,7 @@
 
 Everything is stored under users/{uid}, so one user can never reach another's data.
 """
+import hashlib
 import json
 import re
 import time
@@ -119,6 +120,14 @@ def stored_blocks(uid: str, learning_id: str, chapter_id: str) -> list:
     if not saved:
         raise HTTPException(409, "Upload this chapter again to use highlighting on it.")
     return saved["blocks"]
+
+
+def selection(marked: str) -> tuple[list[int], str]:
+    """The block numbers a student marked, "3,4,9", and a short name for that exact choice."""
+    ids = sorted({int(n) for n in marked.split(",")[:400] if n.isdigit()})
+    if not ids:
+        raise HTTPException(422, "Mark a part of your book first.")
+    return ids, hashlib.sha1(",".join(map(str, ids)).encode()).hexdigest()[:10]
 
 
 def highlighted_text(uid: str, learning_id: str, chapter_id: str, ids: list) -> str:

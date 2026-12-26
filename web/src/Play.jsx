@@ -11,7 +11,7 @@ const MOVES = { reteach: "Let me explain that one a different way.", fast: "You'
                 slow: "Let's take it a bit slower.", normal: "On to the next part." };
 
 // Lives beside the book: `onBook` says which line to light, offer for tapping, or cover up.
-export default function Play({ learningId, chapterId, active, onBook, onClose }) {
+export default function Play({ learningId, chapterId, blocks, active, onBook, onClose }) {
   const [language] = useState(localStorage.getItem("lang") || "ta-IN");
   const [part, setPart] = useState(null);
   const [queue, setQueue] = useState([]);
@@ -47,7 +47,7 @@ export default function Play({ learningId, chapterId, active, onBook, onClose })
   }
 
   useEffect(() => {
-    post(`${base}/play/start?language=${language}`, {}).then(load).catch((e) => setError(e.message));
+    post(`${base}/play/start?language=${language}&blocks=${blocks.join()}`, {}).then(load).catch((e) => setError(e.message));
   }, []);
 
   const say = (lines) => {
@@ -106,7 +106,7 @@ export default function Play({ learningId, chapterId, active, onBook, onClose })
   // Tell the coach how it went; it answers with what to do next.
   function report(seconds) {
     setError("");
-    post(`${base}/play/${part.number}/next?language=${language}`,
+    post(`${base}/play/${part.number}/next?language=${language}&blocks=${blocks.join()}`,
          { yellow: [...yellow], seconds, reteach: part.reteach, right, of: step.quiz ? queue.length : 0 })
       .then(setCoach)
       .catch((e) => setError(e.message));
@@ -174,7 +174,7 @@ export default function Play({ learningId, chapterId, active, onBook, onClose })
           <div className="trophy">{coach?.confident ? "🏆" : "💪"}</div>
           <h2>{part.reteach === null ? `Section ${part.number + 1} of ${part.sections} covered` : "Re-learn done"}</h2>
           {step?.quiz && <p>Assessment: {right} of {queue.length} right</p>}
-          {coach && <p>{coach.confident ? "🌟 You're confident on this one" : coach.left ? `Ideas still to master: ${coach.left}` : "Too few questions to be sure"} · confident in {coach.sure} of {part.sections} sections</p>}
+          {coach && <p>{coach.confident ? "🌟 You're confident on this one" : coach.left ? `Ideas still to master: ${coach.left}` : "Too few questions to be sure"} · confident in {coach.sure} of {part.sections} in your marks</p>}
           {!coach && !error && <Waiting message="Your coach is thinking…" />}
           {!coach && error && <button className="primary" onClick={() => report(finished)}>Try again</button>}
           {coach?.part && (
@@ -187,7 +187,7 @@ export default function Play({ learningId, chapterId, active, onBook, onClose })
               {coach.coach.action === "reteach" ? "Relearn it ▸" : "Next section ▸"}
             </button>
           )}
-          {coach && !coach.part && <h2>🎉 Chapter complete!</h2>}
+          {coach && !coach.part && <h2>🎉 You've covered what you marked!</h2>}
           <button onClick={onClose}>{coach?.part ? "Stop for now" : "Close"}</button>
         </div>
       )}

@@ -44,14 +44,14 @@ users/{uid}                          PROFILE: uid, name, email, language, create
         │                            name, must_understand, level, places[] {page, box},
         │                            done, doneAt, explained (best score 0-2), explainedAt
         ├── games/{lesson no}        uid, learningId, chapterId, lesson, html
-        ├── learner/{section}            uid, ..., covered[], yellow[] (still missed), tried[{block,style,helped}], pace, seconds, scores[{right,of}], confident, at
-        ├── extra/play-{language}-{n}-6-{pace}uid, ..., title, steps[] (the Play chapter chat)
+        ├── learner/{marks}-{n}          uid, ..., covered[], yellow[] (still missed), tried[{block,style,helped}], pace, seconds, scores[{right,of}], confident, at
+        ├── extra/play-{language}-{hash}-6-{pace}  uid, ..., title, steps[] (the Play chapter chat)
         ├── extra/text               uid, learningId, chapterId, text
         ├── extra/blocks             uid, ..., blocks[] {page, box, text, tag, ...}
-        └── extra/reel-{language}-2    uid, ..., title, scenes[] {kind, heading, line, figure, triangle}
+        └── extra/reel-{language}-3-{marks}uid, ..., title, scenes[] {kind, heading, line, figure, triangle}
 
 files/{uid}/{chapterId}                                  the uploaded PDF or photo
-files/{uid}/{chapterId}-reel-{language}-{scene}-v3.mp3   reel narration
+files/{uid}/{chapterId}-reel-{language}-{marks}-{scene}.mp3   reel narration
 ```
 
 - `box` is `[x1, y1, x2, y2]` as fractions of the page.
@@ -69,9 +69,10 @@ files/{uid}/{chapterId}-reel-{language}-{scene}-v3.mp3   reel narration
 - A Firestore document holds at most 1 MiB. `extra/blocks` is the one that grows with chapter length.
 
 ## The Play chapter coach
+Every tool teaches only the blocks the student marked; `{marks}` is a short hash of that choice.
 Each section follows learn → assess → relearn → improve → assess → confident. An assessment is three
 fresh checked questions (`quiz` in the saved part), and confident needs all three.
-After each round `POST .../play/{n}/next` saves `learner/{n}`, then `server/coach.py` reads it and picks:
+After each round `POST .../play/{n}/next` saves `learner/{marks}-{n}`, then `server/coach.py` reads it and picks:
 how to re-teach a missed part (always, once per part, in a new style), else the pace of the next section.
 `server/check.py` answers every choice question blind and drops those it disagrees with.
 Each decision is logged as a `coach` event.
