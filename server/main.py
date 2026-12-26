@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings, play, reel, users
+from server import learnings, paper, play, reel, users
 from server.auth import current_user
 from server.reel import is_figure
 from server.facts import key_facts, tidy
@@ -44,6 +44,7 @@ app.include_router(users.router)
 app.include_router(learnings.router)
 app.include_router(reel.router)
 app.include_router(play.router)
+app.include_router(paper.router)
 
 
 @app.get("/api/me")

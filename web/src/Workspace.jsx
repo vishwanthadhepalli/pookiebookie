@@ -3,13 +3,14 @@ import { api, fetchFile } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 import { crop, drawPages, Page, style } from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
+import Paper from "./Paper.jsx";
 import Play from "./Play.jsx";
 import ReadAlong from "./ReadAlong.jsx";
 import Reel from "./Reel.jsx";
 import Icon from "./Icon.jsx";
 
 const TOOLS = [["interact", "LearnInteract"], ["cards", "Cards"], ["comic", "Comic"],
-               ["video", "Video"], ["reel", "ReelLearn"]];
+               ["video", "Video"], ["reel", "ReelLearn"], ["paper", "Pen & Paper"]];
 const FROM_MARKS = ["cards", "comic", "video"];
 
 // The book to read on the left, the tools that help beside it, and the lesson map.
@@ -22,7 +23,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   const [marking, setMarking] = useState(() => matchMedia("(pointer: fine)").matches);
   const [tool, setTool] = useState(null);
   // The marked parts each tool is teaching. LearnInteract stays running while you look at other tools.
-  const [taken, setTaken] = useState({ read: null, interact: null, reel: null });
+  const [taken, setTaken] = useState({ read: null, interact: null, reel: null, paper: null });
   const [focus, setFocus] = useState(null); // what LearnInteract wants from the book
   const [error, setError] = useState("");
   const book = useRef(null);
@@ -49,7 +50,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
 
   const marks = [...chosen].sort((a, b) => a - b);
   const group = FROM_MARKS.includes(tool) ? "read" : tool;
-  const { read, interact, reel } = taken;
+  const { read, interact, reel, paper } = taken;
   const stale = taken[group] && marks.length > 0 && marks.join() !== taken[group].blocks.join();
 
   function take(name) {
@@ -61,8 +62,9 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   function open(id) {
     setTool(id);
     const name = FROM_MARKS.includes(id) ? "read" : id;
-    // A running LearnInteract is only restarted when you ask for it.
-    if (marks.length && pages && !(name === "interact" && taken.interact)) take(name);
+    // A running lesson or written question is only restarted when you ask for it.
+    const running = (name === "interact" || name === "paper") && taken[name];
+    if (marks.length && pages && !running) take(name);
   }
 
   return (
@@ -121,6 +123,12 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           <div className="tool-body" hidden={group !== "read"}>
             <ReadAlong key={read.blocks.join()} learningId={learningId} chapterId={chapter.id} {...read}
                        choice={group === "read" ? tool : null} />
+          </div>
+        )}
+        {paper && (
+          <div className="tool-body" hidden={tool !== "paper"}>
+            <Paper key={paper.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={paper.blocks}
+                   active={tool === "paper"} onBook={setFocus} />
           </div>
         )}
         {tool === "reel" && reel && (

@@ -24,6 +24,7 @@ const FEATURES = [
   ["video", "Video", "Watch the two of them explain it, with a diagram."],
   ["reel", "ReelLearn", "A narrated reel with the key ideas, an example and a recap."],
   ["mic", "Ask and teach back", "Ask a doubt by voice. Or explain a lesson to Anu and earn stars."],
+  ["paper", "Pen & Paper", "Get a written question, answer it on paper, upload a photo and see which points you got."],
   ["play", "Lesson games", "A game made for each lesson, where playing it means using the idea."],
   ["star", "Your progress", "Stars, XP, streaks and badges, saved to your account."],
 ];

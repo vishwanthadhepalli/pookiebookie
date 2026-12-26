@@ -1,11 +1,11 @@
-import { BookMarked, BookOpen, Calculator, Check, ChevronLeft, ChevronRight, CircleHelp, Clapperboard, Compass,
+import { BookMarked, BookOpen, Calculator, Camera, PenLine, Check, ChevronLeft, ChevronRight, CircleHelp, Clapperboard, Compass,
          Dumbbell, Flame, GraduationCap, Highlighter, Layers, Library, Lightbulb, MessagesSquare, Mic, Pause,
          Pin, Play, Plus, RotateCcw, Rocket, Smartphone, Sprout, Square, Star, Target, TriangleAlert, Trophy,
          Volume2, VolumeX, X } from "lucide-react";
 
 // One line-icon set for the whole app; no emoji used as icons.
 const ICONS = {
-  back: ChevronLeft, badge: Trophy, book: BookOpen, cards: Layers, check: Check, close: X, comic: MessagesSquare,
+  camera: Camera, paper: PenLine, back: ChevronLeft, badge: Trophy, book: BookOpen, cards: Layers, check: Check, close: X, comic: MessagesSquare,
   example: Calculator, explorer: Compass, first: Library, flame: Flame, help: CircleHelp, idea: Lightbulb,
   interact: Target, master: Rocket, mic: Mic, mark: Highlighter, next: ChevronRight, pause: Pause, pin: Pin,
   play: Play, plus: Plus, reader: BookMarked, reel: Smartphone, replay: RotateCcw, scholar: GraduationCap,

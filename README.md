@@ -1,25 +1,33 @@
 # PookieBookie
 
-**Fall in love with your books.** Upload a textbook chapter and get a map of its lessons, with a game for each one.
+**Fall in love with your books.** Upload a textbook chapter, mark what's hard, and two friends, Anu and Arjun, teach it to you in your own language. Each lesson also gets its own game.
 
 Built for the Sarvam Year-End Hackathon.
 
-**Live demo:** https://pookiebookie-997183100951.asia-south1.run.app (password protected)
+**Live demo:** https://pookiebookie-997183100951.asia-south1.run.app (sign in with Google)
 
 ## What it does
 
 1. **Sign in** with Google. Your Learnings and progress are yours alone.
-2. **Create a Learning** for a book or subject.
-3. **Add chapters** as PDFs or page photos.
-4. **Follow the path.** Each chapter becomes levels marked easy, medium or hard, with a "You are here" marker.
-5. **Play.** Each level is a game, built on first play and then saved.
-6. **Ask for help.** Press **Explain** to hear the task in everyday speech, in one of 11 languages.
-7. **Check the book.** **Book part** opens your page with the lines behind the level highlighted.
-8. **SpotLearn.** Swipe or tap the paragraphs and figures you want, across columns and pages, then choose picture cards, a comic or a narrated video.
-9. **Ask your doubt.** Speak a question about the highlighted part and hear the answer in your language.
-10. **ReelLearn.** A whole chapter as a narrated, swipeable reel, with your book's figures and triangles drawn to scale.
-11. **Teach it back.** Explain a level aloud. It is compared with your book, and you earn up to three stars.
-12. **LearnInteract.** An agent reads what you marked, plans it by concept, and teaches it beside your book, lighting up each line it explains. A coach agent re-teaches what you miss and sets the pace.
+2. **Create a Learning** for a book or subject, and **add chapters** as PDFs or page photos.
+3. **Follow the lesson map.** Lessons are marked easy, medium or hard, with a "You are here" marker.
+4. **SpotLearn.** Swipe or tap the paragraphs and figures you want, right on your page. The tools below teach only those.
+
+| Tool | What you get |
+|---|---|
+| **LearnInteract** | Anu and Arjun talk you through it, lighting up each line on your page. They ask questions, and a coach agent teaches again what you missed. |
+| **Cards** | Quick picture notes |
+| **Comic** | A short comic between the two friends |
+| **Video** | The two of them explaining it, with a diagram |
+| **ReelLearn** | A narrated, swipeable reel with your book's figures and triangles drawn to scale |
+| **Pen & Paper** | A written question. Answer on paper, upload a photo, and see which marking points you got. |
+
+Also:
+
+- **Ask your doubt** by voice and hear the answer.
+- **Lesson games,** built on first play and then saved. **Explain** reads the task out in everyday speech.
+- **Teach it back.** Explain a lesson aloud and earn up to three stars.
+- **11 languages,** spoken the way people talk, with common English words kept.
 
 ## How it works
 
@@ -33,7 +41,9 @@ Built for the Sarvam Year-End Hackathon.
 | Word the spoken explanation | Sarvam `sarvam-105b` |
 | Speak it | Sarvam Bulbul (`bulbul:v4-flash`; `bulbul:v4-pro` narrates reels) |
 | Hear a spoken doubt, and know its language | Sarvam speech to text (`saaras:v4`) |
-| Cards, comic and video scripts, and answers to doubts | Sarvam `sarvam-105b` |
+| Plan and write LearnInteract, cards, comic and video scripts, and answers to doubts | Sarvam `sarvam-105b` |
+| Read your handwritten answer | Sarvam Document AI |
+| Set the written question and mark the answer | Sarvam `sarvam-105b` |
 | Comic and video diagrams | `deepseekv4.1-flash-1214` |
 
 The app is React (Vite) with a Python FastAPI server.
@@ -44,6 +54,7 @@ The app is React (Vite) with a Python FastAPI server.
 - Chapter text is treated as data, never as instructions.
 - If a game crashes, the error goes back to the model for a fix, at most twice.
 - The Sarvam key stays on the server.
+- In Pen & Paper the model only says which points are there; the code adds up the marks. The photo is not kept.
 
 ## Run it on your machine
 
@@ -72,7 +83,7 @@ For work on the interface, keep the server running and start `npm run dev` in `w
 | `ALLOWED_HOSTS` | Host names the server answers to, comma separated | `127.0.0.1,localhost` |
 | `DATA_DIR` | Where local mode saves | `data/` |
 
-Each user has daily limits: 5 chapters, 30 new games and 100 explanations.
+Each user has daily limits: 5 chapters, 30 new games, 100 explanations and 300 spoken lines.
 
 ### Tests
 
@@ -81,7 +92,7 @@ node --test games/trig-rescue/maths.test.js
 .venv/bin/python -m unittest discover tests
 ```
 
-These cover the maths of the sample game and of the drawn triangles.
+These cover the lesson planning and checks, marking, and the maths of the sample game and drawn triangles.
 
 ## Deploy
 
@@ -101,13 +112,14 @@ gcloud run deploy pookiebookie --source . --project YOUR_PROJECT_ID --region asi
 - Upload one chapter at a time, up to 60 pages. Photos are one page each.
 - Prism's checks are probabilities. They don't verify maths.
 - Games are written by a model. They are not yet checked for being winnable or for correct maths.
+- Lessons and marking are written by a model and can be wrong.
 - No payments or plans yet.
 
 ## Project layout
 
 ```
 server/    API, sign-in, storage, model prompts
-web/       React app: sign-in, Learnings, level path, game screen
+web/       React app: home page, Learnings, book and learning tools, game screen
 Dockerfile Container used by Cloud Run
 games/     Hand-made sample game
 scripts/   Generate games from a PDF with several models
