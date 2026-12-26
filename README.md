@@ -15,7 +15,7 @@ Built for the Sarvam Year-End Hackathon.
 5. **Play.** Each level is a game, built on first play and then saved.
 6. **Ask for help.** Press **Explain** to hear the task in everyday speech, in one of 11 languages.
 7. **Check the book.** **Book part** opens your page with the lines behind the level highlighted.
-8. **Read along.** Swipe or tap the paragraphs and figures you want, across columns and pages, then choose picture cards, a comic or a narrated video.
+8. **SpotLearn.** Swipe or tap the paragraphs and figures you want, across columns and pages, then choose picture cards, a comic or a narrated video.
 9. **Ask your doubt.** Speak a question about the highlighted part and hear the answer in your language.
 10. **ReelLearn.** A whole chapter as a narrated, swipeable reel, with your book's figures and triangles drawn to scale.
 11. **Teach it back.** Explain a level aloud. It is compared with your book, and you earn up to three stars.

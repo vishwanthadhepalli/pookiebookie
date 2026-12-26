@@ -57,7 +57,7 @@ files/{uid}/{chapterId}-reel-{language}-{scene}-v2.mp3   reel narration
 - The streak and weekly chart are calculated from `events`, in the student's own time zone.
   History starts when events were added.
 - Voice recordings, spoken doubts and their answers are not saved.
-- Cards, comics and videos from Read along are not saved.
+- Cards, comics and videos from SpotLearn are not saved.
 - Chapters saved in the first layout (lessons inside the chapter record) are converted the first time
   they are read. Their old fields are left in place.
 

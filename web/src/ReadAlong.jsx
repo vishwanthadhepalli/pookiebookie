@@ -75,7 +75,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
             ))}
           </ol>
           <button className="primary" onClick={() => (voice.active < 0 ? playCards() : voice.stop())}>
-            {voice.active < 0 ? "▶ Read along" : "⏸ Stop"}
+            {voice.active < 0 ? "▶ Read the cards to me" : "⏸ Stop"}
           </button>
         </>
       )}

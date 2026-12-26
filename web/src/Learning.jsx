@@ -83,7 +83,7 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
               <Icon name="reel" /><strong>ReelLearn</strong><small>The whole chapter as a reel</small>
             </button>
             <button className="tile read" onClick={() => setReading(true)}>
-              <Icon name="book" /><strong>Read along</strong><small>Highlight what's hard</small>
+              <Icon name="book" /><strong>SpotLearn</strong><small>Highlight what's hard</small>
             </button>
           </div>
           {reel && <Reel learningId={learning.id} chapterId={chapter.id} onClose={() => setReel(false)} />}
