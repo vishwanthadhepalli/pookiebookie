@@ -1,6 +1,6 @@
 import unittest
 
-from server.play import build, sections
+from server.play import build, runs_of, sections
 
 BLOCKS = [{"text": "A tower is 15 m away.", "tag": "paragraph"}, {"text": "page 3", "tag": "footer"},
           {"text": "The line of sight goes from the eye to the object.", "tag": "paragraph"}]
@@ -16,6 +16,11 @@ class Play(unittest.TestCase):
         self.assertEqual(sections(BLOCKS), [[0, 2]])
         steps = build({"steps": [{"block": 0, "say": [{"who": 0, "line": "15 m!"}], "task": None}]}, [0, 2], BLOCKS)
         self.assertEqual([s["block"] for s in steps], [0, 2])
+
+    def test_a_lone_figure_is_not_a_part_of_its_own(self):
+        blocks = [{"text": "x" * 300, "tag": "paragraph"}] * 4 + [{"text": "y" * 3000, "tag": "image"}]
+        self.assertEqual(sections(blocks), [[0, 1, 2, 3], [4]])
+        self.assertEqual(runs_of(blocks, [0, 1, 2, 3, 4]), [[0, 1, 2, 3, 4]])
 
     def test_only_the_marked_parts_are_taught(self):
         self.assertEqual(sections(BLOCKS, [2]), [[2]])

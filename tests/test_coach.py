@@ -2,10 +2,12 @@ import json
 import unittest
 from unittest import mock
 
-from server import check, coach, play
-from server.learnings import selection
+from server import check, coach, plan, play
 
 BLOCKS = [{"text": "A tower is 15 m away.", "tag": "paragraph", "page": 1, "box": [0, 0, 1, 1]}]
+
+PLAN = {"path": "c", "blocks": BLOCKS, "key": "k-en-IN", "title": "t",
+        "units": [{"name": "A", "about": "", "how": "", "needs": [], "blocks": [0]}]}
 
 
 class Store:
@@ -55,7 +57,7 @@ class Coach(unittest.TestCase):
 
     def test_confident_is_earned_in_an_assessment(self):
         with mock.patch.object(play, "get_store", return_value=Store()), \
-                mock.patch.object(play, "load", return_value=("c", BLOCKS, [[0]])), \
+                mock.patch.object(play, "load", return_value=PLAN), \
                 mock.patch.object(play, "log_event"), mock.patch.object(coach, "model_call", return_value="{}"):
             read = play.turn("l", "c", 0, "en-IN", "0", play.Result(yellow=[], seconds=5), uid="u")
             passed = play.turn("l", "c", 0, "en-IN", "0", play.Result(yellow=[], seconds=5, right=3, of=3), uid="u")
@@ -70,12 +72,18 @@ class Coach(unittest.TestCase):
             made = play.exam(BLOCKS, [0], "en-IN", "text", ["Seen?"])
         self.assertEqual([m["task"]["question"] for m in made], ["New?"])
 
+    def test_every_marked_piece_is_in_exactly_one_concept(self):
+        found = {"concepts": [{"name": "A", "blocks": [2, 99]}, {"name": "B", "blocks": [2, 7], "needs": ["A", "Z"]}]}
+        made = plan.arrange(found, [2, 3, 7, 8])
+        self.assertEqual([c["blocks"] for c in made], [[2, 3], [7, 8]])
+        self.assertEqual(made[1]["needs"], ["A"])
+
     def test_one_reteach_per_part_then_move_on(self):
         store = Store()
         always = {"action": "reteach", "block": 0, "style": "steps", "pace": "slow"}
         made = {"title": "t", "steps": [], "quiz": []}
         with mock.patch.object(play, "get_store", return_value=store), \
-                mock.patch.object(play, "load", return_value=("c", BLOCKS, [[0]])), \
+                mock.patch.object(play, "load", return_value=PLAN), \
                 mock.patch.object(play, "write", return_value=made), \
                 mock.patch.object(play, "log_event"), \
                 mock.patch.object(coach, "model_call", return_value=json.dumps(always)):
@@ -83,7 +91,7 @@ class Coach(unittest.TestCase):
             second = play.turn("l", "c", 0, "en-IN", "0", play.Result(yellow=[0], seconds=5, reteach=0), uid="u")
         self.assertEqual(first["part"]["reteach"], 0)
         self.assertEqual((second["coach"]["action"], second["part"]), ("next", None))
-        self.assertEqual(store.docs[f"c/learner/{selection('0')[1]}-0"]["tried"], [{"block": 0, "style": "steps", "helped": False}])
+        self.assertEqual(store.docs["c/learner/k-en-IN-0"]["tried"], [{"block": 0, "style": "steps", "helped": False}])
         self.assertFalse(second["confident"])
 
 

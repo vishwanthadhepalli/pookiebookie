@@ -37,7 +37,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
     if (!spot) return;
     const top = spot.getBoundingClientRect().top - book.current.getBoundingClientRect().top + book.current.scrollTop;
     book.current.scrollTo({ top: top - book.current.clientHeight / 3, behavior: "smooth" });
-  }, [focus?.now, pages]);
+  }, [focus?.now?.map((b) => b.id).join(), pages]);
 
   const mark = (ids, on) => setChosen((old) => {
     if (ids.every((id) => old.has(id) === on)) return old;
@@ -73,13 +73,15 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           </button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>
-        <div className={"pages" + (focus?.cover ? " covered" : "")} ref={book}>
+        <div className={"pages" + (focus ? " teaching" : "") + (focus?.cover ? " covered" : "")} ref={book}>
           {error && <p className="status" role="alert">{error}</p>}
           {!pages && !error && <p className="status">Opening your book…</p>}
           {pages?.map((page) => (
             <Page key={page.number} page={page} places={[]} marking={marking && !focus?.picks} chosen={chosen} onMark={mark}
                   blocks={blocks.filter((b) => b.page === page.number)}>
-              {focus?.now?.page === page.number && !focus.picks && <span className="spot" style={style(focus.now.box)} />}
+              {focus?.now?.filter((b) => b.page === page.number).map((b) => (
+                <span key={b.id} className="spot" style={style(b.box)} />
+              ))}
               {focus?.picks?.filter((b) => b.page === page.number).map((b) => (
                 <button key={b.id} className="pick" style={style(b.box)} aria-label={b.text.slice(0, 80)}
                         onClick={() => focus.onPick(b.id)} />

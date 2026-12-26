@@ -291,7 +291,6 @@ nav button.on { box-shadow: 0 8px 16px -10px #6c47ff; }
 .icon.solid { fill: currentColor; }
 .facts { margin-bottom: 10px; padding: 10px 14px; border: 1px solid #ffe08a; border-radius: 16px; background: #fffaeb; text-align: left; }
 .facts ul { margin: 6px 0 0 18px; display: grid; gap: 4px; font-size: 14px; }
-.spot { position: absolute; border: 3px solid var(--gold); border-radius: 6px; box-shadow: 0 0 0 2000px #1f254459; transition: all 0.3s; }
 .leaf .pick { position: absolute; padding: 0; border: 2px dashed var(--violet); border-radius: 6px; background: #6c47ff14; box-shadow: none; }
 .talk { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
 .msg { max-width: 85%; padding: 8px 12px; border-radius: 16px; background: var(--soft); align-self: flex-start; animation: rise 0.3s backwards; }
@@ -329,7 +328,6 @@ main:has(.workspace) .brand { display: none; }
 .pane-head { display: flex; gap: 8px; }
 .pane-head .pen { flex: 1; }
 .pane-head .pen.on { background: var(--gold); border-color: var(--gold); color: #4a3500; }
-.pages .spot { box-shadow: 0 0 0 4px #ffb80055; background: #ffd16633; mix-blend-mode: multiply; pointer-events: none; }
 .pages.covered { filter: blur(12px); pointer-events: none; user-select: none; }
 .cover-note { position: absolute; top: 45%; left: 10%; right: 10%; text-align: center; font-weight: 800; padding: 12px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
 .toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
@@ -364,3 +362,18 @@ main:has(.workspace) .brand { display: none; }
   .workspace > .status, .workspace > .upload-wait { grid-row: 2; }
   .workspace > .panes { grid-row: 3; }
 }
+
+/* what is being explained: a flowing multicolour glow; the student's own marks step back */
+.pages .spot { position: absolute; pointer-events: none; border-radius: 8px; mix-blend-mode: multiply;
+  background: linear-gradient(110deg, #4285f433, #9b72f233, #ff6b9d33, #ffb38a33, #4285f433) 0 0 / 300% 100%;
+  box-shadow: 0 0 18px 2px #9b72f266; animation: flow 3s linear infinite, arrive .5s ease-out; }
+.pages .spot::before { content: ""; position: absolute; inset: -3px; border-radius: inherit; padding: 3px;
+  background: linear-gradient(110deg, #4285f4, #9b72f2, #ff6b9d, #ffb38a, #4285f4) 0 0 / 300% 100%; animation: flow 3s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+@keyframes flow { to { background-position: 150% 0; } }
+@keyframes arrive { from { opacity: 0; transform: scale(1.04); } }
+.pages.teaching .leaf b.on { background: none; border: 1px solid #b9bccb; }
+.msg.who0, .msg.who1 { cursor: pointer; }
+.plan { display: flex; flex-direction: column; gap: 10px; }
+.plan ol { display: grid; gap: 8px; padding-left: 20px; }
+.plan small { display: block; color: var(--muted); }
