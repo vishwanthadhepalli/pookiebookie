@@ -3,6 +3,7 @@
 Build the app first (cd web && npm run build). Run: .venv/bin/uvicorn server.main:app --port 8791
 """
 import base64
+import hashlib
 import json
 import logging
 import os
@@ -21,11 +22,12 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from server import learnings, myway, paper, play, reel, suggest, tutor, users
 from server.auth import current_user
 from server.reel import is_figure
-from server.drawing import scene
+from server.video import produce
 from server.facts import key_facts, tidy
 from server.play import numbers
 from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
+from server.store import get_store
 from server.users import spend
 from server.voices import LANGUAGES, SECOND_VOICES, talk
 
@@ -159,14 +161,11 @@ def make_cards(seen: str, code: str) -> dict:
 
 
 def make_video(seen: str, code: str) -> dict:
-    """The comic's script, with a moving scene for every line in place of the one diagram."""
+    """The comic's script, with a planned, checked and moving scene for every line."""
     story = make_story(seen, code, diagram=False)
-    lines = [p["line"] for p in story["panels"]]
-    with ThreadPoolExecutor(len(lines)) as pool:
-        scenes = pool.map(lambda n: scene(learnings.model_call, seen, lines, n, numbers, numbers(seen)),
-                          range(len(lines)))
-        for panel, made in zip(story["panels"], scenes):
-            panel["scene"] = made
+    scenes = produce(learnings.model_call, seen, [p["line"] for p in story["panels"]], numbers)
+    for panel, made in zip(story["panels"], scenes):
+        panel["scene"] = made
     return story
 
 
@@ -199,6 +198,13 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
     if req.language not in LANGUAGES:
         raise HTTPException(400, "unknown language")
     seen = learnings.highlighted_text(uid, req.learning, req.chapter, req.blocks)
+    saved_at = None
+    if req.style == "video":
+        chosen = hashlib.sha1(",".join(map(str, sorted(set(req.blocks)))).encode()).hexdigest()[:10]
+        saved_at = f"{learnings.chapter_path(uid, req.learning, req.chapter)}/extra/video-{chosen}-{req.language}-1"
+        saved = get_store().get(saved_at)
+        if saved:
+            return saved["video"]
     spend(uid, "explanations")
     make = {"cards": make_cards, "story": make_story, "video": make_video}[req.style]
     for attempt in (1, 2):  # the model's reply is sometimes unreadable; a second try usually works
@@ -208,7 +214,10 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
             blocks = learnings.stored_blocks(uid, req.learning, req.chapter)
             book = "\n".join(blocks[i]["text"] for i in sorted(set(req.blocks))
                              if 0 <= i < len(blocks) and not is_figure(blocks[i]))
-            return {**made, "facts": key_facts(made["facts"], book)}
+            made = {**made, "facts": key_facts(made["facts"], book)}
+            if saved_at and any(p["scene"] for p in made["panels"]):
+                get_store().set(saved_at, {**learnings.owner(uid, req.learning, req.chapter), "video": made})
+            return made
         except Exception as error:
             if attempt == 2:
                 raise HTTPException(502, "Couldn't explain that part. Try highlighting it again.") from error

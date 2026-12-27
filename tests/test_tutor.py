@@ -1,6 +1,7 @@
 import unittest
 
 from server.drawing import safe, scene
+from server.video import camera, plan
 from server.main import sourced
 from server.play import numbers
 from server.tutor import judge, lesson_lines, proved_points
@@ -45,7 +46,7 @@ class Tutor(unittest.TestCase):
         self.assertEqual(sourced("**OUTSIDE**\nNot in your book, but yes."), ("Not in your book, but yes.", False))
         self.assertEqual(sourced("Bookish answer"), ("Bookish answer", False))
 
-    def test_a_faulted_scene_is_redrawn_and_dropped_if_still_wrong(self):
+    def test_a_faulted_scene_is_redrawn_then_simplified_then_dropped(self):
         def model(replies):
             asked = []
 
@@ -54,12 +55,36 @@ class Tutor(unittest.TestCase):
                 return replies.pop(0)
             return call, asked
 
-        good, wrong = '<svg><circle r="1"/></svg>', '{"ok": false, "problems": ["two flasks"]}'
+        good, wrong = '<svg><circle r="1"><animate/><animate/><animate/></circle></svg>', '{"ok": false, "problems": ["two flasks"]}'
         call, asked = model([good, wrong, good, '{"ok": true}'])
         self.assertIn("circle", scene(call, "t", ["line"], 0, numbers, set()))
         self.assertIn("two flasks", asked[2])
-        call, _ = model([good, wrong, good, wrong])
+        call, asked = model([good, wrong, good, wrong, good, '{"ok": true}'])
+        self.assertIn("circle", scene(call, "t", ["line"], 0, numbers, set()))
+        self.assertIn("close-up", asked[4])
+        call, _ = model([good, wrong, good, wrong, good, wrong])
         self.assertEqual(scene(call, "t", ["line"], 0, numbers, set()), "")
+
+    def test_the_editors_plan_wins_and_the_writers_stands_if_the_editor_fails(self):
+        def replies(*given):
+            left = list(given)
+            return lambda *_, **__: left.pop(0)
+
+        written = '{"set": "lab", "scenes": [{"show": "two flasks", "shot": "spin"}]}'
+        fixed = '{"set": "lab", "scenes": [{"show": "one flask", "shot": "close", "focus": "left"}]}'
+        self.assertEqual(plan(replies(written, fixed), "t", ["line"])[0]["show"], "one flask")
+        kept = plan(replies(written, "no", "no"), "t", ["line"])[0]
+        self.assertEqual((kept["show"], kept["shot"]), ("two flasks", "wide"))
+        self.assertIsNone(plan(replies("no", "no"), "t", ["line"]))
+
+    def test_the_camera_always_moves_and_stays_inside_the_picture(self):
+        for shot in ("wide", "close", "pan"):
+            made = camera('<svg viewBox="0 0 320 200"></svg>', shot, "right")
+            start, end = made.split('values="')[1].split('"')[0].split(";")
+            self.assertNotEqual(start, end)
+            x, y, w, h = map(float, end.split())
+            self.assertTrue(x >= 0 and y >= 0 and x + w <= 320 and y + h <= 200)
+        self.assertEqual(camera("", "wide", "left"), "")
 
 
 if __name__ == "__main__":
