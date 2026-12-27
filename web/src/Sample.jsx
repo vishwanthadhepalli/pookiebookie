@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import Friend, { NAMES } from "./Friend.jsx";
+import { useEffect, useRef, useState } from "react";
+import Friend from "./Friend.jsx";
 import Icon from "./Icon.jsx";
 import sample from "./sample.json";
 import useVoice from "./useVoice.js";
@@ -16,101 +16,86 @@ async function recorded(url) {
   });
 }
 
-function Lesson({ language }) {
+// A page of a textbook: tap a line and Anu explains just that one.
+function Lesson({ language, start, onJoin, joinLabel }) {
   const lesson = sample.languages[language];
   const [error, setError] = useState("");
-  const [heard, setHeard] = useState(0); // how many lines have been spoken
-  const [picked, setPicked] = useState(null);
+  const [at, setAt] = useState(null); // the marked line
+  const [picked, setPicked] = useState(null); // the answer to the question
   const voice = useVoice(language, setError);
   const talking = voice.active >= 0;
-  const line = talking ? lesson.lines[voice.active] : null;
-  const done = !talking && heard === lesson.lines.length;
 
-  useEffect(() => { if (talking) setHeard((n) => Math.max(n, voice.active + 1)); }, [voice.active]);
+  useEffect(() => voice.stop, []);
 
-  function play() {
+  // Once she has finished, bring the question into view.
+  const task = useRef(null);
+  useEffect(() => { task.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [at, talking]);
+
+  // Called straight from the tap, so phones allow the sound.
+  function explain(n) {
     setError("");
-    setPicked(null);
-    setHeard(0);
-    voice.play(lesson.lines.map((l, n) => ({ text: l.text, voice: l.who, load: () => recorded(`/sample/${language}-${n}.mp3`) })));
+    setAt(n);
+    voice.play([{ text: lesson.lines[n].text, voice: 1, load: () => recorded(`/sample/${language}-${n}.mp3`) }], n);
   }
-
-  function skip() {
-    voice.stop();
-    setHeard(lesson.lines.length);
-  }
+  start.current = () => explain(0);
 
   return (
-    <div className="sample">
-      <div className="sample-page">
-        <svg viewBox="0 0 320 150" role="img" aria-label="A student looking up at the top of a tower">
-          <path d="M20 130 H300" stroke="#1e1830" strokeWidth="3" />
-          <path d="M248 130 L256 30 H274 L282 130 Z" fill="#c2452d" />
-          <circle cx="45" cy="88" r="9" fill="#1e1830" />
-          <path d="M45 97 V115 M45 115 L37 130 M45 115 L53 130" stroke="#1e1830" strokeWidth="3" fill="none" />
-          <path d="M52 87 L265 30" stroke="#4285f4" strokeWidth="2.5" strokeDasharray="6 5" />
-          <path d="M52 87 H252" stroke="#6d6478" strokeWidth="2" strokeDasharray="3 5" />
-          <path d="M100 87 A48 48 0 0 0 98.4 74.6" fill="none" stroke="#c2452d" strokeWidth="3" />
-          <text x="130" y="48">line of sight</text>
-          <text x="106" y="81">angle of elevation</text>
+    <>
+      <div className="leaf-tutor" aria-live="polite">
+        <Friend who={1} talking={talking} level={voice.level}
+                mood={picked === 0 ? "cheer" : picked === 1 ? "oops" : "happy"} />
+        <p><b>Anu</b>{at === null ? "Tap a line you don't get. I'll explain just that." : lesson.lines[at].text}</p>
+      </div>
+      <div className="leaf-page">
+        <svg viewBox="0 0 320 110" role="img" aria-label="A student looking up at the top of a tower">
+          <path d="M20 98 H300" stroke="#1e1830" strokeWidth="3" />
+          <path d="M248 98 L256 12 H274 L282 98 Z" fill="#c2452d" />
+          <circle cx="45" cy="60" r="9" fill="#1e1830" />
+          <path d="M45 69 V84 M45 84 L37 97 M45 84 L53 97" stroke="#1e1830" strokeWidth="3" fill="none" />
+          <path d="M52 59 L265 12" stroke="#4285f4" strokeWidth="2.5" strokeDasharray="6 5" />
+          <path d="M52 59 H252" stroke="#6d6478" strokeWidth="2" strokeDasharray="3 5" />
+          <path d="M100 59 A48 48 0 0 0 98.9 48.6" fill="none" stroke="#c2452d" strokeWidth="3" />
+          <text x="128" y="24">line of sight</text>
+          <text x="108" y="54">angle of elevation</text>
         </svg>
-        {sample.page.map((text, i) => <p key={i} className={line?.block === i ? "lit" : ""}>{text}</p>)}
+        {sample.page.map((text, i) => (
+          <button key={i} className={"leaf-line" + (at === i ? " lit" : at === null && i === 0 ? " hint-here" : "")}
+                  aria-pressed={at === i} onClick={() => explain(i)}>{text}</button>
+        ))}
       </div>
+      {error && <p className="status" role="alert">{error}</p>}
 
-      <div className="sample-talk">
-        <div className="friends">
-          {[0, 1].map((who) => (
-            <figure key={who} className={line?.who === who ? "on" : ""}>
-              <Friend who={who} talking={line?.who === who} level={voice.level}
-                      mood={picked !== null ? (picked === 0 ? "cheer" : "oops") : line && line.who !== who ? "listening" : "happy"} />
-              <figcaption>{NAMES[who]}</figcaption>
-            </figure>
-          ))}
-        </div>
-        {heard === 0 && !talking && <button className="primary" onClick={play}><Icon name="play" /> Play the sample lesson</button>}
-        <div className="sample-lines" aria-live="polite">
-          {/* one line at a time while it plays, the whole chat afterwards */}
-          {lesson.lines.slice(0, heard).slice(talking ? -2 : 0).map((l) => (
-            <p key={l.text} className={"msg who" + l.who}><b>{NAMES[l.who]}</b>{l.text}</p>
-          ))}
-        </div>
-        {error && <p className="status" role="alert">{error}</p>}
-        {done && (
-          <div className="task">
-            <strong>{lesson.question}</strong>
-            <div className="answers">
-              {lesson.options.map((o, i) => <button key={o} disabled={picked !== null} onClick={() => setPicked(i)}>{o}</button>)}
-            </div>
-            {picked !== null && (
-              <p className="msg who1"><span className={picked === 0 ? "yes" : "no"}><Icon name={picked === 0 ? "check" : "close"} /></span>
-                {picked === 0 ? lesson.right : lesson.wrong}</p>
-            )}
-          </div>
-        )}
-        {(talking || heard > 0) && (
+      {at !== null && !talking && (
+        <div className="task" ref={task}>
+          <strong>{lesson.question}</strong>
           <div className="answers">
-            {!done && <button onClick={skip}>Skip to the question <Icon name="next" /></button>}
-            {done && <button onClick={play}><Icon name="replay" /> Play again</button>}
+            {lesson.options.map((o, i) => <button key={o} disabled={picked !== null} onClick={() => setPicked(i)}>{o}</button>)}
           </div>
-        )}
-      </div>
-    </div>
+          {picked !== null && (
+            <>
+              <p><span className={picked === 0 ? "yes" : "no"}><Icon name={picked === 0 ? "check" : "close"} /></span>
+                {picked === 0 ? lesson.right : lesson.wrong}</p>
+              <button className="primary" onClick={onJoin}>{joinLabel} <Icon name="next" /></button>
+            </>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
 // A small ready-made lesson anyone can try before signing in. Nothing is sent to the models.
-export default function Sample() {
-  const [language, setLanguage] = useState("ta-IN");
+export default function Sample(props) {
+  const [language, setLanguage] = useState("tae-IN");
   return (
-    <section id="sample">
-      <h3>Try it now, no sign-in</h3>
-      <div className="sample-languages">
+    <section id="sample" className="try">
+      <div className="try-languages">
         {Object.entries(sample.languages).map(([code, l]) => (
           <button key={code} className={code === language ? "on" : ""} aria-pressed={code === language}
                   onClick={() => setLanguage(code)}>{l.name}</button>
         ))}
       </div>
-      <Lesson key={language} language={language} />
+      <Lesson key={language} language={language} {...props} />
     </section>
   );
 }

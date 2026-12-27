@@ -8,7 +8,7 @@ import json
 import httpx
 
 from server.llm import ROOT, load_key
-from server.voices import LANGUAGES, SECOND_VOICES
+from server.voices import LANGUAGES, SECOND_VOICES, real
 
 out = ROOT / "web" / "public" / "sample"
 out.mkdir(parents=True, exist_ok=True)
@@ -17,7 +17,7 @@ for code, lesson in sample["languages"].items():
     for n, line in enumerate(lesson["lines"]):
         res = httpx.post("https://api.sarvam.ai/text-to-speech", timeout=60,
                          headers={"api-subscription-key": load_key()},
-                         json={"text": line["text"], "language_code": code, "model": "bulbul:v4-flash",
+                         json={"text": line["text"], "language_code": real(code), "model": "bulbul:v4-flash",
                                "speaker": LANGUAGES[code][1] if line["who"] else SECOND_VOICES[code],
                                "pace": 0.95, "output_audio_codec": "mp3"})
         res.raise_for_status()
