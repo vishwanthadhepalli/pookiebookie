@@ -216,7 +216,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
           <Ask key={part.number} where={{ learning: learningId, chapter: chapterId, speaker: who }} blocks={blocks}
                language={language} onStart={voice.stop} onState={setDoubt} />
           <Replay onClick={() => again(part.lines)}>Replay the explanation</Replay>
-          <button className="primary" onClick={hide}>Got it. Hide this and ask me <Icon name="next" /></button>
+          <button className="primary go-next" onClick={hide}>Next <Icon name="next" /></button>
         </>
       )}
 
@@ -251,7 +251,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
           {result.again.map((l, i) => <p key={i} className="msg who1">{l.line}</p>)}
           <Replay onClick={() => again([{ line: result.praise }, ...result.again].filter((l) => l.line))}>Replay the feedback</Replay>
           {!result.done && <button className="primary" onClick={hide}>Hide it, let me try again</button>}
-          <button className={result.done ? "primary" : "quiet"} onClick={move}>
+          <button className={result.done ? "primary go-next" : "quiet"} onClick={move}>
             {result.may_move ? "Next" : "Skip for now"} <Icon name="next" />
           </button>
         </div>

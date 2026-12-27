@@ -726,3 +726,7 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .peek-map { width: 100%; max-width: 420px; }
 .peek-map text { font-size: 12px; fill: #1e1830; }
 .peek-map text.mid { fill: #fff; }
+
+/* The one thing to press next: always in view, ringed and pulsing. */
+.play-book .go-next { position: sticky; bottom: 6px; z-index: 3; flex-shrink: 0; margin: 6px 7px; padding: 14px; font-size: 17px; outline: 3px solid #ffb800; outline-offset: 1px; animation: glow 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .play-book .go-next { animation: none; } }
