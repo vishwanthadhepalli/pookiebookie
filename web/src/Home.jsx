@@ -4,12 +4,11 @@ import Account from "./Account.jsx";
 import { checkVerified, resendVerification, signIn } from "./auth.js";
 import Bar, { count } from "./Bar.jsx";
 import Icon from "./Icon.jsx";
+import Pet from "./Pet.jsx";
 import Profile from "./Profile.jsx";
 import useBack from "./useBack.js";
 import { starsOf } from "./Stars.jsx";
 import Week from "./Week.jsx";
-
-const RANKS = [[0, "sprout", "Sprout"], [50, "reader", "Reader"], [150, "explorer", "Explorer"], [300, "scholar", "Scholar"], [600, "master", "Master"]];
 
 // Everything here is counted from real progress; nothing is stored separately.
 function tally(learnings) {
@@ -40,9 +39,6 @@ export default function Home({ user, profile, plan, learnings, activity, onProfi
   const [joining, setJoining] = useState(false); // a guest opening the email form
   const [note, setNote] = useState("");
   const all = tally(learnings);
-  const rank = RANKS.findLastIndex(([need]) => all.points >= need);
-  const [floor, icon, name] = RANKS[rank];
-  const ahead = RANKS[rank + 1];
   const resume = learnings.find((l) => l.chapters.some((c) => Object.keys(c.done).length < c.lessons.length));
 
   async function create(event) {
@@ -90,16 +86,7 @@ export default function Home({ user, profile, plan, learnings, activity, onProfi
       )}
 
       <section>
-        <div className="rank">
-          <span className="rank-icon" aria-hidden="true"><Icon name={icon} /></span>
-          <div>
-            <small>Your rank</small>
-            <strong>{name}</strong>
-          </div>
-          <b>{all.points} XP</b>
-          <progress max={ahead ? ahead[0] - floor : 1} value={ahead ? all.points - floor : 1} aria-label="Rank progress" />
-          <small className="to-go">{ahead ? `${ahead[0] - all.points} XP to ${ahead[2]}` : "Top rank reached!"}</small>
-        </div>
+        <Pet pet={profile.pet} points={all.points} onPick={(pet) => onProfile({ pet })} />
 
         <ul className="stats">
           <li className="green"><span><Icon name="check" /></span><strong>{all.done}</strong><small>Levels done</small></li>

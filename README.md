@@ -20,6 +20,7 @@ Built for the Sarvam Year-End Hackathon.
 
 | Tool | What you get |
 |---|---|
+| **Study pet** | Pick an owlet, kitten, turtle or dragon. It hatches and grows as you learn, and never gets sad or smaller. |
 | **Settings** | Your name and email (taken from sign-up or Google) and your language, with what you have used today. |
 | **Your language** | On first login Anu asks which language to teach in, including Tanglish and Hinglish, and saves it to your profile. |
 | **Guided start** | Anu shows a new student round, ringing the next thing to use and saying it aloud. Skip it any time; Help brings it back. |
