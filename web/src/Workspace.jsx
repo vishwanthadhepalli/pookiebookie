@@ -29,6 +29,12 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   const [focus, setFocus] = useState(null); // what LearnInteract wants from the book
   const [error, setError] = useState("");
   const book = useRef(null);
+  // The lesson map can be folded away to give the book and tools its room.
+  const [map, setMap] = useState(() => localStorage.getItem("map") !== "off");
+  function toggleMap() {
+    localStorage.setItem("map", map ? "off" : "on");
+    setMap(!map);
+  }
 
   useEffect(() => {
     api(`${base}/blocks`).then(setBlocks).catch((e) => setError(e.message));
@@ -93,7 +99,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   }
 
   return (
-    <div className="panes">
+    <div className={"panes" + (map ? "" : " map-off")}>
       <section className="pane pane-book" aria-label="Your book">
         <div className="pane-head">
           <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
@@ -177,8 +183,15 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
       </section>
 
       <section className="pane pane-map" aria-label="Lesson map">
-        <Bar label="Lesson map" {...count([chapter])} />
-        <LessonMap learningId={learningId} chapter={chapter} onPlay={onPlay} onScore={onScore} />
+        <button className="map-toggle" aria-expanded={map} onClick={toggleMap}
+                aria-label={map ? "Hide the lesson map" : "Show the lesson map"}>
+          <span>{map ? "Hide" : "Lesson map"} {!map && `· ${count([chapter]).done}/${count([chapter]).total}`}</span>
+          <Icon name="next" />
+        </button>
+        <div className="map-body" hidden={!map}>
+          <Bar label="Lesson map" {...count([chapter])} />
+          <LessonMap learningId={learningId} chapter={chapter} onPlay={onPlay} onScore={onScore} />
+        </div>
       </section>
     </div>
   );

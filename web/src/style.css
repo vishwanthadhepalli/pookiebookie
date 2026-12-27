@@ -667,3 +667,16 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .pet-choices button.on { border-color: var(--accent); }
 .pet-choices .creature { width: 90px; height: 90px; }
 @media (prefers-reduced-motion: reduce) { .creature, .creature.happy, .creature.egg, .creature .eyes { animation: none; } }
+/* ---------- folding the lesson map ---------- */
+.map-toggle { display: flex; align-items: center; justify-content: center; gap: 4px; align-self: flex-end; flex: none; padding: 5px 12px; border-radius: 99px; font-size: 13px; }
+.map-toggle .icon { transform: rotate(-90deg); } /* up: folds away */
+.map-off .map-toggle { align-self: stretch; }
+.map-off .map-toggle .icon { transform: rotate(90deg); }
+@media (min-width: 1000px) {
+  .map-toggle .icon { transform: none; } /* to the side: folds away */
+  .panes.map-off { grid-template-columns: minmax(0, 66fr) minmax(0, 34fr) 44px; }
+  .map-off .pane-map { padding: 6px; overflow: hidden; }
+  .map-off .map-toggle { flex: 1; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; padding: 10px 0; border-radius: 14px; }
+  .map-off .map-toggle span { writing-mode: vertical-rl; white-space: nowrap; }
+  .map-off .map-toggle .icon { transform: rotate(180deg); }
+}
