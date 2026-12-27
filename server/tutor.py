@@ -19,7 +19,7 @@ from server.learnings import model_call, owner
 from server.play import load, numbers, read_json, shown, words
 from server.reel import is_figure
 from server.store import get_store
-from server.users import log_event, spend
+from server.users import by_name, first_name, log_event, spend
 from server.voices import LANGUAGES, talk
 
 log = logging.getLogger(__name__)
@@ -112,7 +112,10 @@ def lesson(uid: str, ids: tuple, plan: dict, number: int, language: str, tutor: 
     """What the tutor says about one chunk and what it will listen for. Written once, then saved."""
     run, store = plan["units"][number]["blocks"], get_store()
     named = hashlib.sha1(",".join(map(str, run)).encode()).hexdigest()[:8]
-    key = f"{plan['path']}/extra/tutor-{plan['key']}-{number}-{named}-{tutor}-4"
+    # A lesson that calls one name isn't reused under another.
+    who = first_name(uid)
+    mine = "-" + hashlib.sha1(who.encode()).hexdigest()[:6] if who else ""
+    key = f"{plan['path']}/extra/tutor-{plan['key']}-{number}-{named}-{tutor}-4{mine}"
     saved = store.get(key)
     if saved:
         return saved
@@ -124,7 +127,7 @@ def lesson(uid: str, ids: tuple, plan: dict, number: int, language: str, tutor: 
     before = [u["name"] for u in plan["units"][:number]] + plan.get("before", [])
     about = (f"The idea to teach now: {unit['name']}. {unit.get('how', '')}"
              + (f" Already taught: {', '.join(before[-6:])}." if before else ""))
-    prompt = TEACH_PROMPT.format(name=name, gender=gender, language=LANGUAGES[language][0]) + talk(language)
+    prompt = TEACH_PROMPT.format(name=name, gender=gender, language=LANGUAGES[language][0]) + talk(language) + by_name(uid)
     for attempt in (1, 2, 3):
         try:
             found = read_json(model_call("sarvam-105b", prompt, f"{about}\n\n{text}",
@@ -211,7 +214,8 @@ def recall(learning_id: str, chapter_id: str, number: int, language: str, blocks
     spend(uid, "explanations")
     name, gender = TUTORS[tutor]
     ideas = "\n".join(f"{n}. {points[n]['point']} (book: {points[n]['quote']})" for n in left)
-    prompt = MARK_PROMPT.format(name=name, gender=gender, language=LANGUAGES[language][0]) + talk(language)
+    prompt = (MARK_PROMPT.format(name=name, gender=gender, language=LANGUAGES[language][0]) + talk(language)
+              + by_name(uid).replace("what you say to them", "\"praise\""))
     for attempt in (1, 2):
         try:
             found = read_json(model_call("sarvam-105b", prompt, f"{ideas}\n\n<answer>{req.answer}</answer>",

@@ -28,7 +28,7 @@ from server.play import numbers
 from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
 from server.store import get_store
-from server.users import spend
+from server.users import by_name, spend
 from server.voices import LANGUAGES, SECOND_VOICES, SPOKEN, TYPED, real, talk
 
 log = logging.getLogger(__name__)
@@ -262,7 +262,7 @@ async def ask(request: Request, learning: str, chapter: str, blocks: str, langua
         voice = SECOND_VOICES[code] if speaker == 1 else voice  # the tutor the student chose
         data = await sarvam(client, "/v2/chat/completions", {
             "model": "sarvam-105b",
-            "messages": [{"role": "system", "content": DOUBT_PROMPT.format(language=name) + talk(code)},
+            "messages": [{"role": "system", "content": DOUBT_PROMPT.format(language=name) + talk(code) + by_name(uid)},
                          {"role": "user", "content": f"<marked>{seen}</marked>\n<chapter>{whole[:90_000]}</chapter>\n"
                                                      f"<question>{question[:600]}</question>"}],
             "reasoning_effort": "none", "max_tokens": 600,
@@ -364,7 +364,7 @@ async def teach(request: Request, learning: str, chapter: str, number: int, lang
         name, voice = LANGUAGES[code]
         try:
             reply, _ = await run_in_threadpool(
-                chat, "sarvam-105b", TEACH_PROMPT.format(language=name) + talk(code),
+                chat, "sarvam-105b", TEACH_PROMPT.format(language=name) + talk(code) + by_name(uid),
                 f"<lesson>{lesson['name']}: {lesson['must_understand']}</lesson>\n"
                 f"<book>{lines}</book>\n<student>{said[:1500]}</student>",
                 reasoning_effort="low", max_tokens=6000)

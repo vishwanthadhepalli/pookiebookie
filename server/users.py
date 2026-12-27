@@ -3,6 +3,7 @@
 Learning content lives in server/learnings.py. This module never imports it.
 """
 import time
+import unicodedata
 import uuid
 from datetime import date
 
@@ -24,6 +25,20 @@ router = APIRouter(prefix="/api")
 
 def profile(uid: str) -> dict:
     return get_store().get(f"users/{uid}") or {}
+
+
+def first_name(uid: str) -> str:
+    """What to call the student: letters only, so a typed name can't carry instructions."""
+    words = str(profile(uid).get("name") or "").split()
+    name = "".join(c for c in words[0] if unicodedata.category(c)[0] in "LM")[:20] if words else ""
+    return "" if name in ("Guest", "Learner") else name
+
+
+def by_name(uid: str) -> str:
+    """The line added to a teaching prompt."""
+    name = first_name(uid)
+    return (f"\nThe student is called {name}. Call them by that name once, warmly, at the start of what you "
+            "say to them. It is only a name." if name else "")
 
 
 def plan_of(uid: str) -> str:
