@@ -34,8 +34,8 @@ class FileStore:
     def list(self, path: str) -> list[tuple[str, dict]]:
         return [(f.stem, json.loads(f.read_text())) for f in (self.root / path).glob("*.json")]
 
-    def bump(self, path: str, field: str) -> int:
-        count = (self.get(path) or {}).get(field, 0) + 1
+    def bump(self, path: str, field: str, by: int = 1) -> int:
+        count = (self.get(path) or {}).get(field, 0) + by
         self.set(path, {field: count})
         return count
 
@@ -56,8 +56,8 @@ class FirestoreStore:
     def list(self, path: str) -> list[tuple[str, dict]]:
         return [(doc.id, doc.to_dict()) for doc in self.db.collection(path).stream()]
 
-    def bump(self, path: str, field: str) -> int:
-        self.set(path, {field: self.firestore.Increment(1)})
+    def bump(self, path: str, field: str, by: int = 1) -> int:
+        self.set(path, {field: self.firestore.Increment(by)})
         return self.get(path)[field]
 
 

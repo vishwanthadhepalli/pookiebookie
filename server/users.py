@@ -18,6 +18,7 @@ PLANS = {"free": {"chapters": 5, "games": 30, "explanations": 100, "readings": 3
          "guest": {"chapters": 1, "games": 3, "explanations": 25, "readings": 80}}
 # All guests together, per day: anyone can make a new guest, so each one's limit alone isn't enough.
 ALL_GUESTS = {"chapters": 30, "games": 60, "explanations": 800, "readings": 2500}
+FREE_FAILURES = 3
 router = APIRouter(prefix="/api")
 
 
@@ -47,6 +48,14 @@ def spend(uid: str, what: str) -> None:
         shared = f"guests/{date.today()}"
         if store.bump(shared, what) > ALL_GUESTS[what]:
             raise HTTPException(429, "Guests have used up today's limit. Sign in with Google or verify your email to keep going.")
+
+
+def refund(uid: str, what: str) -> None:
+    """Give back a use that produced nothing. Failures still cost us, so only a few a day,
+    and the shared guest pool is never given back."""
+    store, path = get_store(), usage_path(uid)
+    if store.bump(path, "failed") <= FREE_FAILURES:
+        store.bump(path, what, -1)
 
 
 def log_event(uid: str, kind: str, about: dict) -> None:

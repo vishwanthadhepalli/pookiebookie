@@ -111,7 +111,7 @@ gcloud run deploy pookiebookie --source . --project YOUR_PROJECT_ID --region asi
 
 ## Limits
 
-- Upload one chapter at a time, up to 60 pages. Photos are one page each.
+- Upload one chapter at a time: up to 15 MB, 60 pages and 80,000 characters of the book's own text (picture descriptions don't count). Photos are one page each.
 - Prism's checks are probabilities. They don't verify maths.
 - Games are written by a model. They are not yet checked for being winnable or for correct maths.
 - Lessons and marking are written by a model and can be wrong.

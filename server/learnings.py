@@ -15,13 +15,16 @@ from starlette.concurrency import run_in_threadpool
 
 from server.auth import current_user
 from server.docai import TYPES, read_document
+from server.figures import book_words, clean, is_figure
 from server.llm import GAME_PROMPT, LESSONS_PROMPT, chat, unfence
 from server.prism import is_study_material
 from server.store import data_dir, get_store
-from server.users import log_event, spend
+from server.users import log_event, refund, spend
 
 GAME_MODEL = "deepseekv4.1-flash-1214"  # fastest and cheapest that worked in testing
-MAX_UPLOAD, MAX_CHARS = 15_000_000, 80_000
+# MAX_CHARS counts the book's own words. MAX_ALL adds picture descriptions, and keeps a
+# chapter's blocks inside one database record.
+MAX_UPLOAD, MAX_CHARS, MAX_ALL = 15_000_000, 80_000, 250_000
 LEVELS = ("easy", "medium", "hard")
 # Games get no network access, only their own inline code, and report their crashes.
 GUARD = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
@@ -89,6 +92,9 @@ def read_chapter(uid: str, learning_id: str, chapter_id: str) -> dict | None:
 
 
 def chapter_text(path: str) -> str:
+    blocks = (get_store().get(f"{path}/extra/blocks") or {}).get("blocks")
+    if blocks:
+        return "\n".join(b["text"] for b in clean(blocks))
     return (get_store().get(f"{path}/extra/text") or {}).get("text", "")
 
 
@@ -119,7 +125,7 @@ def stored_blocks(uid: str, learning_id: str, chapter_id: str) -> list:
     saved = get_store().get(f"{chapter_path(uid, learning_id, chapter_id)}/extra/blocks")
     if not saved:
         raise HTTPException(409, "Upload this chapter again to use highlighting on it.")
-    return saved["blocks"]
+    return clean(saved["blocks"])
 
 
 def selection(marked: str) -> tuple[list[int], str]:
@@ -145,8 +151,11 @@ def lesson_lines(uid: str, learning_id: str, chapter_id: str, number: int) -> tu
     lesson = chapter["lessons"][number]
     saved = get_store().get(f"{path}/extra/blocks") or {"blocks": []}
     spots = [(p["page"], p["box"]) for p in lesson.get("places", [])]
-    lines = "\n".join(b["text"] for b in saved["blocks"] if (b["page"], b["box"]) in spots)
-    return lesson, (lines or lesson["must_understand"])[:5000]
+    mine = [b for b in clean(saved["blocks"]) if (b["page"], b["box"]) in spots]
+    # Words and figures each get their own room, so a long description can't push out the book.
+    figures = "\n".join(b["text"] for b in mine if is_figure(b))[:3000]
+    lines = "\n".join(part for part in (book_words(mine)[:5000], figures) if part)
+    return lesson, lines or lesson["must_understand"][:5000]
 
 
 def record_explained(uid: str, learning_id: str, chapter_id: str, number: int, score: int) -> int:
@@ -194,6 +203,14 @@ def make_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
         raise HTTPException(404, "not found")
     spend(uid, "chapters")
     try:
+        return save_chapter(uid, learning_id, data, content_type, language)
+    except Exception:
+        refund(uid, "chapters")  # nothing was saved, so it shouldn't cost a chapter
+        raise
+
+
+def save_chapter(uid: str, learning_id: str, data: bytes, content_type: str, language: str) -> dict:
+    try:
         text, blocks = read_document(data, content_type, language)
     except ValueError as error:
         raise HTTPException(400, str(error)) from error
@@ -201,11 +218,17 @@ def make_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
         raise HTTPException(502, f"Couldn't read that file: {str(error)[:200]}") from error
     if len(text.strip()) < 200:
         raise HTTPException(400, "Hardly any text found. Try a clearer photo or another file.")
-    if len(text) > MAX_CHARS:
-        raise HTTPException(400, "Too long. Upload one chapter at a time.")
-    if not is_study_material(text):
+    cleaned = clean(blocks)
+    text = book_words(cleaned)
+    size, everything = len(text), sum(len(b["text"]) for b in cleaned)
+    if size > MAX_CHARS:
+        raise HTTPException(400, f"Too long: {size:,} characters of text, and the limit is {MAX_CHARS:,}. "
+                                 "Split the file and upload one chapter at a time.")
+    if everything > MAX_ALL:
+        raise HTTPException(400, "Too many pictures to read at once. Split the file and upload one part at a time.")
+    if not is_study_material(text or "\n".join(b["text"] for b in cleaned)):
         raise HTTPException(400, "That doesn't look like study material. Try a textbook page.")
-    numbered = "\n".join(f"[{i}] {b['text']}" for i, b in enumerate(blocks))
+    numbered = "\n".join(f"[{i}] {b['text']}" for i, b in enumerate(cleaned))
     reply = model_call("sarvam-105b", LESSONS_PROMPT, numbered, reasoning_effort="none", max_tokens=6000)
     try:
         found = json.loads(unfence(reply, "{", "}"))
