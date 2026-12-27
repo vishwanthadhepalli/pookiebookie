@@ -18,7 +18,7 @@ def merged(old: dict, new: dict) -> dict:
 
 class FileStore:
     def __init__(self, root: Path):
-        self.root, self.lock = root, threading.Lock()
+        self.root, self.lock = root, threading.RLock()
 
     def get(self, path: str) -> dict | None:
         file = self.root / f"{path}.json"
@@ -29,14 +29,18 @@ class FileStore:
         with self.lock:
             file = self.root / f"{path}.json"
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text(json.dumps(merged(self.get(path) or {}, data)))
+            # Written aside and swapped in, so a reader never sees a half-written file.
+            aside = file.with_suffix(".tmp")
+            aside.write_text(json.dumps(merged(self.get(path) or {}, data)))
+            aside.replace(file)
 
     def list(self, path: str) -> list[tuple[str, dict]]:
         return [(f.stem, json.loads(f.read_text())) for f in (self.root / path).glob("*.json")]
 
     def bump(self, path: str, field: str, by: int = 1) -> int:
-        count = (self.get(path) or {}).get(field, 0) + by
-        self.set(path, {field: count})
+        with self.lock:  # or two requests read the same count and one is lost
+            count = (self.get(path) or {}).get(field, 0) + by
+            self.set(path, {field: count})
         return count
 
 
