@@ -85,6 +85,276 @@
       ],
       "right": "Super! You're looking up, so it's elevation.",
       "wrong": "The kite is above your eyes. Looking up means elevation."
+    },
+    "hi-IN": {
+      "name": "Hindi",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "Simple है। अपनी आँख से tower के top तक एक सीधी line सोचो। वही line of sight है।"
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "उस line और आँख से सीधी जाने वाली level line के बीच का angle ही angle of elevation है।"
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "वो angle of depression है। ऊपर देखो तो elevation, नीचे देखो तो depression।"
+        }
+      ],
+      "question": "तुम उड़ती हुई kite को ऊपर देख रहे हो। ये कौनसा angle है?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! ऊपर देख रहे हो, तो elevation ही है।",
+      "wrong": "Kite तुम्हारी आँख से ऊपर है। ऊपर देखो तो elevation।"
+    },
+    "ta-IN": {
+      "name": "Tamil",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "Simple தான். உன் கண்ணுல இருந்து tower top-க்கு ஒரு நேரான line போடு. அது தான் line of sight."
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "அந்த line-க்கும், கண்ணுல இருந்து நேரா போற level line-க்கும் நடுவுல இருக்குற angle தான் angle of elevation."
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "அது angle of depression. மேல பாத்தா elevation, கீழ பாத்தா depression."
+        }
+      ],
+      "question": "நீ பறக்குற ஒரு kite-அ மேல பாக்குற. இது எந்த angle?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! மேல பாக்குறதால elevation தான்.",
+      "wrong": "Kite உன் கண்ணுக்கு மேல இருக்கு. மேல பாத்தா elevation."
+    },
+    "te-IN": {
+      "name": "Telugu",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "Easy. మీ eye నుండి tower top వరకు ఒక straight line గీసుకోండి. అదే మీ line of sight."
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "మీ eye నుండి flat line-కి, ఆ line-కి మధ్య ఉన్న angle-ఏ angle of elevation."
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "ఎత్తు మీద నుండి కిందకి చూస్తున్నారా? అదే angle of depression. పైకి చూస్తే elevation, కిందకి చూస్తే depression."
+        }
+      ],
+      "question": "మీరు పైన ఎగురుతున్న kite-ని చూస్తున్నారు. ఇది ఏ angle?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! మీరు పైకి చూస్తున్నారు, కాబట్టి elevation.",
+      "wrong": "Kite మీ కళ్ళ కంటే పైన ఉంది. పైకి చూస్తే elevation."
+    },
+    "kn-IN": {
+      "name": "Kannada",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "Easy. ನಿಮ್ಮ eye-ನಿಂದ tower-ನ top-ವರೆಗೆ ಒಂದು straight line draw ಮಾಡಿ. ಅದು ನಿಮ್ಮ line of sight."
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "ಆ line ಮತ್ತು ನಿಮ್ಮ eye-ನಿಂದ flat line ನಡುವಿನ angle, angle of elevation ಆಗಿದೆ."
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "ಎಲ್ಲಾದರೂ ಎತ್ತರದಿಂದ ನೋಡ್ತಾ ಇದ್ದೀರಾ? ಅದೇ angle of depression. Look up, elevation. ಕೆಳಗೆ ನೋಡಿ, depression."
+        }
+      ],
+      "question": "ನೀವು ಮೇಲೆ ಹಾರ್ತಿರೋ kite ನೋಡ್ತಾ ಇದ್ದೀರಿ. ಯಾವ angle ಅದು?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! ನೀವು ಮೇಲೆ ನೋಡ್ತಾ ಇದ್ದೀರಿ, so elevation.",
+      "wrong": "Kite ನಿಮ್ಮ ಕಣ್ಣುಗಳ ಮೇಲೆ ಇದೆ. Looking up ಅಂದ್ರೆ elevation ಅಂತ ಅರ್ಥ."
+    },
+    "ml-IN": {
+      "name": "Malayalam",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "Easy. താങ്കളുടെ eye-ൽ നിന്ന് tower-ൻ്റെ top വരെയുള്ള ഒരു straight line imagine ചെയ്യുക. അത് നിങ്ങളുടെ line of sight ആണ്."
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "താങ്കളുടെ eye-യിൽ നിന്നുള്ള flat line-ഉം ആ line-ഉം തമ്മിലുള്ള angle ആണ് angle of elevation."
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "ഉയരത്തിൽ നിന്ന് താഴേക്ക് നോക്കുകയാണോ? അതാണ് angle of depression. മുകളിലേക്ക് നോക്കിയാൽ elevation, താഴേക്ക് നോക്കിയാൽ depression."
+        }
+      ],
+      "question": "നിങ്ങൾ മുകളിൽ പറക്കുന്ന ഒരു kite-നെ നോക്കുകയാണ്. ഇത് ഏത് angle ആണ്?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! മുകളിലേക്ക് നോക്കുന്നതുകൊണ്ട് elevation തന്നെ.",
+      "wrong": "Kite നിങ്ങളുടെ കണ്ണിന് മുകളിലാണ്. മുകളിലേക്ക് നോക്കിയാൽ elevation."
+    },
+    "mr-IN": {
+      "name": "Marathi",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "सोपे. तुमच्या eye-पासून tower-च्या top-पर्यंत एक straight line काढा. ते तुमचे line of sight आहे."
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "त्या line आणि तुमच्या eye-पासून flat line-मधील angle हा angle of elevation आहे."
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "कुठूनतरी वरून पाहत आहात का? ते depression-चा angle आहे. वर पहा, elevation. खाली पहा, depression."
+        }
+      ],
+      "question": "तुम्ही वर उडणाऱ्या kite-कडे पाहत आहात. हा कोणता angle आहे?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "छान! तुम्ही वर बघत आहात, म्हणून elevation आहे.",
+      "wrong": "Kite तुमच्या डोळ्या-च्या वर आहे. Looking up म्हणजे elevation."
+    },
+    "bn-IN": {
+      "name": "Bengali",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "Easy. আপনার চোখ থেকে tower-এর top পর্যন্ত একটা straight line draw করুন। ওটা আপনার line of sight."
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "আপনার চোখের flat line আর সেই line-এর মধ্যেকার angle-টাই হল angle of elevation।"
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "কোথাও উঁচু থেকে দেখছেন? ওটাই হল angle of depression. উপরে তাকান, elevation. নিচে তাকান, depression।"
+        }
+      ],
+      "question": "আপনি উপরে উড়তে থাকা একটা kite-এর দিকে তাকাচ্ছেন। এটা কোন angle?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "দারুণ! আপনি উপরের দিকে তাকাচ্ছেন, তাই এটা elevation.",
+      "wrong": "Kite-টা আপনার চোখের উপরে। Looking up মানে elevation."
+    },
+    "gu-IN": {
+      "name": "Gujarati",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "Easy. તમારી eye-થી tower-ની top સુધી એક straight line draw કરો. એ તમારી line of sight છે."
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "તમારી eye-થી flat line અને એ line વચ્ચેનો angle of elevation છે."
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "ક્યાંક ઉપરથી નીચે જોઈ રહ્યા છો? એ depression-નો angle છે. ઉપર જુઓ, elevation. નીચે જુઓ, depression."
+        }
+      ],
+      "question": "તમે ઉપર ઉડતા kite તરફ જોઈ રહ્યા છો. કયો angle છે?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! તમે ઉપર જોઈ રહ્યા છો, એટલે elevation છે.",
+      "wrong": "આ kite તમારી eyes-ની ઉપર છે. Looking up એટલે elevation."
+    },
+    "pa-IN": {
+      "name": "Punjabi",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "ਸੌਖਾ। ਆਪਣੀ eye ਤੋਂ tower ਦੇ top ਤੱਕ ਇੱਕ straight line draw ਕਰੋ। ਇਹ ਤੁਹਾਡੀ line of sight ਹੈ।"
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "ਉਸ line ਅਤੇ ਤੁਹਾਡੀ eye ਤੋਂ flat line ਵਿਚਕਾਰ angle, angle of elevation ਹੁੰਦਾ ਹੈ।"
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "ਕਿਤੇ ਉੱਪਰੋਂ ਦੇਖ ਰਹੇ ਹੋ? ਇਹੀ angle of depression ਹੈ। ਉੱਪਰ ਦੇਖੋ, elevation। ਹੇਠਾਂ ਦੇਖੋ, depression।"
+        }
+      ],
+      "question": "ਤੁਸੀਂ ਉੱਪਰ ਉੱਡਦੀ kite ਵੱਲ ਦੇਖ ਰਹੇ ਹੋ। ਕਿਹੜਾ angle ਹੈ?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! ਤੁਸੀਂ ਉੱਪਰ ਦੇਖ ਰਹੇ ਹੋ, so elevation ਹੈ।",
+      "wrong": "Kite ਤੁਹਾਡੀ ਅੱਖਾਂ ਦੇ ਉੱਪਰ ਹੈ। Looking up ਦਾ ਮਤਲਬ elevation ਹੁੰਦਾ ਹੈ।"
+    },
+    "od-IN": {
+      "name": "Odia",
+      "lines": [
+        {
+          "who": 1,
+          "block": 0,
+          "text": "ସହଜ। ଆପଣଙ୍କ ଆଖିରୁ tower-ର ଉପର ପର୍ଯ୍ୟନ୍ତ ଏକ straight line ଭାବନ୍ତୁ। ସେଇଟା ଆପଣଙ୍କ line of sight।"
+        },
+        {
+          "who": 1,
+          "block": 1,
+          "text": "ଆପଣଙ୍କ ଆଖିରୁ flat line ଏବଂ ସେହି line ମଧ୍ୟରେ ଥିବା angle-ଟି ହେଉଛି angle of elevation।"
+        },
+        {
+          "who": 1,
+          "block": 2,
+          "text": "କେଉଁଠୁ ଉଚ୍ଚରୁ ଦେଖୁଛନ୍ତି? ସେଇଟା ହେଉଛି angle of depression। ଉପରକୁ ଦେଖନ୍ତୁ, elevation। ତଳକୁ ଦେଖ, depression।"
+        }
+      ],
+      "question": "ଆପଣ ଉପରେ ଉଡୁଥିବା ଗୋଟିଏ kite-କୁ ଦେଖୁଛନ୍ତି। ଏହା କେଉଁ angle?",
+      "options": [
+        "Angle of elevation",
+        "Angle of depression"
+      ],
+      "right": "Super! ଆପଣ ଉପରକୁ ଦେଖୁଛନ୍ତି, ତେଣୁ elevation।",
+      "wrong": "Kite-ଟି ଆପଣଙ୍କ ଆଖି ଉପରେ ଅଛି। Looking up ମାନେ elevation।"
     }
   }
 }

@@ -89,12 +89,12 @@ export default function Sample(props) {
   const [language, setLanguage] = useState("tae-IN");
   return (
     <section id="sample" className="try">
-      <div className="try-languages">
-        {Object.entries(sample.languages).map(([code, l]) => (
-          <button key={code} className={code === language ? "on" : ""} aria-pressed={code === language}
-                  onClick={() => setLanguage(code)}>{l.name}</button>
-        ))}
-      </div>
+      <label className="try-language">
+        Hear it in
+        <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+          {Object.entries(sample.languages).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
+        </select>
+      </label>
       <Lesson key={language} language={language} {...props} />
     </section>
   );

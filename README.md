@@ -8,7 +8,7 @@ Built for the Sarvam Year-End Hackathon.
 
 **https://pookiebookie-997183100951.asia-south1.run.app**
 
-- **Without an account:** tap a line on the sample page and Anu explains it, in Tanglish, Hinglish or English.
+- **Without an account:** tap a part of the sample page and Anu explains it, in any of the 13 languages.
 - **With your own book:** sign up or sign in with Google, or with email and password, or continue without sign-up.
 
 ## What it does

@@ -1,9 +1,11 @@
 """Record the home page's sample lesson once, so visitors can hear it without signing in.
 
 Run from the project folder after changing web/src/sample.json: python -m scripts.sample_audio
+Name language codes to record only those: python -m scripts.sample_audio te-IN ml-IN
 """
 import base64
 import json
+import sys
 
 import httpx
 
@@ -14,6 +16,8 @@ out = ROOT / "web" / "public" / "sample"
 out.mkdir(parents=True, exist_ok=True)
 sample = json.loads((ROOT / "web" / "src" / "sample.json").read_text())
 for code, lesson in sample["languages"].items():
+    if sys.argv[1:] and code not in sys.argv[1:]:
+        continue
     for n, line in enumerate(lesson["lines"]):
         res = httpx.post("https://api.sarvam.ai/text-to-speech", timeout=60,
                          headers={"api-subscription-key": load_key()},
