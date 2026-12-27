@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings, myway, paper, play, reel, users
+from server import learnings, myway, paper, play, reel, tutor, users
 from server.auth import current_user
 from server.reel import is_figure
 from server.facts import key_facts, tidy
@@ -48,6 +48,7 @@ app.include_router(reel.router)
 app.include_router(play.router)
 app.include_router(paper.router)
 app.include_router(myway.router)
+app.include_router(tutor.router)
 
 
 @app.get("/api/me")
@@ -207,7 +208,7 @@ MAX_AUDIO = 2_000_000
 
 
 @app.post("/api/ask")
-async def ask(request: Request, learning: str, chapter: str, blocks: str, language: str,
+async def ask(request: Request, learning: str, chapter: str, blocks: str, language: str, speaker: int = 0,
               uid: str = Depends(current_user)):
     """A spoken doubt about the highlight: speech -> text -> answer -> speech."""
     audio, content_type = await recording(request)
@@ -219,6 +220,7 @@ async def ask(request: Request, learning: str, chapter: str, blocks: str, langua
         # Answer in the language they spoke; otherwise the one they picked.
         code = spoken if spoken in LANGUAGES else language if language in LANGUAGES else "en-IN"
         name, voice = LANGUAGES[code]
+        voice = SECOND_VOICES[code] if speaker == 1 else voice  # the tutor the student chose
         data = await sarvam(client, "/v2/chat/completions", {
             "model": "sarvam-105b",
             "messages": [{"role": "system", "content": DOUBT_PROMPT.format(language=name) + talk(code)},
@@ -289,6 +291,16 @@ async def listen(client: httpx.AsyncClient, audio: bytes, content_type: str,
         raise HTTPException(422, "I couldn't hear any words. Please try again.")
     code = heard.get("language_code")
     return text, "od-IN" if code == "or-IN" else code  # Dictate spells Odia differently
+
+
+@app.post("/api/hear")
+async def hear(request: Request, uid: str = Depends(current_user)):
+    """A spoken answer as text, so the student can see it and fix it before it is marked."""
+    audio, content_type = await recording(request)
+    await run_in_threadpool(spend, uid, "readings")
+    async with httpx.AsyncClient(timeout=90) as client:
+        said, _ = await listen(client, audio, content_type)
+    return {"text": said}
 
 
 @app.post("/api/teach")

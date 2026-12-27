@@ -1,0 +1,216 @@
+import { useEffect, useRef, useState } from "react";
+import Ask from "./Ask.jsx";
+import Friend, { NAMES } from "./Friend.jsx";
+import Icon from "./Icon.jsx";
+import Waiting from "./Waiting.jsx";
+import { post, send } from "./api.js";
+import useRecorder from "./useRecorder.js";
+import useVoice from "./useVoice.js";
+
+// One tutor, one small chunk at a time: they explain, it gets hidden, you say it back.
+// Lives beside the book: `onBook` says which lines to light, or to cover up.
+export default function Tutor({ learningId, chapterId, blocks, active, onBook, onClose }) {
+  const [language] = useState(localStorage.getItem("lang") || "ta-IN");
+  const [who, setWho] = useState(null); // 0 Arjun, 1 Anu
+  const [plan, setPlan] = useState(null);
+  const [part, setPart] = useState(null);
+  const [phase, setPhase] = useState("teach"); // teach, recall, feedback, end
+  const [answer, setAnswer] = useState("");
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState("");
+  const [doubt, setDoubt] = useState(null);
+  const [sound, setSound] = useState(() => localStorage.getItem("sound") !== "off");
+  const [error, setError] = useState("");
+  const [score, setScore] = useState({ got: 0, total: 0 });
+  const voice = useVoice(language, setError);
+  const speaking = useRef([]);
+  const { recording, start, stop } = useRecorder(hear, setError);
+  const base = `/api/learnings/${learningId}/chapters/${chapterId}`;
+  const query = `language=${language}&blocks=${blocks.join()}&tutor=${who}`;
+
+  useEffect(() => {
+    post(`${base}/play/plan?language=${language}&blocks=${blocks.join()}`, {}).then(setPlan).catch((e) => setError(e.message));
+  }, []);
+
+  function say(lines) {
+    speaking.current = lines;
+    if (sound) voice.play(lines.map((l) => ({ text: l.line, voice: who })));
+  }
+
+  async function teach(number) {
+    voice.unlock();
+    voice.stop();
+    setError("");
+    setBusy(`${NAMES[who]} is getting ready…`);
+    try {
+      const data = await post(`${base}/tutor/start?${query}${number === undefined ? "" : `&number=${number}`}`, {});
+      setPart(data);
+      setPhase("teach");
+      setAnswer("");
+      setResult(null);
+      say(data.lines);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function hide() {
+    voice.stop();
+    setError("");
+    setAnswer("");
+    setPhase("recall");
+    say([{ line: result ? "Now tell me just the parts you missed." : part.ask }]);
+  }
+
+  async function hear(blob) {
+    setBusy("Listening to you…");
+    try {
+      const data = await send("/api/hear", blob);
+      setAnswer((old) => `${old} ${data.text}`.trim());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function check() {
+    voice.unlock();
+    voice.stop();
+    setError("");
+    setBusy(`${NAMES[who]} is checking…`);
+    try {
+      const data = await post(`${base}/tutor/${part.number}/recall?${query}`, { answer });
+      setResult(data);
+      setPhase("feedback");
+      say([{ line: data.praise }, ...data.again].filter((l) => l.line));
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  function move() {
+    voice.stop();
+    const got = result?.have || 0, total = result?.total || part.total;
+    setScore((s) => ({ got: s.got + got, total: s.total + total }));
+    if (part.number + 1 < part.sections) return teach(part.number + 1);
+    setPhase("end");
+  }
+
+  const talking = voice.active >= 0;
+  const line = speaking.current[voice.active];
+  const mood = doubt === "listening" || doubt === "thinking" ? doubt : recording ? "listening" : busy ? "thinking"
+    : phase === "end" || (phase === "feedback" && result.done) ? "cheer" : "happy";
+  const hidden = phase === "recall";
+
+  useEffect(() => {
+    if (!active || !part || phase === "end") return onBook(null);
+    const lit = line?.blocks || (phase === "teach" ? part.lines[0].blocks : []);
+    onBook({ now: hidden ? [] : part.blocks.filter((b) => lit.includes(b.id)), cover: hidden });
+  }, [active, part, phase, voice.active]);
+  useEffect(() => () => onBook(null), []);
+  useEffect(() => { if (!active) voice.stop(); }, [active]);
+
+  return (
+    <div className="play-book">
+      <div className="top">
+        <strong>{part ? `${part.number + 1}/${part.sections} · ${part.title}` : plan?.title || "LearnInteract"}</strong>
+        <button aria-pressed={sound} aria-label={sound ? "Turn voice off" : "Turn voice on"}
+                onClick={() => { voice.stop(); localStorage.setItem("sound", sound ? "off" : "on"); setSound(!sound); }}>
+          <Icon name={sound ? "sound" : "mute"} />
+        </button>
+        <button onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+      </div>
+      {part && <progress max={part.sections} value={phase === "end" ? part.sections : part.number} aria-label="Chunks done" />}
+      {error && <p className="status" role="alert">{error}</p>}
+      {!plan && !error && <div className="along-wait"><Waiting message="Reading all you marked and planning…" /></div>}
+
+      {plan && !part && (
+        <div className="plan">
+          <h3>You'll learn {plan.concepts.length === 1 ? "this idea" : `these ${plan.concepts.length} ideas`}</h3>
+          <ol>{plan.concepts.map((c, i) => <li key={i}><strong>{c.name}</strong><small>{c.about}</small></li>)}</ol>
+          <h3>Who should teach you?</h3>
+          <div className="tutors">
+            {NAMES.map((name, i) => (
+              <button key={name} aria-pressed={who === i} className={who === i ? "on" : ""} onClick={() => setWho(i)}>
+                <Friend who={i} mood={who === i ? "cheer" : "happy"} />{name}
+              </button>
+            ))}
+          </div>
+          {busy ? <div className="along-wait"><Waiting message={busy} /></div>
+            : <button className="primary" disabled={who === null} onClick={() => teach()}>Start <Icon name="next" /></button>}
+        </div>
+      )}
+
+      {part && (
+        <div className="friends">
+          <figure className={talking || doubt === "talking" ? "on" : ""}>
+            <Friend who={who} mood={mood} talking={talking || doubt === "talking"} level={doubt ? undefined : voice.level} />
+            <figcaption>{NAMES[who]}, your tutor</figcaption>
+          </figure>
+        </div>
+      )}
+
+      {part && phase === "teach" && (
+        <>
+          <div className="talk" aria-live="polite">
+            {part.lines.map((l, i) => <p key={i} className={"msg who1" + (line === l ? " on" : "")}>{l.line}</p>)}
+          </div>
+          <Ask key={part.number} where={{ learning: learningId, chapter: chapterId, speaker: who }} blocks={blocks}
+               language={language} onStart={voice.stop} onState={setDoubt} />
+          <button onClick={() => say(part.lines)}><Icon name="sound" /> Say it again</button>
+          <button className="primary" onClick={hide}>Got it. Hide this and ask me <Icon name="next" /></button>
+        </>
+      )}
+
+      {part && hidden && (
+        <div className="recall">
+          <p className="msg who1">{result ? "Now tell me just the parts you missed." : part.ask}</p>
+          <textarea rows="5" value={answer} maxLength={2000} disabled={recording} aria-label="What you remember"
+                    placeholder="Say it or type it, in your own words. Any language." onChange={(e) => setAnswer(e.target.value)} />
+          {busy ? <div className="along-wait"><Waiting message={busy} /></div> : (
+            <>
+              <button className={recording ? "recording" : ""} onClick={() => { voice.stop(); setError(""); recording ? stop() : start(); }}>
+                {recording ? <><Icon name="stop" /> Listening… tap when done</> : <><Icon name="mic" /> Say it</>}
+              </button>
+              <button className="primary" disabled={!answer.trim() || recording} onClick={check}>Check me <Icon name="next" /></button>
+              <button className="quiet" disabled={recording} onClick={move}>Skip for now</button>
+            </>
+          )}
+        </div>
+      )}
+
+      {part && phase === "feedback" && (
+        <div className="recall" aria-live="polite">
+          <p className="msg who1">{result.praise}</p>
+          <p className="you">You said: {answer}</p>
+          <ul>
+            {result.got.map((x, i) => <li key={"g" + i}><span className="yes"><Icon name="check" /></span> {x}</li>)}
+            {result.wrong.map((x, i) => <li key={"w" + i}><span className="no"><Icon name="close" /></span> {x}</li>)}
+            {result.missing.map((x, i) => <li key={"m" + i}><span className="no"><Icon name="plus" /></span> Missed: {x}</li>)}
+          </ul>
+          {result.again.length > 0 && <h4>Let me explain what you missed</h4>}
+          {result.again.map((l, i) => <p key={i} className="msg who1">{l.line}</p>)}
+          {!result.done && <button className="primary" onClick={hide}>Hide it, let me try again</button>}
+          <button className={result.done ? "primary" : "quiet"} onClick={move}>
+            {result.may_move ? "Next" : "Skip for now"} <Icon name="next" />
+          </button>
+        </div>
+      )}
+
+      {phase === "end" && (
+        <div className="play-end">
+          <div className="trophy"><Icon name={score.got === score.total ? "badge" : "strong"} /></div>
+          <h2>That's all you marked!</h2>
+          <p>You said back {score.got} of {score.total} key ideas.</p>
+          <button className="primary" onClick={() => { setScore({ got: 0, total: 0 }); teach(0); }}>Go through it again</button>
+          <button onClick={onClose}>Close</button>
+        </div>
+      )}
+    </div>
+  );
+}

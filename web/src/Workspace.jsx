@@ -5,7 +5,7 @@ import { crop, drawPages, Page, style } from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
 import MyWay from "./MyWay.jsx";
 import Paper from "./Paper.jsx";
-import Play from "./Play.jsx";
+import Tutor from "./Tutor.jsx";
 import ReadAlong from "./ReadAlong.jsx";
 import Reel from "./Reel.jsx";
 import Icon from "./Icon.jsx";
@@ -115,7 +115,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
         {stale && <button className="primary" onClick={() => take(group)}>Use my new marks</button>}
         {interact && (
           <div className="tool-body" hidden={tool !== "interact"}>
-            <Play key={interact.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={interact.blocks}
+            <Tutor key={interact.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={interact.blocks}
                   active={tool === "interact"} onBook={setFocus}
                   onClose={() => { setTaken((old) => ({ ...old, interact: null })); setTool(null); }} />
           </div>

@@ -1,6 +1,6 @@
 # PookieBookie
 
-**Fall in love with your books.** Upload a textbook chapter, mark what's hard, and two friends, Anu and Arjun, teach it to you in your own language. Each lesson also gets its own game.
+**Fall in love with your books.** Upload a textbook chapter, mark what's hard, and your tutor, Arjun or Anu, teaches it to you in your own language and hears you say it back. Each lesson also gets its own game.
 
 Built for the Sarvam Year-End Hackathon.
 
@@ -15,7 +15,7 @@ Built for the Sarvam Year-End Hackathon.
 
 | Tool | What you get |
 |---|---|
-| **LearnInteract** | Anu and Arjun talk you through it, lighting up each line on your page. They ask questions, and a coach agent teaches again what you missed. |
+| **LearnInteract** | Pick Arjun or Anu. Your tutor explains one small chunk, hides it, and asks you to say it back by voice or typing. You see what was right, wrong and missing, and only the gaps are taught again. |
 | **Read my way** | Your marked lines in everyday, code-mixed language, beside the book's words |
 | **Cards** | Quick picture notes |
 | **Comic** | A short comic between the two friends |
@@ -43,7 +43,7 @@ Also:
 | Speak it | Sarvam Bulbul (`bulbul:v4-flash`; `bulbul:v4-pro` narrates reels) |
 | Hear a spoken doubt or teach-back, tidy it, and know its language | Sarvam Dictate (`saaras:v4` as backup) |
 | Read my way | Sarvam Mayura (`mayura:v1`, code-mixed) |
-| Plan and write LearnInteract, cards, comic and video scripts, and answers to doubts | Sarvam `sarvam-105b` |
+| Plan and write LearnInteract lessons, check what you say back, cards, comic and video scripts, and answers to doubts | Sarvam `sarvam-105b` |
 | Read your handwritten answer | Sarvam Document AI |
 | Set the written question and mark the answer | Sarvam `sarvam-105b` |
 | Comic and video diagrams | `deepseekv4.1-flash-1214` |

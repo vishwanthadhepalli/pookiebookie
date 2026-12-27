@@ -521,3 +521,13 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 main:has(.landing) { position: relative; }
 .profile { flex-wrap: wrap; }
 @media (max-width: 560px) { main:has(.landing) .brand { justify-content: flex-start; padding-right: 86px; } .landing .signin { top: 20px; right: 16px; } }
+/* One tutor */
+.tutors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tutors button { display: grid; justify-items: center; gap: 4px; }
+.tutors button.on { border-color: var(--accent); background: #fbe3da; }
+.tutors .friend { width: 76px; height: 82px; }
+.msg.on { outline: 2px solid var(--accent); }
+.recall { display: flex; flex-direction: column; gap: 8px; }
+.recall textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; border-radius: 12px; border: 1px solid #e5d6cd; resize: vertical; }
+.recall ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.recall .you { color: var(--muted); margin: 0; }

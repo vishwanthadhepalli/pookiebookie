@@ -15,7 +15,7 @@ from server.store import get_store
 # Per user per day, so one account can't drain the Sarvam credits. A paid plan is another row here;
 # only the server can change a user's plan.
 PLANS = {"free": {"chapters": 5, "games": 30, "explanations": 100, "readings": 300},
-         "guest": {"chapters": 1, "games": 3, "explanations": 25, "readings": 80}}
+         "guest": {"chapters": 1, "games": 3, "explanations": 60, "readings": 80}}
 # All guests together, per day: anyone can make a new guest, so each one's limit alone isn't enough.
 ALL_GUESTS = {"chapters": 30, "games": 60, "explanations": 800, "readings": 2500}
 FREE_FAILURES = 3
