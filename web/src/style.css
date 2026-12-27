@@ -753,3 +753,7 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .pages .whole { position: sticky; top: 4px; z-index: 5; margin: 0 auto 6px; display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; box-shadow: 0 3px 10px #1e183026; }
 .pages .whole.on { background: #ef476f; border-color: #ef476f; color: #fff; }
 .pages.covered .whole, .pages.teaching .whole { display: none; }
+
+/* Loading bar */
+.loadbar { align-self: center; flex-shrink: 0; width: min(280px, 90%); height: 10px; margin: 6px auto; border-radius: 99px; background: #f1e4de; overflow: hidden; }
+.loadbar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #ffb800); transition: width .3s linear; }

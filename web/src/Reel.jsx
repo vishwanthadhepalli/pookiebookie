@@ -84,7 +84,7 @@ export default function Reel({ learningId, chapterId, blocks, onClose }) {
         <button onClick={onClose} aria-label="Close reel"><Icon name="close" /></button>
       </div>
       {error && <p className="status" role="alert">{error}</p>}
-      {!reel && !error && <Waiting message="Making a reel from what you marked…" />}
+      {!reel && !error && <Waiting seconds={40} message="Making a reel from what you marked…" />}
       {scene && (
         <>
           <div className={"slide " + scene.kind} key={shown} onClick={() => (playing ? voice.stop() : play(shown))}>

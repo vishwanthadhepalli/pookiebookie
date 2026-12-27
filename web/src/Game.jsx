@@ -66,7 +66,7 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
       {teaching && <TeachBack learningId={learningId} chapter={chapter} number={number} onScore={onScore} onClose={() => setTeaching(false)} />}
       {reading && <BookPart learningId={learningId} chapterId={chapter.id} lesson={lesson} onClose={() => setReading(false)} />}
       <Explain question={question || lesson.must_understand} />
-      {!game && <Waiting message={status.startsWith("Making") ? "" : status} />}
+      {!game && <Waiting seconds={45} message={status.startsWith("Making") ? "" : status} />}
       {game && <p className="hint">{lesson.must_understand}</p>}
       {game && (
         <iframe ref={frame} key={game.key} srcDoc={game.html} sandbox="allow-scripts" title={lesson.name} />

@@ -64,7 +64,7 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
         </label>
       </div>
       {status && !uploading && <p className="status" role="status">{status}</p>}
-      {uploading && <div className="upload-wait"><Waiting message={status} /></div>}
+      {uploading && <div className="upload-wait"><Waiting seconds={60} message={status} /></div>}
 
       {chapter ? (
         <>

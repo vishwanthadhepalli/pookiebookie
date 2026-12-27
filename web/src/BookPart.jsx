@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { api, fetchFile } from "./api.js";
 import ReadAlong from "./ReadAlong.jsx";
 import Icon from "./Icon.jsx";
+import Progress from "./Progress.jsx";
 
 // Draws the pages a lesson comes from: PDF pages onto canvases, a photo as it is.
 export async function drawPages(blob, numbers) {
@@ -174,7 +175,7 @@ export default function BookPart({ learningId, chapterId, lesson, onClose }) {
       </button>
       <div className="pages" ref={body}>
         {error && <p className="status" role="alert">{error}</p>}
-        {!pages && !error && <p className="status">Opening your book…</p>}
+        {!pages && !error && <><p className="status">Opening your book…</p><Progress seconds={5} /></>}
         {pages?.map((page) => (
           <Page key={page.number} page={page} marking={marking} chosen={chosen} onMark={lesson && !marking ? undefined : mark}
                 blocks={blocks.filter((b) => b.page === page.number)}

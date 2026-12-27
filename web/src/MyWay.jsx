@@ -36,7 +36,7 @@ function Lines({ learningId, chapterId, blocks, language }) {
   return (
     <>
       {error && <p className="status" role="alert">{error}</p>}
-      {!data && !error && <div className="along-wait"><Waiting message="Saying it your way…" /></div>}
+      {!data && !error && <div className="along-wait"><Waiting seconds={8} message="Saying it your way…" /></div>}
       {data?.parts.map((part) => (
         <article key={part.id}>
           <p className="mine">{part.mine}</p>

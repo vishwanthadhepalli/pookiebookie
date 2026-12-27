@@ -91,7 +91,7 @@ function Sheet({ learningId, chapterId, blocks, active, onBook, language, onLang
         </div>
       )}
       {error && <p className="status" role="alert">{error}</p>}
-      {busy && <div className="along-wait"><Waiting message={busy} /></div>}
+      {busy && <div className="along-wait"><Waiting seconds={15} message={busy} /></div>}
       {shown && <img className="photo" src={shown} alt="Your answer" />}
       {paper && !busy && !result && (
         <>

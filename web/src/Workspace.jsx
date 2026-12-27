@@ -10,6 +10,7 @@ import Tutor from "./Tutor.jsx";
 import ReadAlong from "./ReadAlong.jsx";
 import Reel from "./Reel.jsx";
 import Icon from "./Icon.jsx";
+import Progress from "./Progress.jsx";
 import { track } from "./track.js";
 import { GROUPS, TOOLS } from "./tools.js";
 
@@ -118,13 +119,13 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           </button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>
-        {waiting && <p className="status" role="status">Getting your pages ready to tap. Just this once, it can take up to a minute.</p>}
+        {waiting && <><p className="status" role="status">Getting your pages ready to tap. Just this once, it can take up to a minute.</p><Progress seconds={40} /></>}
         {untappable && (
           <p className="status" role="alert">{untappable} <button onClick={findSections}>Try again</button></p>
         )}
         <div className={"pages" + (focus ? " teaching" : "") + (focus?.cover ? " covered" : "")} ref={book}>
           {error && <p className="status" role="alert">{error}</p>}
-          {!pages && !error && <p className="status">Opening your book…</p>}
+          {!pages && !error && <><p className="status">Opening your book…</p><Progress seconds={5} /></>}
           {pages?.map((page) => (
             <Page key={page.number} page={page} places={[]} marking={marking && !focus?.picks} chosen={chosen}
                   onMark={focus?.picks ? undefined : mark} hint={here && here.page === page.number ? here : null}

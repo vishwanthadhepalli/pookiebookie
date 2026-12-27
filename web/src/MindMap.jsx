@@ -102,7 +102,7 @@ function Chart({ learningId, chapterId, blocks, language, active, onLight }) {
   }
 
   if (error && !map) return <p className="status" role="alert">{error}</p>;
-  if (!map) return <div className="along-wait"><Waiting message="Drawing your map…" /></div>;
+  if (!map) return <div className="along-wait"><Waiting seconds={8} message="Drawing your map…" /></div>;
   const total = nodes.length - 1;
   return (
     <>

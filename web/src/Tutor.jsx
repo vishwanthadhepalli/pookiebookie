@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Ask from "./Ask.jsx";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import Progress from "./Progress.jsx";
 import LanguagePick from "./LanguagePick.jsx";
 import Replay from "./Replay.jsx";
 import Waiting from "./Waiting.jsx";
@@ -202,6 +203,8 @@ function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, langua
         </div>
       )}
 
+      {part && busy && phase !== "recall" && <><p className="status" role="status">{busy}</p><Progress seconds={12} /></>}
+
       {part && (
         <div className="friends">
           <figure className={talking || doubt === "talking" ? "on" : ""}>
@@ -213,7 +216,7 @@ function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, langua
 
       {part && phase === "teach" && (
         <>
-          {picture === null && <p className="status">Drawing it for you…</p>}
+          {picture === null && <><p className="status">Drawing it for you…</p><Progress seconds={25} /></>}
           {picture && <img className="drawing" src={layered(picture, step)} alt={`Moving picture of ${part.title}`} />}
           <div className="talk" aria-live="polite">
             {part.lines.map((l, i) => (
