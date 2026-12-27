@@ -84,17 +84,55 @@ function Lesson({ language, start, onJoin, joinLabel }) {
   );
 }
 
+// Each language written its own way, so a student can spot theirs.
+const OWN = {
+  "tae-IN": "Tanglish", "hie-IN": "Hinglish", "en-IN": "English", "hi-IN": "हिन्दी", "ta-IN": "தமிழ்",
+  "te-IN": "తెలుగు", "kn-IN": "ಕನ್ನಡ", "ml-IN": "മലയാളം", "mr-IN": "मराठी", "bn-IN": "বাংলা",
+  "gu-IN": "ગુજરાતી", "pa-IN": "ਪੰਜਾਬੀ", "od-IN": "ଓଡ଼ିଆ",
+};
+
+function Languages({ value, onPick }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+
+  // A tap anywhere else, or Escape, closes it.
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => (e.key === "Escape" || (e.type === "pointerdown" && !box.current.contains(e.target))) && setOpen(false);
+    addEventListener("pointerdown", close);
+    addEventListener("keydown", close);
+    return () => { removeEventListener("pointerdown", close); removeEventListener("keydown", close); };
+  }, [open]);
+
+  return (
+    <div className="tongue" ref={box}>
+      <button className="tongue-now" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span className="tongue-icon"><Icon name="myway" /></span>
+        <span><small>Hear it in</small>{OWN[value]}</span>
+        <span className="tongue-arrow"><Icon name="next" /></span>
+      </button>
+      {open && (
+        <ul className="tongue-list">
+          {Object.entries(sample.languages).map(([code, l]) => (
+            <li key={code}>
+              <button className={code === value ? "on" : ""} aria-pressed={code === value}
+                      onClick={() => { onPick(code); setOpen(false); }}>
+                <b>{OWN[code]}</b>{OWN[code] !== l.name && <small>{l.name}</small>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // A small ready-made lesson anyone can try before signing in. Nothing is sent to the models.
 export default function Sample(props) {
-  const [language, setLanguage] = useState("tae-IN");
+  const [language, setLanguage] = useState("hi-IN");
   return (
     <section id="sample" className="try">
-      <label className="try-language">
-        Hear it in
-        <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-          {Object.entries(sample.languages).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
-        </select>
-      </label>
+      <Languages value={language} onPick={setLanguage} />
       <Lesson key={language} language={language} {...props} />
     </section>
   );
