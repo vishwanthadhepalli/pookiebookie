@@ -517,10 +517,7 @@ main:has(.landing) { max-width: 1040px; }
 button.link, .landing button.link { background: none; border: 0; box-shadow: none; padding: 6px 0; margin-top: 6px; color: var(--accent); text-decoration: underline; font-size: 14px; }
 .verify { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 12px 16px; border-radius: 16px; background: #fbe3da; }
 .verify p { flex: 1 1 100%; }
-.landing .signin { position: absolute; top: 18px; right: 18px; border-radius: 99px; }
-main:has(.landing) { position: relative; }
 .profile { flex-wrap: wrap; }
-@media (max-width: 560px) { main:has(.landing) .brand { justify-content: flex-start; padding-right: 86px; } .landing .signin { top: 20px; right: 16px; } }
 /* One tutor */
 .tutors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tutors button { display: grid; justify-items: center; gap: 4px; }
@@ -558,3 +555,9 @@ main:has(.landing) { position: relative; }
 .welcome-list small { font-weight: 400; color: var(--muted); }
 .welcome-list button.on { border-color: var(--accent); background: #fbe3da; border-radius: 16px; }
 .welcome .primary { position: sticky; bottom: 12px; min-width: 240px; }
+/* Sign up or sign in */
+.join { display: grid; gap: 8px; max-width: 360px; }
+.join .primary { width: 100%; justify-content: center; }
+.join button:not(.primary):not(.link) { border-radius: 99px; padding: 14px 22px; font-size: 16px; }
+.join .link { justify-self: center; }
+.join .account { margin-top: 0; }

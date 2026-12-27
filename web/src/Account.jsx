@@ -12,7 +12,7 @@ const SAID = {
 };
 
 // Create an account or sign in with email and password.
-export default function Account({ signingIn = false }) {
+export default function Account({ signingIn = false, onSwitch }) {
   const [creating, setCreating] = useState(!signingIn);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [note, setNote] = useState("");
@@ -49,7 +49,7 @@ export default function Account({ signingIn = false }) {
              autoComplete={creating ? "new-password" : "current-password"} placeholder="Password" aria-label="Password" />
       <button className="primary" disabled={busy}>{creating ? "Create account" : "Sign in"}</button>
       {note && <p className="status" role="status">{note}</p>}
-      <button type="button" className="link" onClick={() => { setCreating(!creating); setNote(""); }}>
+      <button type="button" className="link" onClick={() => (onSwitch ? onSwitch() : (setCreating(!creating), setNote("")))}>
         {creating ? "I already have an account" : "Create a new account"}
       </button>
       {!creating && (

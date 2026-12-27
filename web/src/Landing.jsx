@@ -35,10 +35,34 @@ const FEATURES = [
 const CYCLE = ["Learn", "Assess", "Relearn", "Improve", "Assess again", "Confident"];
 const LANGUAGES = ["Tamil", "Hindi", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi", "Odia", "English"];
 
+// Sign up or sign in: first pick Google or email.
+function Join({ mode, onMode, onGoogle }) {
+  const [email, setEmail] = useState(false);
+  const signingIn = mode === "signin";
+  const word = signingIn ? "Sign in" : "Sign up";
+  return (
+    <div className="join">
+      {!email && (
+        <>
+          <button className="primary" onClick={onGoogle}>{word} with Google</button>
+          <button onClick={() => setEmail(true)}>{word} with email and password</button>
+        </>
+      )}
+      {email && (
+        <>
+          <Account key={mode} signingIn={signingIn} onSwitch={() => onMode(signingIn ? "signup" : "signin")} />
+          <button className="link" onClick={() => setEmail(false)}>Use Google instead</button>
+        </>
+      )}
+      <button className="link" onClick={() => onMode("")}>Back</button>
+    </div>
+  );
+}
+
 export default function Landing({ action, onStart, onGuest, error }) {
   const [at, setAt] = useState(0);
-  const [email, setEmail] = useState(""); // the email form: closed, "create" or "signin"
-  const openSignIn = () => { setEmail("signin"); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const [mode, setMode] = useState(""); // "", "signup" or "signin"
+  const open = (next) => { setMode(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const [speaker, mood] = CHAT[at];
 
   useEffect(() => {
@@ -46,27 +70,26 @@ export default function Landing({ action, onStart, onGuest, error }) {
     return () => clearTimeout(timer);
   }, [at]);
 
-  const start = <button className="primary" onClick={onStart}>{action} <Icon name="next" /></button>;
-  const guest = onGuest && <button onClick={onGuest}>Continue without sign-up</button>;
+  // Accounts need Firebase, which is only there when guests are offered too.
+  const start = onGuest ? (
+    <>
+      <button className="primary" onClick={() => open("signup")}>Sign up <Icon name="next" /></button>
+      <button onClick={() => open("signin")}>Sign in</button>
+    </>
+  ) : <button className="primary" onClick={onStart}>{action} <Icon name="next" /></button>;
+  const sample = <button onClick={() => document.getElementById("sample").scrollIntoView({ behavior: "smooth" })}>Try a sample</button>;
+  const guest = onGuest && <button className="link" onClick={onGuest}>Continue without sign-up</button>;
 
   return (
     <div className="landing">
-      {onGuest && <button className="signin" onClick={openSignIn}>Sign in</button>}
       <section className="hero">
         <div>
           <h2>Stuck on a chapter? Talk it out.</h2>
           <p>Upload your textbook chapter, mark the hard part, and two friends teach it to you in your own language.</p>
-          <div className="hero-buttons">
-            {start}
-            {guest}
-            <button onClick={() => document.getElementById("sample").scrollIntoView({ behavior: "smooth" })}>Try a sample</button>
-          </div>
-          {/* Accounts need Firebase, which is only there when guests are offered too. */}
-          {onGuest && !email && <button className="link" onClick={() => setEmail("create")}>Create account with email</button>}
-          {onGuest && email && (
+          {mode ? <Join key={mode} mode={mode} onMode={setMode} onGoogle={onStart} /> : (
             <>
-              <Account key={email} signingIn={email === "signin"} />
-              {email === "signin" && <button className="link" onClick={onStart}>Sign in with Google instead</button>}
+              <div className="hero-buttons">{start}{sample}</div>
+              {guest}
             </>
           )}
           {error && <p className="status" role="alert">{error}</p>}
@@ -132,7 +155,8 @@ export default function Landing({ action, onStart, onGuest, error }) {
 
       <section className="last">
         <h3>Fall in love with your books</h3>
-        <div className="hero-buttons">{start}{guest}</div>
+        <div className="hero-buttons">{start}{sample}</div>
+        {guest}
         <small>Anu and Arjun are AI and can get things wrong. Check important points with your book.</small>
       </section>
     </div>
