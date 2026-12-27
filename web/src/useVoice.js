@@ -24,6 +24,7 @@ async function loudness(base64) {
 // Speaks lines one after another and says which one is playing.
 export default function useVoice(language, onError) {
   const [active, setActive] = useState(-1);
+  const [played, setPlayed] = useState(false); // something has been heard, so it can be replayed
   const audio = useRef(null);
   const run = useRef(0); // bumping it stops whatever is playing
   const heard = useRef(new Map()); // replays don't pay for speech twice
@@ -68,6 +69,7 @@ export default function useVoice(language, onError) {
     stop();
     const mine = run.current;
     unlock();
+    setPlayed(true);
     try {
       for (let i = 0; i < lines.length && mine === run.current; i++) {
         setActive(offset + i);
@@ -88,5 +90,5 @@ export default function useVoice(language, onError) {
   }
 
   useEffect(() => () => { run.current += 1; audio.current?.pause(); }, []);
-  return { active, play, stop, unlock, level };
+  return { active, played, play, stop, unlock, level };
 }

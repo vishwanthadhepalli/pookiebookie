@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Ask from "./Ask.jsx";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import Replay from "./Replay.jsx";
 import Waiting from "./Waiting.jsx";
 import { post, send } from "./api.js";
 import useRecorder from "./useRecorder.js";
@@ -47,6 +48,11 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
   function say(lines) {
     speaking.current = lines;
     if (sound) voice.play(lines.map((l) => ({ text: l.line, voice: who })));
+  }
+
+  function again(lines) {
+    speaking.current = lines;
+    voice.play(lines.map((l) => ({ text: l.line, voice: who })));
   }
 
   async function teach(number) {
@@ -189,7 +195,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
           </div>
           <Ask key={part.number} where={{ learning: learningId, chapter: chapterId, speaker: who }} blocks={blocks}
                language={language} onStart={voice.stop} onState={setDoubt} />
-          <button onClick={() => say(part.lines)}><Icon name="sound" /> Say it again</button>
+          <Replay onClick={() => again(part.lines)}>Replay the explanation</Replay>
           <button className="primary" onClick={hide}>Got it. Hide this and ask me <Icon name="next" /></button>
         </>
       )}
@@ -197,6 +203,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
       {part && hidden && (
         <div className="recall">
           <p className="msg who1">{result ? "Now tell me just the parts you missed." : part.ask}</p>
+          <Replay onClick={() => again([{ line: result ? "Now tell me just the parts you missed." : part.ask }])}>Replay the question</Replay>
           <textarea rows="5" value={answer} maxLength={2000} disabled={recording} aria-label="What you remember"
                     placeholder="Say it or type it, in your own words. Any language." onChange={(e) => setAnswer(e.target.value)} />
           {busy ? <div className="along-wait"><Waiting message={busy} /></div> : (
@@ -222,6 +229,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
           </ul>
           {result.again.length > 0 && <h4>Let me explain what you missed</h4>}
           {result.again.map((l, i) => <p key={i} className="msg who1">{l.line}</p>)}
+          <Replay onClick={() => again([{ line: result.praise }, ...result.again].filter((l) => l.line))}>Replay the feedback</Replay>
           {!result.done && <button className="primary" onClick={hide}>Hide it, let me try again</button>}
           <button className={result.done ? "primary" : "quiet"} onClick={move}>
             {result.may_move ? "Next" : "Skip for now"} <Icon name="next" />

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, post, send } from "./api.js";
 import Icon from "./Icon.jsx";
+import Replay from "./Replay.jsx";
 import Waiting from "./Waiting.jsx";
 
 const MAX_SIDE = 2200; // phone photos are huge; this is plenty for handwriting
@@ -115,7 +116,7 @@ export default function Paper({ learningId, chapterId, blocks, active, onBook })
             <p>{result.read}</p>
           </details>
           <small>AI marking can be wrong. If it misread you, take a clearer photo.</small>
-          {result.score < result.of && <button onClick={() => { setResult(null); setShown(""); }}>Try this one again</button>}
+          <Replay onClick={() => { setResult(null); setShown(""); }}>Try this one again</Replay>
           <button className="primary" onClick={ask}>Next question <Icon name="next" /></button>
         </>
       )}

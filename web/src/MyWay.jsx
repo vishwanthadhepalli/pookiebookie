@@ -18,6 +18,7 @@ function Lines({ learningId, chapterId, blocks, language }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [reading, setReading] = useState(null); // the paragraph being read aloud
+  const [heard, setHeard] = useState([]);
   const voice = useVoice(language, setError);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ function Lines({ learningId, chapterId, blocks, language }) {
   function hear(part) {
     if (reading === part.id && voice.active >= 0) return voice.stop();
     setReading(part.id);
+    setHeard((old) => [...old, part.id]);
     voice.play(pieces(part.mine).map((text) => ({ text, voice: 1 })));
   }
 
@@ -39,7 +41,7 @@ function Lines({ learningId, chapterId, blocks, language }) {
         <article key={part.id}>
           <p className="mine">{part.mine}</p>
           <button onClick={() => hear(part)}>
-            {reading === part.id && voice.active >= 0 ? <><Icon name="pause" /> Stop</> : <><Icon name="sound" /> Hear it</>}
+            {reading === part.id && voice.active >= 0 ? <><Icon name="pause" /> Stop</> : heard.includes(part.id) ? <><Icon name="replay" /> Replay</> : <><Icon name="sound" /> Hear it</>}
           </button>
           <details>
             <summary>Book's words</summary>

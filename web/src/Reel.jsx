@@ -5,6 +5,7 @@ import Triangle from "./Triangle.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 import Icon from "./Icon.jsx";
+import Replay from "./Replay.jsx";
 
 const TAGS = { hook: ["help", "Wonder"], idea: ["idea", "Key idea"], example: ["example", "Example"],
                mistake: ["warn", "Watch out"], recap: ["check", "Recap"] };
@@ -101,6 +102,7 @@ export default function Reel({ learningId, chapterId, blocks, onClose }) {
             </button>
             <button onClick={() => go(shown + 1)} disabled={shown === scenes.length - 1} aria-label="Next scene">↓</button>
           </div>
+          {voice.played && <Replay onClick={() => { setShown(0); play(0); }} />}
         </>
       )}
     </div>

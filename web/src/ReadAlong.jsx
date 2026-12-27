@@ -5,6 +5,7 @@ import Story from "./Story.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 import Icon from "./Icon.jsx";
+import Replay from "./Replay.jsx";
 
 const CHOICES = [["cards", "Cards", "Quick picture notes"], ["comic", "Comic", "Two friends explain it"], ["video", "Video", "Watch and listen"]];
 
@@ -88,6 +89,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
           <button className="primary" onClick={() => (voice.active < 0 ? playCards() : voice.stop())}>
             {voice.active < 0 ? <><Icon name="play" /> Read the cards to me</> : <><Icon name="pause" /> Stop</>}
           </button>
+          {voice.played && <Replay onClick={playCards} />}
         </>
       )}
       {result?.panels && <Story key={choice + language} kind={choice} story={result} voice={voice} />}

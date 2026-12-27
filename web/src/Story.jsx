@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import Replay from "./Replay.jsx";
 
 // An <img> never runs scripts or loads anything, so a model-written SVG is safe here.
 function Diagram({ svg, className = "diagram", alt = "Diagram of the idea" }) {
@@ -35,6 +36,7 @@ export default function Story({ kind, story, voice }) {
         <button className="primary" onClick={() => (voice.active < 0 ? playAll() : voice.stop())}>
           {voice.active < 0 ? <><Icon name="play" /> Read the comic to me</> : <><Icon name="pause" /> Stop</>}
         </button>
+        {voice.played && <Replay onClick={() => playAll()} />}
       </>
     );
   }
@@ -68,6 +70,7 @@ export default function Story({ kind, story, voice }) {
       <button className="primary" onClick={() => (playing ? voice.stop() : playAll(shown === panels.length - 1 ? 0 : shown))}>
         {playing ? <><Icon name="pause" /> Pause</> : <><Icon name="play" /> Play video</>}
       </button>
+      {voice.played && <Replay onClick={() => { setShown(0); playAll(); }} />}
     </div>
   );
 }

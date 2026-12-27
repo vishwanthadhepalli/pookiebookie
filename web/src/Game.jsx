@@ -6,6 +6,7 @@ import Explain from "./Explain.jsx";
 import TeachBack from "./TeachBack.jsx";
 import Waiting from "./Waiting.jsx";
 import Icon from "./Icon.jsx";
+import Replay from "./Replay.jsx";
 
 export default function Game({ learningId, chapter, number, done, onDone, onBack, onNext, onScore }) {
   const [teaching, setTeaching] = useState(false);
@@ -70,6 +71,7 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
       {game && (
         <iframe ref={frame} key={game.key} srcDoc={game.html} sandbox="allow-scripts" title={lesson.name} />
       )}
+      {game && !party && <Replay onClick={() => build()}>Play again</Replay>}
       {done && !party && <button className="next" onClick={onNext || onBack}>{onNext ? "Next level →" : "Back to the map →"}</button>}
       {party && (
         <div className="sheet-back">
@@ -79,6 +81,7 @@ export default function Game({ learningId, chapter, number, done, onDone, onBack
             <h3>Level complete!</h3>
             <p>{replay.current ? "Nice replay" : "+10 points"} · {lesson.name}</p>
             <button className="primary" autoFocus onClick={() => { setParty(false); setTeaching(true); }}><Icon name="mic" /> Explain it to Anu for 2 <Icon name="star" /></button>
+            <Replay onClick={() => { setParty(false); replay.current = true; build(); }}>Play again</Replay>
             <button className="book" onClick={onNext || onBack}>{onNext ? "Next level →" : "See your path →"}</button>
             <button className="quiet" onClick={() => setParty(false)}>Stay here</button>
           </div>
