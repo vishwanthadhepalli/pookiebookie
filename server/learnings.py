@@ -5,6 +5,7 @@ Everything is stored under users/{uid}, so one user can never reach another's da
 import hashlib
 import json
 import re
+import threading
 import time
 import uuid
 
@@ -124,10 +125,36 @@ def places(numbers, blocks: list) -> list:
 
 
 def stored_blocks(uid: str, learning_id: str, chapter_id: str) -> list:
-    saved = get_store().get(f"{chapter_path(uid, learning_id, chapter_id)}/extra/blocks")
-    if not saved:
-        raise HTTPException(409, "Upload this chapter again to use highlighting on it.")
-    return clean(saved["blocks"])
+    path = chapter_path(uid, learning_id, chapter_id)
+    saved = get_store().get(f"{path}/extra/blocks")
+    return clean((saved or read_blocks_again(uid, learning_id, chapter_id))["blocks"])
+
+
+_reading_again = threading.Lock()  # so two requests don't both pay to read one chapter
+
+
+def read_blocks_again(uid: str, learning_id: str, chapter_id: str) -> dict:
+    """Chapters saved by an earlier version have no section positions, so nothing on their pages
+    could be tapped. Read them from the kept file, once, instead of asking for another upload."""
+    path = chapter_path(uid, learning_id, chapter_id)
+    store, file = get_store(), file_of(uid, chapter_id)
+    chapter = store.get(path)
+    if not chapter:
+        raise HTTPException(404, "not found")
+    if chapter.get("type") not in TYPES or not file.is_file():
+        raise HTTPException(409, "This chapter's pages weren't kept. Add the chapter again.")
+    with _reading_again:
+        saved = store.get(f"{path}/extra/blocks")
+        if saved:
+            return saved
+        try:
+            _, blocks = read_document(file.read_bytes(), chapter["type"], "en-IN")
+            assert blocks
+        except Exception as error:
+            raise HTTPException(502, "Couldn't read your pages just now. Please try again.") from error
+        saved = {**owner(uid, learning_id, chapter_id), "blocks": blocks}
+        store.set(f"{path}/extra/blocks", saved)
+    return saved
 
 
 def selection(marked: str) -> tuple[list[int], str]:

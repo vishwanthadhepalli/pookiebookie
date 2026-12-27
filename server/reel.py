@@ -7,8 +7,8 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 
 from server.auth import current_user
-from server.figures import clean, is_figure
-from server.learnings import chapter_path, file_of, model_call, owner, read_chapter, selection
+from server.figures import is_figure
+from server.learnings import chapter_path, file_of, model_call, owner, read_chapter, selection, stored_blocks
 from server.llm import load_key, unfence
 from server.prism import yes_probability
 from server.store import get_store
@@ -84,9 +84,7 @@ def make(learning_id: str, chapter_id: str, language: str, blocks: str, uid: str
         return saved
     if not read_chapter(uid, learning_id, chapter_id):
         raise HTTPException(404, "not found")
-    blocks = clean((store.get(f"{path}/extra/blocks") or {}).get("blocks") or [])
-    if not blocks:
-        raise HTTPException(409, "Upload this chapter again to make its reel.")
+    blocks = stored_blocks(uid, learning_id, chapter_id)
     picked = [i for i in picked if i < len(blocks) and blocks[i]["text"].strip()]
     if not picked:
         raise HTTPException(422, "Mark a paragraph or figure of your book first.")

@@ -36,8 +36,18 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
     setMap(!map);
   }
 
+  // Where each section sits. Without it nothing can be tapped, so say what is happening.
+  const [waiting, setWaiting] = useState(false);
+  const [untappable, setUntappable] = useState("");
+  function findSections() {
+    setUntappable("");
+    const slow = setTimeout(() => setWaiting(true), 1500);
+    api(`${base}/blocks`).then(setBlocks).catch((e) => setUntappable(e.message))
+      .finally(() => { clearTimeout(slow); setWaiting(false); });
+  }
+
   useEffect(() => {
-    api(`${base}/blocks`).then(setBlocks).catch((e) => setError(e.message));
+    findSections();
     fetchFile(`${base}/file`).then((blob) => drawPages(blob, chapter.pages)).then(setPages).catch((e) => setError(e.message));
   }, []);
 
@@ -107,6 +117,10 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           </button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>
+        {waiting && <p className="status" role="status">Getting your pages ready to tap. Just this once, it can take up to a minute.</p>}
+        {untappable && (
+          <p className="status" role="alert">{untappable} <button onClick={findSections}>Try again</button></p>
+        )}
         <div className={"pages" + (focus ? " teaching" : "") + (focus?.cover ? " covered" : "")} ref={book}>
           {error && <p className="status" role="alert">{error}</p>}
           {!pages && !error && <p className="status">Opening your book…</p>}
