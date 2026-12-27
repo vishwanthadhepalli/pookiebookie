@@ -13,6 +13,7 @@ const ABOUT = {
   video: "A moving scene, explained line by line.",
   reel: "Swipeable slides: key idea, example and recap.",
   cards: "Quick picture notes of what you tapped.",
+  answer: "What to write in the exam: should, good and best, with keywords.",
   paper: "Write on paper, upload a photo, see your points.",
 };
 
@@ -78,6 +79,14 @@ function Demo({ tool }) {
       <rect x="112" y="68" width="96" height="34" rx="15" fill="#1e1830" />
       <text x="160" y="85" className="mid">Angles</text>
     </svg>
+  );
+  if (tool === "answer") return (
+    <div className="peek-talk">
+      <p className="peek-book"><b>What is the angle of elevation?</b></p>
+      <p className="peek-point"><b>Should:</b>&nbsp;It is the angle you look up from eye level.</p>
+      {at >= 1 && <p className="peek-point"><b>Good:</b>&nbsp;It lies between the level line and the line of sight.</p>}
+      {at >= 2 && <p className="peek-point"><b>Best:</b>&nbsp;Draw both lines and mark the angle.</p>}
+    </div>
   );
   if (tool === "video") return (
     <div className="peek-video">

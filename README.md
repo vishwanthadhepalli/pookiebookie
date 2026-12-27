@@ -27,6 +27,7 @@
 | 🧠 **Mindmap** | Main ideas, details, how they connect and a trick to remember each, with a memory test. | `sarvam-105b`; code checks numbers and lines |
 | 🎬 **Comic, Video, ReelLearn** | A comic between two friends, moving cartoon scenes, or a narrated swipeable reel. | `sarvam-105b`, `deepseekv4.1-flash-1214`, Bulbul |
 | 🃏 **Cards, Pen & Paper** | Quick picture notes, or a written question you answer on paper and photograph. | `sarvam-105b`, Document AI |
+| 📝 **Model answer** | What to write in an exam: should write, good to write, best to write, with related keywords. Ask your own question too. | `sarvam-105b`; code checks numbers |
 | 🙋 **Ask your doubt** | Ask aloud, hear the answer. For a selected diagram, the model looks at the picture. | Dictate, `sarvam-105b`, `gemma4` |
 | 🎮 **Lesson games** | A new game for each lesson, then explain it back to earn up to three stars. | `deepseekv4.1-flash-1214` |
 | 🐶 **Study pet** | A dog, cat, cow, horse or parrot that grows as you learn and looks sad when you're away. | Browser and profile |
@@ -35,7 +36,7 @@ The tools are grouped by what you want to do:
 
 | Understand it | Visualize it | Remember it |
 |---|---|---|
-| LearnInteract, Read my way | Mindmap, Comic, Video, ReelLearn | Cards, Pen & Paper |
+| LearnInteract, Read my way | Mindmap, Comic, Video, ReelLearn | Cards, Pen & Paper, Model answer |
 
 ## 🎨 Made for Students
 
@@ -131,6 +132,7 @@ pookiebookie/
 | POST | `/api/visualise` | Cards, comic and video |
 | POST, GET | `{chapter}/reel`, `/reel/audio/{number}` | ReelLearn |
 | POST | `{chapter}/mindmap`, `{chapter}/myway` | Mindmap and Read my way |
+| POST | `{chapter}/model-answer` | Model answer |
 | POST | `{chapter}/paper/question`, `/paper/{paper_id}/answer` | Pen & Paper |
 | POST | `{chapter}/lessons/{number}/game`, `/done` | Lesson games |
 

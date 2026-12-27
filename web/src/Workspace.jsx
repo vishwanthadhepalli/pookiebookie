@@ -4,6 +4,7 @@ import Bar, { count } from "./Bar.jsx";
 import { crop, drawPages, Page, style } from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
 import MindMap from "./MindMap.jsx";
+import ModelAnswer from "./ModelAnswer.jsx";
 import MyWay from "./MyWay.jsx";
 import Paper from "./Paper.jsx";
 import Tutor from "./Tutor.jsx";
@@ -26,7 +27,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   const [marking, setMarking] = useState(() => matchMedia("(pointer: fine)").matches);
   const [tool, setTool] = useState(null);
   // The marked parts each tool is teaching. LearnInteract stays running while you look at other tools.
-  const [taken, setTaken] = useState({ read: null, interact: null, reel: null, paper: null, myway: null, mindmap: null });
+  const [taken, setTaken] = useState({ read: null, interact: null, reel: null, paper: null, myway: null, mindmap: null, answer: null });
   const [focus, setFocus] = useState(null); // what LearnInteract wants from the book
   const [error, setError] = useState("");
   const book = useRef(null);
@@ -91,7 +92,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   }, [marks.join(), !!tool]);
   const best = !tool && hint?.key === marks.join() ? hint : null; // never for other marks, or over a choice
   const group = FROM_MARKS.includes(tool) ? "read" : tool;
-  const { read, interact, reel, paper, myway, mindmap } = taken;
+  const { read, interact, reel, paper, myway, mindmap, answer } = taken;
   const stale = taken[group] && marks.length > 0 && marks.join() !== taken[group].blocks.join();
 
   function take(name) {
@@ -190,6 +191,12 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           <div className="tool-body" hidden={tool !== "paper"}>
             <Paper key={paper.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={paper.blocks}
                    active={tool === "paper"} onBook={setFocus} />
+          </div>
+        )}
+        {answer && (
+          <div className="tool-body" hidden={tool !== "answer"}>
+            <ModelAnswer key={answer.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={answer.blocks}
+                         active={tool === "answer"} />
           </div>
         )}
         {mindmap && (
