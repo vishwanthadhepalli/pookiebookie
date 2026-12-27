@@ -111,9 +111,10 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   return (
     <div className={"panes" + (map ? "" : " map-off")}>
       <section className="pane pane-book" aria-label="Your book">
+        <h3 className="pane-title"><Icon name="book" /> Book</h3>
         <div className="pane-head">
           <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
-            <Icon name="mark" /> {marking ? "SpotLearn: tap a part, or drag across many" : "SpotLearn: tap what you don't understand"}
+            <Icon name="mark" /> {marking ? "Tap or drag on what you don't understand" : "Tap what you don't understand"}
           </button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>

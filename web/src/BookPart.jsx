@@ -158,7 +158,7 @@ export default function BookPart({ learningId, chapterId, lesson, onClose }) {
   return createPortal(
     <div className="reader" role="dialog" aria-label="Book part" onClick={(e) => e.stopPropagation()}>
       <div className="top">
-        <strong><Icon name="book" /> {lesson ? lesson.name : "SpotLearn"}</strong>
+        <strong><Icon name="book" /> {lesson ? lesson.name : "Book"}</strong>
         <button autoFocus onClick={onClose}>Close <Icon name="close" /></button>
       </div>
       <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
