@@ -75,17 +75,17 @@ class Uploads(unittest.TestCase):
 
     def test_pictures_do_not_count_as_text(self):
         # Gets as far as splitting into lessons, which the fake model can't do.
-        self.assertIn("lessons", self.upload(blocks(50_000, 100_000)))
+        self.assertIn("lessons", self.upload(blocks(110_000, 100_000)))
 
     def test_too_long_says_how_long(self):
-        self.assertIn("90,000", self.upload(blocks(90_000)))
+        self.assertIn("160,000", self.upload(blocks(160_000)))
         self.assertIn("pictures", self.upload(blocks(1_000, 260_000)))
 
     def test_failed_uploads_are_given_back_only_a_few_times(self):
         for _ in range(users.FREE_FAILURES):
-            self.upload(blocks(90_000))
+            self.upload(blocks(160_000))
         self.assertEqual(self.used(), 0)
-        self.upload(blocks(90_000))
+        self.upload(blocks(160_000))
         self.assertEqual(self.used(), 1)
 
 

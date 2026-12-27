@@ -24,7 +24,7 @@ from server.users import log_event, refund, spend
 GAME_MODEL = "deepseekv4.1-flash-1214"  # fastest and cheapest that worked in testing
 # MAX_CHARS counts the book's own words. MAX_ALL adds picture descriptions, and keeps a
 # chapter's blocks inside one database record.
-MAX_UPLOAD, MAX_CHARS, MAX_ALL = 15_000_000, 80_000, 250_000
+MAX_UPLOAD, MAX_CHARS, MAX_ALL = 15_000_000, 150_000, 250_000
 LEVELS = ("easy", "medium", "hard")
 # Games get no network access, only their own inline code, and report their crashes.
 GUARD = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
