@@ -36,7 +36,7 @@ Also:
 - **Ask your doubt** by voice and hear the answer.
 - **Lesson games,** built on first play and then saved. **Explain** reads the task out in everyday speech.
 - **Teach it back.** Explain a lesson aloud and earn up to three stars.
-- **13 ways to learn,** including Tanglish and Hinglish written in English letters, spoken the way people talk, with common English words kept.
+- **13 languages,** including Tanglish and Hinglish written in English letters, spoken the way people talk, with common English words kept.
 
 ## How it works
 
