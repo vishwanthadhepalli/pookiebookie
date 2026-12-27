@@ -60,10 +60,13 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
           <strong>Hi {user.name.split(" ")[0]}</strong>
           <small>{user.email || (user.guest ? "Guest: sign in to keep your work and get more" : "Guest on this device")}</small>
         </div>
-        {/* A guest who signed out could never get back in, so they are offered sign-in instead. */}
         {user.guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
         {user.guest && <button onClick={() => setJoining(!joining)}>Create account</button>}
-        {!user.local && !user.guest && <button onClick={onSignOut}>Sign out</button>}
+        {!user.local && (
+          <button onClick={() => (!user.guest || window.confirm("Sign out? A guest can't sign back in, so this work will be lost. Create an account first to keep it.")) && onSignOut()}>
+            Sign out
+          </button>
+        )}
       </div>
       {user.guest && joining && <div className="wide"><Account /></div>}
       {user.unverified && (

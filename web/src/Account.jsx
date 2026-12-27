@@ -12,8 +12,8 @@ const SAID = {
 };
 
 // Create an account or sign in with email and password.
-export default function Account() {
-  const [creating, setCreating] = useState(true);
+export default function Account({ signingIn = false }) {
+  const [creating, setCreating] = useState(!signingIn);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);

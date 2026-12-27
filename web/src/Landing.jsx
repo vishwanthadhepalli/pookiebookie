@@ -37,7 +37,8 @@ const LANGUAGES = ["Tamil", "Hindi", "Telugu", "Kannada", "Malayalam", "Bengali"
 
 export default function Landing({ action, onStart, onGuest, error }) {
   const [at, setAt] = useState(0);
-  const [email, setEmail] = useState(false); // is the email form open?
+  const [email, setEmail] = useState(""); // the email form: closed, "create" or "signin"
+  const openSignIn = () => { setEmail("signin"); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const [speaker, mood] = CHAT[at];
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export default function Landing({ action, onStart, onGuest, error }) {
 
   return (
     <div className="landing">
+      {onGuest && <button className="signin" onClick={openSignIn}>Sign in</button>}
       <section className="hero">
         <div>
           <h2>Stuck on a chapter? Talk it out.</h2>
@@ -60,8 +62,13 @@ export default function Landing({ action, onStart, onGuest, error }) {
             <button onClick={() => document.getElementById("sample").scrollIntoView({ behavior: "smooth" })}>Try a sample</button>
           </div>
           {/* Accounts need Firebase, which is only there when guests are offered too. */}
-          {onGuest && !email && <button className="link" onClick={() => setEmail(true)}>Create account or sign in with email</button>}
-          {onGuest && email && <Account />}
+          {onGuest && !email && <button className="link" onClick={() => setEmail("create")}>Create account with email</button>}
+          {onGuest && email && (
+            <>
+              <Account key={email} signingIn={email === "signin"} />
+              {email === "signin" && <button className="link" onClick={onStart}>Sign in with Google instead</button>}
+            </>
+          )}
           {error && <p className="status" role="alert">{error}</p>}
         </div>
         <div className="hero-stage">

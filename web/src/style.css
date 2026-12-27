@@ -517,3 +517,7 @@ main:has(.landing) { max-width: 1040px; }
 button.link, .landing button.link { background: none; border: 0; box-shadow: none; padding: 6px 0; margin-top: 6px; color: var(--accent); text-decoration: underline; font-size: 14px; }
 .verify { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 12px 16px; border-radius: 16px; background: #fbe3da; }
 .verify p { flex: 1 1 100%; }
+.landing .signin { position: absolute; top: 18px; right: 18px; border-radius: 99px; }
+main:has(.landing) { position: relative; }
+.profile { flex-wrap: wrap; }
+@media (max-width: 560px) { main:has(.landing) .brand { justify-content: flex-start; padding-right: 86px; } .landing .signin { top: 20px; right: 16px; } }
