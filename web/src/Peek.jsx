@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import { GROUPS } from "./tools.js";
 
 // A small example of what each tool gives you, all on the same lesson. Drawn here by hand,
 // so trying them costs nothing.
-const TOOLS = [
-  ["comic", "Comic", "The idea as a short comic between two friends."],
-  ["video", "Video", "A moving scene, explained line by line."],
-  ["reel", "ReelLearn", "Swipeable slides: key idea, example and recap."],
-  ["cards", "Cards", "Quick picture notes of what you tapped."],
-  ["interact", "LearnInteract", "Your tutor explains, hides it, and you say it back."],
-  ["myway", "Read my way", "The book's words, the way you talk."],
-  ["paper", "Pen & Paper", "Write on paper, upload a photo, see your points."],
-];
+const ABOUT = {
+  interact: "Your tutor explains, hides it, and you say it back.",
+  myway: "The book's words, the way you talk.",
+  comic: "The idea as a short comic between two friends.",
+  video: "A moving scene, explained line by line.",
+  reel: "Swipeable slides: key idea, example and recap.",
+  cards: "Quick picture notes of what you tapped.",
+  paper: "Write on paper, upload a photo, see your points.",
+};
 
 // A student looking up at a tower. `show` adds one thing at a time.
 function Tower({ show = 3, still = false }) {
@@ -114,16 +115,21 @@ function Demo({ tool }) {
 }
 
 export default function Peek() {
-  const [tool, setTool] = useState("comic");
-  const about = TOOLS.find(([id]) => id === tool)[2];
+  const [tool, setTool] = useState("interact");
+  const about = ABOUT[tool];
   return (
     <section className="peek">
       <h3>Learn it your way</h3>
       <div className="peek-tabs">
-        {TOOLS.map(([id, name]) => (
-          <button key={id} className={id === tool ? "on" : ""} aria-pressed={id === tool} onClick={() => setTool(id)}>
-            <Icon name={id} /> {name}
-          </button>
+        {GROUPS.map(([group, tools]) => (
+          <div key={group} role="group" aria-label={group}>
+            <h4>{group}</h4>
+            {tools.map(([id, name]) => (
+              <button key={id} className={id === tool ? "on" : ""} aria-pressed={id === tool} onClick={() => setTool(id)}>
+                <Icon name={id} /> {name}
+              </button>
+            ))}
+          </div>
         ))}
       </div>
       <p className="peek-about">{about}</p>

@@ -350,7 +350,10 @@ main:has(.workspace) .brand { display: none; }
 .pane-head .pen.on { background: var(--gold); border-color: var(--gold); color: #4a3500; }
 .pages.covered { filter: blur(12px); pointer-events: none; user-select: none; }
 .cover-note { position: absolute; top: 45%; left: 10%; right: 10%; text-align: center; font-weight: 800; padding: 12px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); }
-.toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-group { flex: var(--count) 1 calc(var(--count) * 84px); display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 16px; background: #f6f3fb; }
+.tool-group h4 { margin: 0; text-align: center; font-size: 12px; }
+.tool-group > div { flex: 1; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 6px; }
 .toolbar button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; font-size: 12px; }
 .toolbar button span { font-size: 20px; }
 .toolbar button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -582,7 +585,9 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 /* ---------- an example of each tool ---------- */
 .peek { display: grid; gap: 12px; justify-items: center; }
 .peek h3 { margin: 0; }
-.peek-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.peek-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.peek-tabs > div { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 6px; padding: 8px; border-radius: 20px; background: #f6f3fb; }
+.peek-tabs h4 { width: 100%; margin: 0; text-align: center; font-size: 13px; }
 .peek-tabs button { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; }
 .peek-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .peek-about { text-align: center; }

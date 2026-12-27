@@ -10,9 +10,8 @@ import ReadAlong from "./ReadAlong.jsx";
 import Reel from "./Reel.jsx";
 import Icon from "./Icon.jsx";
 import { track } from "./track.js";
+import { GROUPS, TOOLS } from "./tools.js";
 
-const TOOLS = [["interact", "LearnInteract"], ["cards", "Cards"], ["comic", "Comic"],
-               ["video", "Video"], ["reel", "ReelLearn"], ["paper", "Pen & Paper"], ["myway", "Read my way"]];
 const FROM_MARKS = ["cards", "comic", "video"];
 
 // The book to read on the left, the tools that help beside it, and the lesson map.
@@ -144,12 +143,19 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
 
       <section className="pane pane-tools" aria-label="Learning tools">
         <div className="toolbar">
-          {TOOLS.map(([id, name]) => (
-            <button key={id} className={"tool-" + id + (tool === id ? " on" : "") + (best?.tool === id ? " best" : "")}
-                    aria-pressed={tool === id} aria-describedby={best?.tool === id ? "why-best" : undefined}
-                    onClick={() => open(id)}>
-              <span><Icon name={id} /></span>{name}
-            </button>
+          {GROUPS.map(([group, tools]) => (
+            <div key={group} className="tool-group" role="group" aria-label={group} style={{ "--count": tools.length }}>
+              <h4>{group}</h4>
+              <div>
+                {tools.map(([id, name]) => (
+                  <button key={id} className={"tool-" + id + (tool === id ? " on" : "") + (best?.tool === id ? " best" : "")}
+                          aria-pressed={tool === id} aria-describedby={best?.tool === id ? "why-best" : undefined}
+                          onClick={() => open(id)}>
+                    <span><Icon name={id} /></span>{name}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
         {best?.tool && (
