@@ -75,7 +75,7 @@ export default function Home({ user, profile, plan, learnings, activity, onProfi
         <button className="gear" onClick={() => setMine(true)}><Icon name="settings" /> Settings</button>
         {user.guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
         {user.guest && <button onClick={() => setJoining(!joining)}>Create account</button>}
-        {!user.local && <button onClick={leave}>Sign out</button>}
+        <button onClick={leave}>Sign out</button>
       </div>
       {user.guest && joining && <div className="wide"><Account /></div>}
       {user.unverified && (

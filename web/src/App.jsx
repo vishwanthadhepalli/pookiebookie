@@ -62,6 +62,9 @@ export default function App() {
     })().catch((e) => setError(e.message));
   }, [!!data, started]);
 
+  // Without sign-in there is no account to leave: go back to the home page, keeping the work.
+  const leave = user?.local ? () => { localStorage.removeItem("started"); setStarted(false); window.scrollTo(0, 0); } : signOut;
+
   const change = useCallback((id, update) => {
     setData((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));
   }, []);
@@ -131,7 +134,7 @@ export default function App() {
       {data && !learning && (
         <Home user={user} profile={data.profile} plan={data.plan} learnings={data.learnings} activity={data.activity}
               onProfile={(changes) => setData((d) => ({ ...d, profile: { ...d.profile, ...changes } }))}
-              onOpen={setLearningId} onSignOut={signOut}
+              onOpen={setLearningId} onSignOut={leave}
               onCreated={(l) => { setData((d) => ({ ...d, learnings: [...d.learnings, l] })); setLearningId(l.id); }} />
       )}
       {learning && (

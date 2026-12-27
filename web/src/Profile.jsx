@@ -71,7 +71,7 @@ export default function Profile({ user, profile, plan, onSaved, onBack, onSignOu
         ))}
       </div>
 
-      {!user.local && <button onClick={onSignOut}>Sign out</button>}
+      <button onClick={onSignOut}>Sign out</button>
     </div>
   );
 }
