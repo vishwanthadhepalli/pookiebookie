@@ -51,39 +51,13 @@ function Globe({ map, picked, hidden, onPick }) {
   const { nodes, edges } = useMemo(() => place(map), [map]);
   const [view, setView] = useState({ yaw: 0.4, tilt: -0.25 });
   const drag = useRef(null);
-  const touched = useRef(false);
-  const goal = useRef(null); // the angle that brings the chosen idea to the front
-
-  useEffect(() => {
-    if (picked === null || !picked) return;
-    const [x, , z] = nodes[picked].at;
-    goal.current = Math.atan2(-x, z);
-  }, [picked]);
-
-  // Drift slowly until it is touched; swing round to the chosen idea.
-  useEffect(() => {
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let frame = requestAnimationFrame(function tick() {
-      frame = requestAnimationFrame(tick);
-      setView((old) => {
-        if (drag.current) return old;
-        if (goal.current !== null) {
-          const off = Math.atan2(Math.sin(goal.current - old.yaw), Math.cos(goal.current - old.yaw));
-          if (Math.abs(off) < 0.01) { goal.current = null; return old; }
-          return { ...old, yaw: old.yaw + off * (still ? 1 : 0.1) };
-        }
-        return touched.current || still ? old : { ...old, yaw: old.yaw + 0.003 };
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
   const spots = nodes.map((n) => project(n.at, view.yaw, view.tilt));
-  const order = nodes.map((_, i) => i).sort((a, b) => spots[a].z - spots[b].z); // far ones first
+  // Far ones first; the chosen one last, so nothing covers it.
+  const order = nodes.map((_, i) => i).sort((a, b) => (a === picked) - (b === picked) || spots[a].z - spots[b].z);
 
   return (
     <svg className="globe" viewBox={`0 0 ${SIZE} ${SIZE}`} role="group" aria-label="Mind map. Drag to turn it."
-         onPointerDown={(e) => { touched.current = true; goal.current = null; drag.current = { x: e.clientX, y: e.clientY, moved: 0 }; }}
+         onPointerDown={(e) => { drag.current = { x: e.clientX, y: e.clientY, moved: 0 }; }}
          onPointerMove={(e) => {
            const from = drag.current;
            if (!from) return;
@@ -158,7 +132,7 @@ function Chart({ learningId, chapterId, blocks, language, active, onLight }) {
   useEffect(() => () => onLight(null), []);
 
   const words = (n) => [n.name, n.line, n.hook].filter(Boolean).join(". ");
-  // Said one by one, in the order the book teaches them; the map turns to each.
+  // Said one by one, in the order the book teaches them; each is ringed as it is said.
   const tour = () => nodes.slice(1).map((n) => ({ text: words(n), voice: 1 }));
   const touring = useRef(false);
   useEffect(() => { if (touring.current && voice.active >= 0) setPicked(voice.active + 1); }, [voice.active]);
@@ -216,7 +190,7 @@ function Chart({ learningId, chapterId, blocks, language, active, onLight }) {
   );
 }
 
-// A turning map of the marked part, to understand how the ideas hang together and remember them.
+// A map of the marked part, still until you drag it, to understand how the ideas hang together and remember them.
 export default function MindMap(props) {
   const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
   const [languages, setLanguages] = useState({});
