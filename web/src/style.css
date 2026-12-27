@@ -622,3 +622,8 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .landing .peek-talk .peek-book { font-family: Georgia, serif; }
 .landing .peek-talk .peek-mine { border: 2px solid #9b72f2; }
 .landing .peek-talk .peek-hand { font: 20px/1.6 "Bradley Hand", "Comic Sans MS", cursive; background: repeating-linear-gradient(#fff 0 31px, #cfe0ff 31px 32px); }
+/* the problem, and what helps */
+.fixes { display: grid; gap: 8px; margin-bottom: 16px; }
+.fixes li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 16px; background: #fff; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.fixes li > span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fbe3da; color: var(--accent); }
+.fixes strong { display: block; color: var(--ink); font-size: 15px; }

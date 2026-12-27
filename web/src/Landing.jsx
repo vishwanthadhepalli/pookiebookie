@@ -11,6 +11,13 @@ const STEPS = [
   ["mic", "Say it back", "Explain it in your own words. See what you missed, go again and earn stars."],
 ];
 
+// Why reading gets boring, and what helps.
+const FIXES = [
+  ["idea", "Hard to understand?", "Tap it and hear it in the way you talk."],
+  ["play", "Not interesting?", "Turn it into a comic, video, reel or game."],
+  ["mark", "Lost track?", "A lesson map shows where you are."],
+];
+
 const LANGUAGES = ["Tanglish", "Hinglish", "English", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Bengali",
                    "Gujarati", "Punjabi", "Odia", "Hindi"];
 
@@ -66,8 +73,13 @@ export default function Landing({ action, onStart, onGuest, error }) {
     <div className="landing">
       <section className="hero">
         <div>
-          <h2>Which part is hard?</h2>
-          <p>Mark it in your textbook. Your tutor explains just that, the way you talk.</p>
+          <h2>Make your reading better.</h2>
+          <p>Reading gets boring for a reason. Here's what we do about each one.</p>
+          <ul className="fixes">
+            {FIXES.map(([icon, problem, fix]) => (
+              <li key={problem}><span><Icon name={icon} /></span><div><strong>{problem}</strong>{fix}</div></li>
+            ))}
+          </ul>
           {mode ? <Join key={mode} mode={mode} onMode={setMode} onGoogle={onStart} /> : buttons}
           {error && <p className="status" role="alert">{error}</p>}
         </div>
