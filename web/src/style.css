@@ -662,8 +662,8 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 @keyframes breathe { 50% { transform: scale(1.03, .98); } }
 @keyframes wobble { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-7deg); } 84% { transform: rotate(6deg); } 92% { transform: rotate(-3deg); } }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
-.pet-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 6px; }
-.pet-choices button { display: grid; justify-items: center; gap: 0; padding: 8px; border-radius: 18px; }
+.pet-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin-top: 6px; }
+.pet-choices button { display: grid; justify-items: center; gap: 0; width: calc((100% - 16px) / 3); padding: 8px 2px; border-radius: 18px; }
 .pet-choices button.on { border-color: var(--accent); }
 .pet-choices .creature { width: 90px; height: 90px; }
 @media (prefers-reduced-motion: reduce) { .creature, .creature.happy, .creature.egg, .creature .eyes { animation: none; } }

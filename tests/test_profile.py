@@ -14,8 +14,9 @@ class ProfileTest(unittest.TestCase):
             with self.assertRaises(ValidationError):
                 users.Profile(email=bad)
 
-    def test_only_the_four_pets_can_be_saved(self):
-        self.assertEqual(users.Profile(pet="owl").pet, "owl")
+    def test_only_the_five_pets_can_be_saved(self):
+        for pet in ("dog", "cat", "cow", "horse", "parrot"):
+            self.assertEqual(users.Profile(pet=pet).pet, pet)
         with self.assertRaises(ValidationError):
             users.Profile(pet="shark")
 

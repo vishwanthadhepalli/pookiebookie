@@ -92,7 +92,7 @@ class Profile(BaseModel):
     # Empty clears it.
     email: str | None = Field(None, max_length=200, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")
     language: str | None = Field(None, pattern=r"^[a-z]{2,3}-IN$")
-    pet: str | None = Field(None, pattern=r"^(owl|cat|turtle|dragon)$")
+    pet: str | None = Field(None, pattern=r"^(dog|cat|cow|horse|parrot)$")
 
 
 @router.put("/me")
