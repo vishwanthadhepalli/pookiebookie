@@ -41,6 +41,7 @@ The learning tools are grouped by what you want to do:
 
 Also:
 
+- **Replay** in every kind of learning, and **Back** and **Next** in LearnInteract to move through a lesson.
 - **Ask your doubt** by voice and hear the answer. If you selected a diagram, the model looks at the picture itself.
 - **Lesson games,** built on first play and then saved. **Explain** reads the task out in everyday speech.
 - **Teach it back.** Explain a lesson aloud and earn up to three stars.
