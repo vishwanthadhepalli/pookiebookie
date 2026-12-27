@@ -5,19 +5,19 @@ import useVoice from "./useVoice.js";
 
 // The first thing to do with a new book, said in the student's own language.
 const TAP = {
-  "en-IN": "Tap the part you don't understand 👆",
-  "tae-IN": "Puriyaadha part-a tap pannunga 👆",
-  "hie-IN": "Jo part samajh nahi aaya, usko tap karo 👆",
-  "ta-IN": "புரியாத part-அ tap பண்ணுங்க 👆",
-  "hi-IN": "जो part समझ नहीं आया, उसे tap करो 👆",
-  "te-IN": "అర్థం కాని part ని tap చేయండి 👆",
-  "kn-IN": "ಅರ್ಥ ಆಗದ part ಅನ್ನ tap ಮಾಡಿ 👆",
-  "ml-IN": "മനസ്സിലാവാത്ത part tap ചെയ്യൂ 👆",
-  "mr-IN": "जो part कळला नाही, त्यावर tap करा 👆",
-  "bn-IN": "যে part টা বোঝোনি, সেটা tap করো 👆",
-  "gu-IN": "જે part સમજાયો નથી, એને tap કરો 👆",
-  "pa-IN": "ਜਿਹੜਾ part ਸਮਝ ਨਹੀਂ ਆਇਆ, ਉਹਨੂੰ tap ਕਰੋ 👆",
-  "od-IN": "ଯେଉଁ part ବୁଝି ହେଲା ନାହିଁ, ତାକୁ tap କରନ୍ତୁ 👆",
+  "en-IN": "Select the part you want to learn 👆",
+  "tae-IN": "Neenga padikka virumbura part-a select pannunga 👆",
+  "hie-IN": "Jo part seekhna hai, usko select karo 👆",
+  "ta-IN": "நீங்க படிக்க விரும்புற part-அ select பண்ணுங்க 👆",
+  "hi-IN": "जो part सीखना है, उसे select करो 👆",
+  "te-IN": "మీరు నేర్చుకోవాలనుకునే part ని select చేయండి 👆",
+  "kn-IN": "ನೀವು ಕಲಿಯಬೇಕಾದ part ಅನ್ನ select ಮಾಡಿ 👆",
+  "ml-IN": "പഠിക്കേണ്ട part select ചെയ്യൂ 👆",
+  "mr-IN": "जो part शिकायचा आहे, तो select करा 👆",
+  "bn-IN": "যে part টা শিখতে চাও, সেটা select করো 👆",
+  "gu-IN": "જે part શીખવો છે, એને select કરો 👆",
+  "pa-IN": "ਜਿਹੜਾ part ਸਿੱਖਣਾ ਹੈ, ਉਹਨੂੰ select ਕਰੋ 👆",
+  "od-IN": "ଯେଉଁ part ଶିଖିବାକୁ ଚାହୁଁଛ, ତାକୁ select କରନ୍ତୁ 👆",
 };
 
 // Anu shows a new student round. She looks at what is on screen and says what to do next, so it

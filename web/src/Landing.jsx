@@ -6,7 +6,7 @@ import Sample from "./Sample.jsx";
 import useBack from "./useBack.js";
 
 const STEPS = [
-  ["mark", "Mark", "Upload your chapter, then tap the parts you don't understand on the real page."],
+  ["mark", "Mark", "Upload your chapter, then select the parts you want to learn on the real page."],
   ["interact", "Learn", "Anu or Arjun explains only those lines, in the way you talk. Stop and ask anytime."],
   ["mic", "Say it back", "Explain it in your own words. See what you missed, go again and earn stars."],
 ];

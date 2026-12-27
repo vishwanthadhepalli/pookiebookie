@@ -16,7 +16,7 @@ Built for the Sarvam Year-End Hackathon.
 1. **Start** without signing up, or **create an account** with Google or email for more and to keep your work. Email accounts get full limits once verified. Guests who sign in later keep what they made.
 2. **Create a Learning** for a book or subject, and **add chapters** as PDFs or page photos.
 3. **Follow the lesson map.** Lessons are marked easy, medium or hard, with a "You are here" marker.
-4. **Mark what's hard.** Tap the paragraphs and figures you don't understand, right on your page, or drag across several. The tools below teach only those.
+4. **Mark what's hard.** Select the paragraphs and figures you want to learn, right on your page: tap one, or drag across several. The tools below teach only those.
 
 | Tool | What you get |
 |---|---|

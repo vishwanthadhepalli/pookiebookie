@@ -114,7 +114,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
         <h3 className="pane-title"><Icon name="book" /> Book</h3>
         <div className="pane-head">
           <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
-            <Icon name="mark" /> {marking ? "Tap or drag on what you don't understand" : "Tap what you don't understand"}
+            <Icon name="mark" /> Select the parts of the book you want to learn
           </button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>
@@ -157,7 +157,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
             <strong>Try {TOOLS.find(([id]) => id === best.tool)[1]}:</strong> {best.why}.
           </p>
         )}
-        {!tool && <p className="status">Tap the part you don't understand, then pick a tool.</p>}
+        {!tool && <p className="status">Select the parts you want to learn, then pick a tool.</p>}
         {tool && !taken[group] && (
           <div className="tool-body">
             <p className="status">Mark a part in your book first. Only that part is taught.</p>
