@@ -4,6 +4,7 @@ Build the app first (cd web && npm run build). Run: .venv/bin/uvicorn server.mai
 """
 import base64
 import json
+import logging
 import os
 import secrets
 import re
@@ -17,7 +18,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings, paper, play, reel, users
+from server import learnings, myway, paper, play, reel, users
 from server.auth import current_user
 from server.reel import is_figure
 from server.facts import key_facts, tidy
@@ -26,6 +27,7 @@ from server.prism import explanation_score
 from server.users import spend
 from server.voices import LANGUAGES, SECOND_VOICES, talk
 
+log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://api.sarvam.ai"
 PROMPT = """A 15-year-old is playing a learning game and did not understand the task.
@@ -45,6 +47,7 @@ app.include_router(learnings.router)
 app.include_router(reel.router)
 app.include_router(play.router)
 app.include_router(paper.router)
+app.include_router(myway.router)
 
 
 @app.get("/api/me")
@@ -212,7 +215,7 @@ async def ask(request: Request, learning: str, chapter: str, blocks: str, langua
     seen = await run_in_threadpool(learnings.highlighted_text, uid, learning, chapter, ids)
     await run_in_threadpool(spend, uid, "explanations")
     async with httpx.AsyncClient(timeout=60) as client:
-        question, spoken = await listen(client, audio, content_type)
+        question, spoken = await listen(client, audio, content_type, tidy(seen))
         # Answer in the language they spoke; otherwise the one they picked.
         code = spoken if spoken in LANGUAGES else language if language in LANGUAGES else "en-IN"
         name, voice = LANGUAGES[code]
@@ -254,20 +257,38 @@ async def recording(request: Request) -> tuple[bytes, str]:
     return audio, content_type
 
 
-async def listen(client: httpx.AsyncClient, audio: bytes, content_type: str) -> tuple[str, str | None]:
-    """What was said, and in which language."""
+async def listen(client: httpx.AsyncClient, audio: bytes, content_type: str,
+                 reference: str = "") -> tuple[str, str | None]:
+    """What was said, tidied, and in which language. Sarvam Dictate, with speech to text as backup.
+
+    `reference` is text the speaker is likely talking about, to get its terms spelled right.
+    """
+    headers = {"api-subscription-key": load_key()}
+    voice = {"file": (f"voice.{content_type[6:]}", audio, content_type)}
+    form = {"language_code": "auto", "mode": "codemix", "style": json.dumps({"preset": "light"})}
+    if reference:
+        form["context"] = json.dumps({"reference": reference[:6000]})
     try:
-        res = await client.post(BASE + "/speech-to-text", headers={"api-subscription-key": load_key()},
-                                files={"file": (f"voice.{content_type[6:]}", audio, content_type)},
-                                data={"model": "saaras:v4", "mode": "codemix", "language_code": "unknown"})
+        res = await client.post(BASE + "/v2/dictate", headers=headers, files=voice, data=form)
         res.raise_for_status()
         heard = res.json()
+        text = (heard.get("text") or "").strip()
     except (httpx.HTTPError, ValueError) as error:
-        raise HTTPException(502, "Couldn't hear that. Please try again.") from error
-    text = (heard.get("transcript") or "").strip()
+        log.warning("dictate failed, using speech to text: %r", error)
+        text = ""
+    if not text:
+        try:
+            res = await client.post(BASE + "/speech-to-text", headers=headers, files=voice,
+                                    data={"model": "saaras:v4", "mode": "codemix", "language_code": "unknown"})
+            res.raise_for_status()
+            heard = res.json()
+        except (httpx.HTTPError, ValueError) as error:
+            raise HTTPException(502, "Couldn't hear that. Please try again.") from error
+        text = (heard.get("transcript") or "").strip()
     if not text:
         raise HTTPException(422, "I couldn't hear any words. Please try again.")
-    return text, heard.get("language_code")
+    code = heard.get("language_code")
+    return text, "od-IN" if code == "or-IN" else code  # Dictate spells Odia differently
 
 
 @app.post("/api/teach")

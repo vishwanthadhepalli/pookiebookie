@@ -3,6 +3,7 @@ import { api, fetchFile } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 import { crop, drawPages, Page, style } from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
+import MyWay from "./MyWay.jsx";
 import Paper from "./Paper.jsx";
 import Play from "./Play.jsx";
 import ReadAlong from "./ReadAlong.jsx";
@@ -10,7 +11,7 @@ import Reel from "./Reel.jsx";
 import Icon from "./Icon.jsx";
 
 const TOOLS = [["interact", "LearnInteract"], ["cards", "Cards"], ["comic", "Comic"],
-               ["video", "Video"], ["reel", "ReelLearn"], ["paper", "Pen & Paper"]];
+               ["video", "Video"], ["reel", "ReelLearn"], ["paper", "Pen & Paper"], ["myway", "Read my way"]];
 const FROM_MARKS = ["cards", "comic", "video"];
 
 // The book to read on the left, the tools that help beside it, and the lesson map.
@@ -23,7 +24,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   const [marking, setMarking] = useState(() => matchMedia("(pointer: fine)").matches);
   const [tool, setTool] = useState(null);
   // The marked parts each tool is teaching. LearnInteract stays running while you look at other tools.
-  const [taken, setTaken] = useState({ read: null, interact: null, reel: null, paper: null });
+  const [taken, setTaken] = useState({ read: null, interact: null, reel: null, paper: null, myway: null });
   const [focus, setFocus] = useState(null); // what LearnInteract wants from the book
   const [error, setError] = useState("");
   const book = useRef(null);
@@ -50,7 +51,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
 
   const marks = [...chosen].sort((a, b) => a - b);
   const group = FROM_MARKS.includes(tool) ? "read" : tool;
-  const { read, interact, reel, paper } = taken;
+  const { read, interact, reel, paper, myway } = taken;
   const stale = taken[group] && marks.length > 0 && marks.join() !== taken[group].blocks.join();
 
   function take(name) {
@@ -129,6 +130,11 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           <div className="tool-body" hidden={tool !== "paper"}>
             <Paper key={paper.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={paper.blocks}
                    active={tool === "paper"} onBook={setFocus} />
+          </div>
+        )}
+        {tool === "myway" && myway && (
+          <div className="tool-body">
+            <MyWay key={myway.blocks.join()} learningId={learningId} chapterId={chapter.id} blocks={myway.blocks} />
           </div>
         )}
         {tool === "reel" && reel && (

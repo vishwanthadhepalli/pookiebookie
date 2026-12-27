@@ -499,3 +499,11 @@ main:has(.landing) { max-width: 1040px; }
 @media (min-width: 760px) { .sample { grid-template-columns: 1fr 1fr; } }
 .voice button { background: var(--accent); border-color: var(--accent); box-shadow: none; }
 .next { box-shadow: none; border-radius: 99px; }
+
+/* ---------- read my way ---------- */
+.myway { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.myway > * { flex: none; }
+.myway article { display: grid; gap: 8px; justify-items: start; padding: 12px; border: 1.5px solid var(--line); border-radius: 16px; }
+.myway .mine { font-size: 16px; line-height: 1.6; }
+.myway details p { color: var(--muted); font-size: 13px; }
+.myway summary { cursor: pointer; color: var(--muted); font-size: 13px; }

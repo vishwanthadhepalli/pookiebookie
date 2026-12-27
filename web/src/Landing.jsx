@@ -20,6 +20,7 @@ const STEPS = [
 
 const FEATURES = [
   ["interact", "LearnInteract", "Anu and Arjun talk you through it, light up the lines on your page, ask questions and teach missed ideas again."],
+  ["myway", "Read my way", "The lines you marked, said the way you talk, next to the book's own words."],
   ["cards", "Cards", "Quick picture notes of the part you marked."],
   ["comic", "Comic", "The idea as a short comic between the two friends."],
   ["video", "Video", "Watch the two of them explain it, with a diagram."],

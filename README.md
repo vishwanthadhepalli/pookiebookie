@@ -16,6 +16,7 @@ Built for the Sarvam Year-End Hackathon.
 | Tool | What you get |
 |---|---|
 | **LearnInteract** | Anu and Arjun talk you through it, lighting up each line on your page. They ask questions, and a coach agent teaches again what you missed. |
+| **Read my way** | Your marked lines in everyday, code-mixed language, beside the book's words |
 | **Cards** | Quick picture notes |
 | **Comic** | A short comic between the two friends |
 | **Video** | The two of them explaining it, with a diagram |
@@ -40,7 +41,8 @@ Also:
 | Write each game | `deepseekv4.1-flash-1214`, hosted on Sarvam Token Factory |
 | Word the spoken explanation | Sarvam `sarvam-105b` |
 | Speak it | Sarvam Bulbul (`bulbul:v4-flash`; `bulbul:v4-pro` narrates reels) |
-| Hear a spoken doubt, and know its language | Sarvam speech to text (`saaras:v4`) |
+| Hear a spoken doubt or teach-back, tidy it, and know its language | Sarvam Dictate (`saaras:v4` as backup) |
+| Read my way | Sarvam Mayura (`mayura:v1`, code-mixed) |
 | Plan and write LearnInteract, cards, comic and video scripts, and answers to doubts | Sarvam `sarvam-105b` |
 | Read your handwritten answer | Sarvam Document AI |
 | Set the written question and mark the answer | Sarvam `sarvam-105b` |
