@@ -25,20 +25,39 @@ Built for the Sarvam Year-End Hackathon.
 | **Your language** | On first login Anu asks which language to teach in, including Tanglish and Hinglish, and saves it to your profile. |
 | **Guided start** | Anu shows a new student round, ringing the next thing to use and saying it aloud. Skip it any time; Help brings it back. |
 | **Suggested tool** | Mark a part and the app lights up the way that suits it: Video for a process, Cards for facts, Comic for a story, LearnInteract for ideas and sums. |
-| **LearnInteract** | Pick Arjun or Anu. Your tutor explains one small chunk with a moving drawing, hides it, and asks you to say it back by voice or typing. You see what was right, wrong and missing, and only the gaps are taught again. |
-| **Read my way** | Your marked lines in everyday, code-mixed language, beside the book's words |
-| **Cards** | Quick picture notes |
-| **Comic** | A short comic between the two friends |
-| **Video** | The two friends explain it over moving cartoon scenes. A script agent plans each scene, an editor model checks the plan, a judge reviews the drawing, and code moves the camera. |
-| **ReelLearn** | A narrated, swipeable reel with your book's figures and triangles drawn to scale |
-| **Pen & Paper** | A written question. Answer on paper, upload a photo, and see which marking points you got. |
+
+The learning tools are grouped by what you want to do:
+
+| | Tool | What you get |
+|---|---|---|
+| **Understand it** | **LearnInteract** | Pick Arjun or Anu. Your tutor explains one small chunk with a moving drawing, hides it, and asks you to say it back by voice or typing. You see what was right, wrong and missing, and only the gaps are taught again. |
+| | **Read my way** | Your marked lines in everyday, code-mixed language, beside the book's words |
+| **Visualize it** | **Comic** | A short comic between the two friends |
+| | **Video** | The two friends explain it over moving cartoon scenes. A script agent plans each scene, an editor model checks the plan, a judge reviews the drawing, and code moves the camera. |
+| | **ReelLearn** | A narrated, swipeable reel with your book's figures and triangles drawn to scale |
+| **Remember it** | **Cards** | Quick picture notes |
+| | **Pen & Paper** | A written question. Answer on paper, upload a photo, and see which marking points you got. |
 
 Also:
 
 - **Ask your doubt** by voice and hear the answer. If you selected a diagram, the model looks at the picture itself.
 - **Lesson games,** built on first play and then saved. **Explain** reads the task out in everyday speech.
 - **Teach it back.** Explain a lesson aloud and earn up to three stars.
-- **13 languages,** including Tanglish and Hinglish written in English letters, spoken the way people talk, with common English words kept.
+- **13 languages,** listed below, spoken the way people talk, with common English words kept.
+
+## Languages
+
+| Language | Written as | Language | Written as |
+|---|---|---|---|
+| English | English | Malayalam | മലയാളം |
+| Hindi | हिन्दी | Marathi | मराठी |
+| Hinglish | Hindi in English letters | Bengali | বাংলা |
+| Tamil | தமிழ் | Gujarati | ગુજરાતી |
+| Tanglish | Tamil in English letters | Punjabi | ਪੰਜਾਬੀ |
+| Telugu | తెలుగు | Odia | ଓଡ଼ିଆ |
+| Kannada | ಕನ್ನಡ | | |
+
+The home page sample can be heard in all of them.
 
 ## How it works
 
