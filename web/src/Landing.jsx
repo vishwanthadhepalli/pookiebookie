@@ -53,7 +53,12 @@ export default function Landing({ action, onStart, onGuest, error }) {
 
   // Accounts need Firebase, which is only there when guests are offered too.
   const signUp = onGuest ? () => open("signup") : onStart;
-  const joinLabel = onGuest ? "Do this with your own book" : action;
+  // Straight into the app, as a guest, in the language they just listened to.
+  const ownBook = (language) => {
+    localStorage.setItem("pick", language);
+    window.scrollTo(0, 0);
+    (onGuest || onStart)();
+  };
   const trySample = () => {
     demo.current();
     document.getElementById("sample").scrollIntoView({ behavior: "smooth" });
@@ -83,7 +88,7 @@ export default function Landing({ action, onStart, onGuest, error }) {
           {mode ? <Join key={mode} mode={mode} onMode={setMode} onGoogle={onStart} /> : buttons}
           {error && <p className="status" role="alert">{error}</p>}
         </div>
-        <Sample start={demo} onJoin={signUp} joinLabel={joinLabel} />
+        <Sample start={demo} onJoin={ownBook} joinLabel="Do this with your own book" />
       </section>
 
       <Peek />

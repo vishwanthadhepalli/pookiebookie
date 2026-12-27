@@ -75,7 +75,7 @@ function Lesson({ language, start, onJoin, joinLabel }) {
             <>
               <p><span className={picked === 0 ? "yes" : "no"}><Icon name={picked === 0 ? "check" : "close"} /></span>
                 {picked === 0 ? lesson.right : lesson.wrong}</p>
-              <button className="primary" onClick={onJoin}>{joinLabel} <Icon name="next" /></button>
+              <button className="primary" onClick={() => onJoin(language)}>{joinLabel} <Icon name="next" /></button>
             </>
           )}
         </div>

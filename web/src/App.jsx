@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { api, post } from "./api.js";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { api, post, saveLanguage } from "./api.js";
 import { continueAsGuest, signIn, signOut, start } from "./auth.js";
 import Game from "./Game.jsx";
 import Guide from "./Guide.jsx";
@@ -38,6 +38,23 @@ export default function App() {
       })
       .catch((e) => setError(e.message));
   }, [user?.email, user?.local, user?.guest, user?.unverified]);
+
+  // Came from "Do this with your own book": keep that language and open a place to add the chapter.
+  useLayoutEffect(() => {
+    const pick = localStorage.getItem("pick");
+    if (!pick || !data || (user.local && !started)) return;
+    localStorage.removeItem("pick");
+    (async () => {
+      if (!data.profile.language) {
+        setData((d) => ({ ...d, profile: { ...d.profile, language: pick } }));
+        await saveLanguage(pick);
+      }
+      if (data.learnings.length) return;
+      const made = await post("/api/learnings", { title: "My book" });
+      setData((d) => ({ ...d, learnings: [...d.learnings, made] }));
+      setLearningId(made.id);
+    })().catch((e) => setError(e.message));
+  }, [!!data, started]);
 
   const change = useCallback((id, update) => {
     setData((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));
