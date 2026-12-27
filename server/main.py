@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings, myway, paper, play, reel, suggest, tutor, users
+from server import learnings, mindmap, myway, paper, play, reel, suggest, tutor, users
 from server.auth import current_user
 from server.reel import is_figure
 from server.video import produce
@@ -53,6 +53,7 @@ app.include_router(reel.router)
 app.include_router(play.router)
 app.include_router(paper.router)
 app.include_router(myway.router)
+app.include_router(mindmap.router)
 app.include_router(tutor.router)
 app.include_router(suggest.router)
 

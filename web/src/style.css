@@ -696,3 +696,19 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .reply .saw { font-size: 12px; font-weight: 800; color: #6b46c1; }
 
 .sheet .replay { width: 100%; }
+
+/* Mind map */
+.mindmap { flex: 1; min-height: 520px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.mindmap > * { flex-shrink: 0; }
+.globe { width: 100%; max-height: 420px; touch-action: none; cursor: grab; user-select: none; border-radius: 18px; background: radial-gradient(circle, #fff 30%, #f1ecf9); }
+.globe text, .peek-map text { text-anchor: middle; dominant-baseline: central; font-weight: 700; }
+.globe .how { font-size: 10px; fill: #5b5468; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.bubble-node { cursor: pointer; }
+.idea { border: 2px solid; border-radius: 14px; padding: 10px 12px; background: #fff; }
+.idea p { margin: 6px 0; }
+.idea .hook { background: #fffaeb; border-radius: 10px; padding: 6px 8px; }
+.map-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.map-actions button { flex: 1 1 130px; }
+.peek-map { width: 100%; max-width: 420px; }
+.peek-map text { font-size: 12px; fill: #1e1830; }
+.peek-map text.mid { fill: #fff; }

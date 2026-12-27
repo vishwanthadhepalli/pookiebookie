@@ -8,6 +8,7 @@ import { GROUPS } from "./tools.js";
 const ABOUT = {
   interact: "Your tutor explains, hides it, and you say it back.",
   myway: "The book's words, the way you talk.",
+  mindmap: "A map you can turn: how the ideas connect, then test your memory.",
   comic: "The idea as a short comic between two friends.",
   video: "A moving scene, explained line by line.",
   reel: "Swipeable slides: key idea, example and recap.",
@@ -62,6 +63,21 @@ function Demo({ tool }) {
       <div className="panel"><Says who={0} mood="curious" text="Which angle is it when I look up?" /><Tower show={1} still /></div>
       {at >= 1 && <div className="panel"><Says who={1} text="Elevation! You're raising your eyes." /><Tower still /></div>}
     </div>
+  );
+  if (tool === "mindmap") return (
+    <svg className="peek-map" viewBox="0 0 320 170" aria-hidden="true">
+      {[["Line of sight", 60, 40, "#c2452d"], ["Elevation", 262, 52, "#2f6fd6"], ["Depression", 160, 148, "#1f8a5b"]].map(([name, x, y, colour], i) => (
+        at >= i && (
+          <g key={name} className="pop">
+            <line x1="160" y1="85" x2={x} y2={y} stroke={colour} strokeWidth="3" />
+            <rect x={x - 52} y={y - 15} width="104" height="30" rx="13" fill="#fff" stroke={colour} strokeWidth="2.5" />
+            <text x={x} y={y}>{at > 3 && i === at % 3 ? "?" : name}</text>
+          </g>
+        )
+      ))}
+      <rect x="112" y="68" width="96" height="34" rx="15" fill="#1e1830" />
+      <text x="160" y="85" className="mid">Angles</text>
+    </svg>
   );
   if (tool === "video") return (
     <div className="peek-video">
