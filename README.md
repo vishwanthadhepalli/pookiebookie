@@ -4,7 +4,12 @@
 
 Built for the Sarvam Year-End Hackathon.
 
-**Live demo:** https://pookiebookie-997183100951.asia-south1.run.app (sign in with Google)
+## Try it live
+
+**https://pookiebookie-997183100951.asia-south1.run.app**
+
+- **Without an account:** tap a line on the sample page and Anu explains it, in Tanglish, Hinglish or English.
+- **With your own book:** sign up or sign in with Google, or with email and password, or continue without sign-up.
 
 ## What it does
 
@@ -31,7 +36,7 @@ Also:
 - **Ask your doubt** by voice and hear the answer.
 - **Lesson games,** built on first play and then saved. **Explain** reads the task out in everyday speech.
 - **Teach it back.** Explain a lesson aloud and earn up to three stars.
-- **11 languages,** spoken the way people talk, with common English words kept.
+- **13 ways to learn,** including Tanglish and Hinglish written in English letters, spoken the way people talk, with common English words kept.
 
 ## How it works
 
