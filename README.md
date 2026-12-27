@@ -10,7 +10,7 @@
 
 *Upload a textbook chapter, select the part you want to learn, and use AI to **visualize**, **understand** and **test** it, in **13 languages**, the way you talk.*
 
-🔗 [Live app](https://pookiebookie-997183100951.asia-south1.run.app) • 🎧 [Try the sample, no account needed](https://pookiebookie-997183100951.asia-south1.run.app) • 💻 [Source](https://github.com/vishwanthadhepalli/pookiebookie) • 🗄️ [Database design](docs/DATABASE.md)
+🔗 [Live app](https://pookiebookie-997183100951.asia-south1.run.app) • 🎧 [Try the sample, no account needed](https://pookiebookie-997183100951.asia-south1.run.app) • 💻 [Source](https://github.com/vishwanthadhepalli/pookiebookie) • 🗄️ [Database design](docs/DATABASE.md) • 🤖 [Agents and memory](docs/AGENTS.md)
 
 <img src="docs/home.png" alt="PookieBookie home page" width="85%" />
 
@@ -44,6 +44,11 @@ The tools are grouped by what you want to do:
 - **Easy to follow:** progress bars, **Replay** in every kind of learning, and **Back** and **Next** in LearnInteract.
 - **Your way:** pick a language on first login, and change it inside any learning tool.
 - **Start anyhow:** without sign-up, or with Google or email.
+
+## 🤖 Agentic Learning with Memory
+
+Models with narrow roles plan, teach, mark, draw and judge; code checks their work and remembers how you did.
+In LearnInteract only the ideas you missed are taught again. [How it works, with diagrams](docs/AGENTS.md).
 
 ## 🧩 Sarvam AI Products Used
 
