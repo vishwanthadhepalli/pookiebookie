@@ -9,9 +9,15 @@ from typing import Annotated
 
 from fastapi import Header, HTTPException
 
-# People using the app without signing up (Firebase anonymous sign-in). They get smaller limits.
+# People with no proven account: no sign-up, or an email they haven't verified. Smaller limits.
 # Filled from the token on every request, so it is right whenever a limit is checked.
 GUESTS: set[str] = set()
+
+
+def unproven(claims: dict) -> bool:
+    """Anyone can make these up, so they can't have full limits."""
+    google = "google.com" in claims.get("firebase", {}).get("identities", {})
+    return not (claims.get("email_verified") or google)
 
 
 def current_user(authorization: Annotated[str, Header()] = "",
@@ -27,8 +33,7 @@ def current_user(authorization: Annotated[str, Header()] = "",
             if claims["iss"] != f"https://securetoken.google.com/{project}":
                 raise ValueError("wrong issuer")
             uid = claims["sub"]
-            guest = claims.get("firebase", {}).get("sign_in_provider") == "anonymous"
-            (GUESTS.add if guest else GUESTS.discard)(uid)
+            (GUESTS.add if unproven(claims) else GUESTS.discard)(uid)
             return uid
         except (ValueError, KeyError, TypeError):
             raise HTTPException(401, "Please sign in again.") from None

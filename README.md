@@ -8,7 +8,7 @@ Built for the Sarvam Year-End Hackathon.
 
 ## What it does
 
-1. **Start** without signing up, or **sign in** with Google for more and to keep your work. Guests who sign in later keep what they made.
+1. **Start** without signing up, or **create an account** with Google or email for more and to keep your work. Email accounts get full limits once verified. Guests who sign in later keep what they made.
 2. **Create a Learning** for a book or subject, and **add chapters** as PDFs or page photos.
 3. **Follow the lesson map.** Lessons are marked easy, medium or hard, with a "You are here" marker.
 4. **SpotLearn.** Swipe or tap the paragraphs and figures you want, right on your page. The tools below teach only those.
@@ -100,7 +100,7 @@ These cover the lesson planning and checks, marking, and the maths of the sample
 
 The app runs on Google Cloud Run, with Firebase Authentication and Firestore for users and data, and the Sarvam key in Secret Manager.
 
-1. In Firebase, enable Google and Anonymous sign-in, create a Firestore database and publish `firestore.rules`.
+1. In Firebase, enable Google, Email/Password and Anonymous sign-in, create a Firestore database and publish `firestore.rules`.
 2. Add your app's address to Firebase's authorised domains.
 3. Give the Cloud Run service account the Cloud Datastore User role on the Firebase project.
 4. Deploy with `FIREBASE_PROJECT_ID` and `FIREBASE_API_KEY` set:

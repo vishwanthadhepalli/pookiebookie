@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { post } from "./api.js";
-import { signIn } from "./auth.js";
+import Account from "./Account.jsx";
+import { checkVerified, resendVerification, signIn } from "./auth.js";
 import Bar, { count } from "./Bar.jsx";
 import Icon from "./Icon.jsx";
 import { starsOf } from "./Stars.jsx";
@@ -32,6 +33,8 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [joining, setJoining] = useState(false); // a guest opening the email form
+  const [note, setNote] = useState("");
   const all = tally(learnings);
   const rank = RANKS.findLastIndex(([need]) => all.points >= need);
   const [floor, icon, name] = RANKS[rank];
@@ -59,8 +62,20 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
         </div>
         {/* A guest who signed out could never get back in, so they are offered sign-in instead. */}
         {user.guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
+        {user.guest && <button onClick={() => setJoining(!joining)}>Create account</button>}
         {!user.local && !user.guest && <button onClick={onSignOut}>Sign out</button>}
       </div>
+      {user.guest && joining && <div className="wide"><Account /></div>}
+      {user.unverified && (
+        <div className="wide verify">
+          <p>We sent a link to <b>{user.email}</b>. Verify it to get full daily limits.</p>
+          <button onClick={() => checkVerified().then((ok) => ok || setNote("Not verified yet. Check your spam folder too."))
+                                  .catch(() => setNote("Couldn't check. Try again."))}>I've verified</button>
+          <button onClick={() => resendVerification().then(() => setNote("Sent again."))
+                                  .catch(() => setNote("Wait a minute before sending again."))}>Send again</button>
+          {note && <small role="status">{note}</small>}
+        </div>
+      )}
 
       <section>
         <div className="rank">

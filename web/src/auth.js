@@ -10,9 +10,13 @@ export async function start(onUser) {
   auth = sdk.getAuth(initializeApp(config));
   tell = () => {
     const u = auth.currentUser;
-    onUser(u && { name: u.isAnonymous ? "Guest" : u.displayName || "Learner", email: u.email || "", guest: u.isAnonymous });
+    onUser(u && { name: u.isAnonymous ? "Guest" : u.displayName || "Learner", email: u.email || "", guest: u.isAnonymous,
+                  unverified: !u.isAnonymous && !u.emailVerified });
   };
-  sdk.onAuthStateChanged(auth, tell);
+  sdk.onAuthStateChanged(auth, async (u) => {
+    if (u && !u.isAnonymous && !u.emailVerified) await refresh().catch(() => {}); // verified since last time?
+    tell();
+  });
 }
 
 // Use the app without signing up.
@@ -34,6 +38,32 @@ export async function signIn() {
   }
 }
 export const signOut = () => firebase.signOut(auth);
+
+// Ask Firebase again, so a just-verified email counts straight away.
+async function refresh() {
+  await auth.currentUser.reload();
+  await auth.currentUser.getIdToken(true);
+}
+
+export async function createAccount(name, email, password) {
+  const guest = auth.currentUser?.isAnonymous;
+  const made = guest // a guest signing up keeps the same account, so nothing is lost
+    ? await firebase.linkWithCredential(auth.currentUser, firebase.EmailAuthProvider.credential(email, password))
+    : await firebase.createUserWithEmailAndPassword(auth, email, password);
+  await firebase.updateProfile(made.user, { displayName: name });
+  await firebase.sendEmailVerification(made.user).catch(() => {}); // can be sent again later
+  await refresh();
+  tell();
+}
+
+export const emailSignIn = (email, password) => firebase.signInWithEmailAndPassword(auth, email, password);
+export const resetPassword = (email) => firebase.sendPasswordResetEmail(auth, email);
+export const resendVerification = () => firebase.sendEmailVerification(auth.currentUser);
+export async function checkVerified() {
+  await refresh();
+  tell();
+  return auth.currentUser.emailVerified;
+}
 
 export async function authHeaders() {
   if (auth) return { Authorization: `Bearer ${await auth.currentUser.getIdToken()}` };

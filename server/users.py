@@ -41,12 +41,12 @@ def spend(uid: str, what: str) -> None:
     store, path, plan = get_store(), usage_path(uid), plan_of(uid)
     store.set(path, {"uid": uid})
     if store.bump(path, what) > PLANS[plan][what]:
-        more = "Sign in with Google for more." if plan == "guest" else "Come back tomorrow."
+        more = "Sign in with Google or verify your email for more." if plan == "guest" else "Come back tomorrow."
         raise HTTPException(429, f"You've reached today's limit for {what}. {more}")
     if plan == "guest":
         shared = f"guests/{date.today()}"
         if store.bump(shared, what) > ALL_GUESTS[what]:
-            raise HTTPException(429, "Guests have used up today's limit. Sign in with Google to keep going.")
+            raise HTTPException(429, "Guests have used up today's limit. Sign in with Google or verify your email to keep going.")
 
 
 def log_event(uid: str, kind: str, about: dict) -> None:

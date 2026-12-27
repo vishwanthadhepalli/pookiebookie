@@ -31,7 +31,7 @@ export default function App() {
         setData(me);
       })
       .catch((e) => setError(e.message));
-  }, [user?.email, user?.local, user?.guest]);
+  }, [user?.email, user?.local, user?.guest, user?.unverified]);
 
   const change = useCallback((id, update) => {
     setData((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));

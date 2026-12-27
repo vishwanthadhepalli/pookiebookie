@@ -5,7 +5,7 @@ from unittest import mock
 from fastapi import HTTPException
 
 from server import users
-from server.auth import GUESTS
+from server.auth import GUESTS, unproven
 from server.store import FileStore
 from pathlib import Path
 
@@ -18,6 +18,13 @@ class Guests(unittest.TestCase):
         patch = mock.patch.object(users, "get_store", return_value=FileStore(Path(folder.name)))
         patch.start()
         self.addCleanup(patch.stop)
+
+    def test_only_google_or_a_verified_email_gets_full_limits(self):
+        firebase = lambda provider, ids: {"firebase": {"sign_in_provider": provider, "identities": ids}}
+        self.assertTrue(unproven(firebase("anonymous", {})))
+        self.assertTrue(unproven({**firebase("password", {"email": ["a@b.c"]}), "email_verified": False}))
+        self.assertFalse(unproven({**firebase("password", {"email": ["a@b.c"]}), "email_verified": True}))
+        self.assertFalse(unproven(firebase("google.com", {"google.com": ["1"]})))
 
     def test_a_guest_gets_less(self):
         GUESTS.add("g1")
