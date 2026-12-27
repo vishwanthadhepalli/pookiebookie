@@ -637,7 +637,7 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .who > span:last-child { min-width: 0; }
 .who strong { display: block; }
 .who small { font-weight: 500; overflow-wrap: anywhere; }
-.who em { display: inline-flex; align-items: center; font-size: 12px; font-style: normal; color: var(--accent); }
+.profile .gear { display: inline-flex; align-items: center; gap: 5px; }
 .me { display: grid; gap: 12px; width: 100%; max-width: 460px; margin: 0 auto; }
 .me-top { display: flex; justify-content: space-between; align-items: center; }
 .me-top h2 { margin: 0; }

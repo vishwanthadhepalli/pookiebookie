@@ -38,7 +38,7 @@ export default function Profile({ user, profile, plan, onSaved, onBack, onSignOu
     <div className="me">
       <div className="me-top">
         <button className="back" onClick={onBack}><Icon name="back" /> My Learnings</button>
-        <h2>My profile</h2>
+        <h2>Settings</h2>
       </div>
 
       <form className="me-card" onSubmit={save}>

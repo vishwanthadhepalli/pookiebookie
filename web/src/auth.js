@@ -13,7 +13,10 @@ export async function start(onUser) {
   auth = sdk.getAuth(initializeApp(config));
   tell = () => {
     const u = auth.currentUser;
-    onUser(u && { name: u.isAnonymous ? "Guest" : u.displayName || "Learner", email: u.email || "", guest: u.isAnonymous,
+    // A guest who links Google keeps a blank name of their own: Google's is in providerData.
+    const from = u?.providerData?.find((p) => p.displayName || p.email);
+    onUser(u && { name: u.isAnonymous ? "Guest" : u.displayName || from?.displayName || "Learner",
+                  email: u.email || from?.email || "", guest: u.isAnonymous,
                   unverified: !u.isAnonymous && !u.emailVerified });
   };
   sdk.onAuthStateChanged(auth, async (u) => {

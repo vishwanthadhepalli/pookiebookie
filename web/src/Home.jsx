@@ -32,7 +32,7 @@ const BADGES = [
 ];
 
 export default function Home({ user, profile, plan, learnings, activity, onProfile, onOpen, onCreated, onSignOut }) {
-  const [mine, setMine] = useState(false); // the profile page
+  const [mine, setMine] = useState(false); // the settings page
   useBack(mine, () => setMine(false));
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
@@ -65,14 +65,14 @@ export default function Home({ user, profile, plan, learnings, activity, onProfi
   return (
     <div className="dash">
       <div className="profile wide">
-        <button className="who" onClick={() => setMine(true)} aria-label="Open my profile">
+        <button className="who" onClick={() => setMine(true)} aria-label="Open settings">
           <span className="avatar" aria-hidden="true">{known[0]}</span>
           <span>
             <strong>Hi {known.split(" ")[0]}</strong>
             <small>{user.email || profile.email || (user.guest ? "Guest: sign in to keep your work and get more" : "Guest on this device")}</small>
-            <em>My profile <Icon name="next" /></em>
           </span>
         </button>
+        <button className="gear" onClick={() => setMine(true)}><Icon name="settings" /> Settings</button>
         {user.guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
         {user.guest && <button onClick={() => setJoining(!joining)}>Create account</button>}
         {!user.local && <button onClick={leave}>Sign out</button>}
