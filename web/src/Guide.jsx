@@ -26,6 +26,7 @@ const TAP = {
 const STEPS = [
   ["done", ".play-book .talk, .recall", null,
    "You're all set! Listen, then say it back in your own words. Ask me again any time from Help."],
+  ["picked", ".toolbar button.on", null, ""], // a tool is chosen, so she keeps quiet
   ["tutor", ".play-book .tutors", ".play-book .plan",
    "Here's the plan. Pick who teaches you, Arjun or me, then tap Start."],
   ["tool", ".pane-book .pane-head button:nth-child(2)", ".toolbar",
@@ -67,7 +68,7 @@ export default function Guide() {
 
   // Ring the thing to use, and say the step once when it arrives.
   useEffect(() => {
-    if (!on || !id) return;
+    if (!on || !id || id === "picked") return;
     const target = ring && document.querySelector(ring);
     target?.classList.add("guide-here");
     const later = setTimeout(() => {
@@ -84,7 +85,7 @@ export default function Guide() {
     setOn(false);
   }
 
-  if (at < 0 && on) return null; // nothing to guide on this screen, such as the home page
+  if (on && (at < 0 || id === "picked")) return null; // nothing to say here, such as on the home page
   if (!on) {
     return (
       <button className="guide-help" onClick={() => { localStorage.removeItem("guide"); setOn(true); }}>

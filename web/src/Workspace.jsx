@@ -77,17 +77,17 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   // Point at running text: a wide, short-ish box, not a heading, page number or big picture.
   const here = !tapped && !focus && (blocks.find(({ box: [x0, y0, x1, y1] }) => x1 - x0 > 0.45 && y1 - y0 > 0.03 && y1 - y0 < 0.3) || blocks[0]);
 
-  // Once the marking pauses, ask which tool suits what was marked.
+  // Once the marking pauses, ask which tool suits what was marked. Not after a tool has been picked.
   const [hint, setHint] = useState(null);
   useEffect(() => {
-    if (!marks.length) return;
+    if (!marks.length || tool) return;
     const key = marks.join();
     const timer = setTimeout(() => {
       post(`${base}/suggest?blocks=${key}`, {}).then((h) => setHint({ ...h, key })).catch(() => {});
     }, 1500);
     return () => clearTimeout(timer);
-  }, [marks.join()]);
-  const best = hint?.key === marks.join() ? hint : null; // never a suggestion for other marks
+  }, [marks.join(), !!tool]);
+  const best = !tool && hint?.key === marks.join() ? hint : null; // never for other marks, or over a choice
   const group = FROM_MARKS.includes(tool) ? "read" : tool;
   const { read, interact, reel, paper, myway } = taken;
   const stale = taken[group] && marks.length > 0 && marks.join() !== taken[group].blocks.join();
