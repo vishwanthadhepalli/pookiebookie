@@ -44,7 +44,7 @@ function Lesson({ language, start, onJoin, joinLabel }) {
       <div className="leaf-tutor" aria-live="polite">
         <Friend who={1} talking={talking} level={voice.level}
                 mood={picked === 0 ? "cheer" : picked === 1 ? "oops" : "happy"} />
-        <p><b>Anu</b>{at === null ? "Tap a line you don't get. I'll explain just that." : lesson.lines[at].text}</p>
+        <p><b>Anu</b>{at === null ? "Tap a part you don't understand. I'll explain just that." : lesson.lines[at].text}</p>
       </div>
       <div className="leaf-page">
         <svg viewBox="0 0 320 110" role="img" aria-label="A student looking up at the top of a tower">

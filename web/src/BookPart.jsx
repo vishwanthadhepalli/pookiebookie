@@ -50,7 +50,7 @@ export const style = ([x1, y1, x2, y2]) => ({ left: `${x1 * 100}%`, top: `${y1 *
 const inside = (x, y, [x1, y1, x2, y2]) => x >= x1 - 0.01 && x <= x2 + 0.01 && y >= y1 - 0.005 && y <= y2 + 0.005;
 
 // Swipe across paragraphs and figures to mark them; tap one to add or remove it.
-export function Page({ page, places, marking, blocks, chosen, onMark, children }) {
+export function Page({ page, places, marking, blocks, chosen, onMark, hint, children }) {
   const holder = useRef(null);
   const stroke = useRef(null); // {last, moved, start} while a finger is down
   useEffect(() => { holder.current.prepend(page.element); return () => page.element.remove(); }, [page]);
@@ -92,7 +92,13 @@ export function Page({ page, places, marking, blocks, chosen, onMark, children }
       if (block) onMark([block.id], !chosen.has(block.id));
     },
     onPointerCancel: () => { stroke.current = null; },
-  } : {};
+  } : {
+    // A tap always selects a section. A finger that scrolls doesn't count as a tap.
+    onClick: onMark && ((e) => {
+      const block = at(point(e));
+      if (block) onMark([block.id], !chosen.has(block.id));
+    }),
+  };
 
   return (
     <figure>
@@ -100,6 +106,7 @@ export function Page({ page, places, marking, blocks, chosen, onMark, children }
         {places.map(({ box }, i) => <mark key={i} style={style(box)} />)}
         {blocks.map((b) => (chosen.has(b.id) || marking)
           && <b key={b.id} className={chosen.has(b.id) ? "on" : ""} style={style(b.box)} />)}
+        {hint && <span className="tap-here" style={style(hint.box)} aria-hidden="true"><i>👆</i></span>}
         {children}
       </div>
       <figcaption>Page {page.number}</figcaption>
@@ -161,7 +168,7 @@ export default function BookPart({ learningId, chapterId, lesson, onClose }) {
         {error && <p className="status" role="alert">{error}</p>}
         {!pages && !error && <p className="status">Opening your book…</p>}
         {pages?.map((page) => (
-          <Page key={page.number} page={page} marking={marking} chosen={chosen} onMark={mark}
+          <Page key={page.number} page={page} marking={marking} chosen={chosen} onMark={lesson && !marking ? undefined : mark}
                 blocks={blocks.filter((b) => b.page === page.number)}
                 places={lesson ? lesson.places.filter((p) => p.page === page.number) : []} />
         ))}

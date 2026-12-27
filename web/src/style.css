@@ -552,3 +552,9 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .join button:not(.primary):not(.link) { border-radius: 99px; padding: 14px 22px; font-size: 16px; }
 .join .link { justify-self: center; }
 .join .account { margin-top: 0; }
+/* A finger showing where to tap */
+.tap-here { position: absolute; z-index: 3; pointer-events: none; border: 3px solid var(--accent); border-radius: 8px; animation: tap-box 1.6s ease-in-out infinite; }
+.tap-here i { position: absolute; left: 50%; top: 55%; font-size: 34px; font-style: normal; animation: tap-finger 1.6s ease-in-out infinite; }
+@keyframes tap-finger { 0%, 100% { transform: translate(10px, 18px); } 45%, 65% { transform: translate(0, 0) scale(.88); } }
+@keyframes tap-box { 0%, 35%, 100% { background: transparent; } 50%, 75% { background: #ffb8004d; } }
+@media (prefers-reduced-motion: reduce) { .tap-here, .tap-here i { animation: none; } }

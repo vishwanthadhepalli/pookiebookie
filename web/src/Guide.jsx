@@ -3,6 +3,23 @@ import Friend from "./Friend.jsx";
 import Icon from "./Icon.jsx";
 import useVoice from "./useVoice.js";
 
+// The first thing to do with a new book, said in the student's own language.
+const TAP = {
+  "en-IN": "Tap the part you don't understand 👆",
+  "tae-IN": "Puriyaadha part-a tap pannunga 👆",
+  "hie-IN": "Jo part samajh nahi aaya, usko tap karo 👆",
+  "ta-IN": "புரியாத part-அ tap பண்ணுங்க 👆",
+  "hi-IN": "जो part समझ नहीं आया, उसे tap करो 👆",
+  "te-IN": "అర్థం కాని part ని tap చేయండి 👆",
+  "kn-IN": "ಅರ್ಥ ಆಗದ part ಅನ್ನ tap ಮಾಡಿ 👆",
+  "ml-IN": "മനസ്സിലാവാത്ത part tap ചെയ്യൂ 👆",
+  "mr-IN": "जो part कळला नाही, त्यावर tap करा 👆",
+  "bn-IN": "যে part টা বোঝোনি, সেটা tap করো 👆",
+  "gu-IN": "જે part સમજાયો નથી, એને tap કરો 👆",
+  "pa-IN": "ਜਿਹੜਾ part ਸਮਝ ਨਹੀਂ ਆਇਆ, ਉਹਨੂੰ tap ਕਰੋ 👆",
+  "od-IN": "ଯେଉଁ part ବୁଝି ହେଲା ନାହିଁ, ତାକୁ tap କରନ୍ତୁ 👆",
+};
+
 // Anu shows a new student round. She looks at what is on screen and says what to do next, so it
 // follows the student instead of being a slideshow. Each step: when it applies, what to ring, what to say.
 // Checked from the last step to the first: the furthest one that applies wins.
@@ -14,7 +31,7 @@ const STEPS = [
   ["tool", ".pane-book .pane-head button:nth-child(2)", ".toolbar",
    "Nice marking! Now pick how to learn it. The one with the yellow ring suits this part best."],
   ["mark", ".pages .leaf, .pages figure", ".pane-book",
-   "Your book's ready. Swipe over the part you find hard, like using a highlighter."],
+   TAP["en-IN"]],
   ["upload", ".add-chapter input", ".add-chapter",
    "Now add a chapter. A PDF or a clear photo of the pages is fine."],
   ["create", ".new input", ".new",
@@ -31,7 +48,9 @@ export default function Guide() {
   const [at, setAt] = useState(-1);
   const [nudge, setNudge] = useState(0);
   const touched = useRef(false); // browsers only play sound after a tap
-  const voice = useVoice("en-IN", () => {}); // if speech fails, the words are still on screen
+  const mine = TAP[localStorage.getItem("lang")] ? localStorage.getItem("lang") : "en-IN";
+  const spoken = STEPS[at]?.[0] === "mark" ? mine : "en-IN"; // the other steps are in English
+  const voice = useVoice(spoken, () => {}); // if speech fails, the words are still on screen
 
   useEffect(() => {
     if (!on) return;
@@ -42,8 +61,9 @@ export default function Guide() {
     return () => { clearInterval(timer); removeEventListener("pointerdown", tap); };
   }, [on]);
 
-  const [id, , ring, words] = STEPS[at] || [];
-  const speak = () => voice.play([{ text: words, voice: 1 }]);
+  const [id, , ring, english] = STEPS[at] || [];
+  const words = id === "mark" ? TAP[mine] : english;
+  const speak = () => voice.play([{ text: words.replace(" 👆", ""), voice: 1 }]);
 
   // Ring the thing to use, and say the step once when it arrives.
   useEffect(() => {

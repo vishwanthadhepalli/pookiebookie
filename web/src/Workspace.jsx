@@ -52,6 +52,16 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
 
   const marks = [...chosen].sort((a, b) => a - b);
 
+  // Until the student has tapped once, a finger shows where.
+  const [tapped, setTapped] = useState(() => localStorage.getItem("tapped") === "yes");
+  useEffect(() => {
+    if (!chosen.size || tapped) return;
+    localStorage.setItem("tapped", "yes");
+    setTapped(true);
+  }, [chosen.size]);
+  // Point at running text: a wide, short-ish box, not a heading, page number or big picture.
+  const here = !tapped && !focus && (blocks.find(({ box: [x0, y0, x1, y1] }) => x1 - x0 > 0.45 && y1 - y0 > 0.03 && y1 - y0 < 0.3) || blocks[0]);
+
   // Once the marking pauses, ask which tool suits what was marked.
   const [hint, setHint] = useState(null);
   useEffect(() => {
@@ -87,7 +97,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
       <section className="pane pane-book" aria-label="Your book">
         <div className="pane-head">
           <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
-            <Icon name="mark" /> {marking ? "SpotLearn is on: swipe or tap what you want" : "SpotLearn: mark what's hard"}
+            <Icon name="mark" /> {marking ? "SpotLearn: tap a part, or drag across many" : "SpotLearn: tap what you don't understand"}
           </button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>
@@ -95,7 +105,8 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           {error && <p className="status" role="alert">{error}</p>}
           {!pages && !error && <p className="status">Opening your book…</p>}
           {pages?.map((page) => (
-            <Page key={page.number} page={page} places={[]} marking={marking && !focus?.picks} chosen={chosen} onMark={mark}
+            <Page key={page.number} page={page} places={[]} marking={marking && !focus?.picks} chosen={chosen}
+                  onMark={focus?.picks ? undefined : mark} hint={here && here.page === page.number ? here : null}
                   blocks={blocks.filter((b) => b.page === page.number)}>
               {focus?.now?.filter((b) => b.page === page.number).map((b) => (
                 <span key={b.id} className="spot" style={style(b.box)} />
@@ -125,7 +136,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
             <strong>Try {TOOLS.find(([id]) => id === best.tool)[1]}:</strong> {best.why}.
           </p>
         )}
-        {!tool && <p className="status">Mark what you want in your book, then pick a tool.</p>}
+        {!tool && <p className="status">Tap the part you don't understand, then pick a tool.</p>}
         {tool && !taken[group] && (
           <div className="tool-body">
             <p className="status">Mark a part in your book first. Only that part is taught.</p>
