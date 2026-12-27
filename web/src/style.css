@@ -688,3 +688,4 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 @keyframes tear { 0% { opacity: 0; transform: translateY(-3px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .creature.sad, .creature .tear { animation: none; } }
 .pane-title { display: flex; align-items: center; gap: 6px; flex: none; margin: 0; font-size: 16px; }
+.reply .saw { font-size: 12px; font-weight: 800; color: #6b46c1; }

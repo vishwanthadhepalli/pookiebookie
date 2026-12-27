@@ -35,7 +35,7 @@ Built for the Sarvam Year-End Hackathon.
 
 Also:
 
-- **Ask your doubt** by voice and hear the answer.
+- **Ask your doubt** by voice and hear the answer. If you selected a diagram, the model looks at the picture itself.
 - **Lesson games,** built on first play and then saved. **Explain** reads the task out in everyday speech.
 - **Teach it back.** Explain a lesson aloud and earn up to three stars.
 - **13 languages,** including Tanglish and Hinglish written in English letters, spoken the way people talk, with common English words kept.
@@ -57,6 +57,7 @@ Also:
 | Read your handwritten answer | Sarvam Document AI |
 | Set the written question and mark the answer | Sarvam `sarvam-105b` |
 | Comic and video diagrams | `deepseekv4.1-flash-1214` |
+| Answer a doubt about a selected diagram | `gemma4` (Gemma 4 31B) on Sarvam Token Factory |
 
 The app is React (Vite) with a Python FastAPI server.
 

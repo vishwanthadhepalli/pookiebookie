@@ -5,3 +5,5 @@ pypdf
 google-auth
 google-cloud-firestore
 requests
+pypdfium2
+pillow

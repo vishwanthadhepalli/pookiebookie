@@ -31,7 +31,7 @@ const EVENTS = [
   ["POST", /\/suggest$/, "part_marked", (res) => ({ suggested: res.tool })],
   ["POST", /\/recall$/, "recall_answered", (res) => ({ done: res.done, have: res.have, total: res.total })],
   ["POST", /^\/api\/teach$/, "teach_back", (res) => ({ stars_score: res.score })],
-  ["POST", /^\/api\/ask$/, "doubt_asked", (res) => ({ in_book: res.in_book })],
+  ["POST", /^\/api\/ask$/, "doubt_asked", (res) => ({ in_book: res.in_book, saw_picture: res.saw_picture })],
   ["POST", /\/answer$/, "paper_marked"],
   ["POST", /\/done$/, "level_finished"],
 ];
