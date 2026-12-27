@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest import mock
 
-from server import check, coach, plan, play
+from server import check, coach, plan, play, tutor
 
 BLOCKS = [{"text": "A tower is 15 m away.", "tag": "paragraph", "page": 1, "box": [0, 0, 1, 1]}]
 
@@ -93,6 +93,20 @@ class Coach(unittest.TestCase):
         self.assertEqual((second["coach"]["action"], second["part"]), ("next", None))
         self.assertEqual(store.docs["c/learner/k-en-IN-0"]["tried"], [{"block": 0, "style": "steps", "helped": False}])
         self.assertFalse(second["confident"])
+
+
+class TutorCoach(unittest.TestCase):
+    def test_the_tutors_coach_remembers_what_helped_and_tries_another_way(self):
+        store, points = Store(), [{"point": "p", "block": 0}, {"point": "q", "block": 0}]
+        reply = json.dumps({"action": "reteach", "block": 0, "style": "steps", "pace": "slow"})
+        with mock.patch.object(tutor, "get_store", return_value=store), mock.patch.object(play, "get_store", return_value=store), \
+                mock.patch.object(tutor, "log_event"), mock.patch.object(coach, "model_call", return_value=reply):
+            turn = lambda missing: tutor.coach_turn(PLAN, 0, "u", {}, points, missing, "en-IN")
+            first, second, last = turn([0, 1]), turn([0, 1]), turn([])
+        self.assertEqual((first["style"], second["style"], last["style"]), ("steps", "example", None))
+        self.assertEqual([(t["style"], t["helped"]) for t in store.docs["c/learner/k-en-IN-0"]["tried"]],
+                         [("steps", False), ("example", True)])
+        self.assertTrue(store.docs["c/learner/k-en-IN-0"]["confident"])
 
 
 if __name__ == "__main__":

@@ -19,10 +19,11 @@ flowchart TD
     D --> E[Explanation is hidden. Student says it back]
     E --> F[Marker judges meaning, idea by idea]
     F --> G{Code: are those words really in the answer?}
-    G --> H[(Memory: ideas shown, tries, done)]
-    H -->|ideas still missing| I[Only those are taught again, a new way]
+    G --> H[(Memory: ideas shown, tries, ways that helped)]
+    H --> M[Coach reads the memory and chooses]
+    M -->|ideas still missing| I[Only those are taught again, as an example, a comparison or tiny steps]
     I --> E
-    H -->|all shown| J[Next part]
+    M -->|all shown| J[Next part, at the coach's pace]
     H -->|three tries| K[Student may move on]
     J --> D
 ```
@@ -35,6 +36,7 @@ flowchart TD
 | Planner | `sarvam-105b` | The ideas, their order and what each needs | Every selected piece lands in exactly one idea; a forgotten one is put back |
 | Tutor | `sarvam-105b` | How to explain one part, and the checklist to listen for | Each checklist idea has a quote that is really in the book; lines with new numbers are dropped |
 | Marker | `sarvam-105b` | Which ideas the answer shows, and what was wrong | An idea counts only if the student's own words show it |
+| Coach | `sarvam-105b` | Which new way to teach the gaps, and the pace of the next part | Missed ideas are always re-taught; a way is never repeated for a part; no numbers in its message |
 | Script writer | `sarvam-105b` | What each video scene shows | One well-formed scene for every line |
 | Editor | `deepseekv4.1-flash-1214` | Fixes the script's facts and film-making | If it fails, the writer's script stands |
 | Artist | `deepseekv4.1-flash-1214` | Draws each scene and each tutor picture | Unsafe SVG parts and numbers not in the book are removed |
@@ -61,7 +63,7 @@ flowchart LR
 
 | Memory | What is in it | How it changes what happens next |
 |---|---|---|
-| Each LearnInteract part | Ideas already shown, number of tries, done or not | Only missing ideas are asked for again. Reopening a lesson starts at the first part not done |
+| Each LearnInteract part | Ideas already shown, number of tries, done or not, ways tried and whether they helped, pace | Only missing ideas are asked for again. Reopening a lesson starts at the first part not done |
 | The plan for a selection | Ideas, order, which pieces teach each | The same selection is not planned or paid for twice |
 | Earlier parts of a long chapter | Names of lessons already taught | The tutor builds on them without repeating them |
 | Profile | Name, language, study pet | The tutor uses the name and speaks the chosen language |
@@ -72,14 +74,17 @@ flowchart LR
 On the live app this is kept in Firestore under each user; locally, in JSON files. The browser cannot read it
 directly: only the server can (`firestore.rules`). The layout is in [DATABASE.md](DATABASE.md).
 
-## Built, but not connected to a screen yet
+## How it adapts
 
-`server/coach.py` and the `/play/start` and `/play/{n}/next` routes hold a **study coach**. After each round it
-reads what the student missed, which explanation styles (everyday example, analogy, tiny steps) helped or
-did not, and the recent pace, then chooses to re-teach in another style or to move on fast, normal or slow.
-Code holds it to the learn and assess cycle.
+After you say a part back, the **study coach** (`server/coach.py`) reads what you missed, which ways helped
+or did not anywhere in the chapter, and your recent pace.
 
-The current screens do not call it: LearnInteract uses the tutor loop above. Connecting it is the next step.
+- **Ideas still missing:** it picks a way not yet tried for this part (everyday example, comparison or tiny
+  steps), leaning towards one that helped you before. Only the missed ideas are taught again, that way.
+- **Next time:** it notes whether that way got anything across.
+- **Pace:** *quick* makes later parts shorter, *finding it hard* makes them simpler. A part you have already
+  opened keeps the pace it was written at.
+- **If it fails:** the marker's own second explanation is used, so you are never stuck.
 
 ## Not done yet
 

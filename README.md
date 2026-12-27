@@ -48,7 +48,7 @@ The tools are grouped by what you want to do:
 ## 🤖 Agentic Learning with Memory
 
 Models with narrow roles plan, teach, mark, draw and judge; code checks their work and remembers how you did.
-In LearnInteract only the ideas you missed are taught again. [How it works, with diagrams](docs/AGENTS.md).
+In LearnInteract a coach re-teaches only the ideas you missed, in a new way, and sets the pace from what worked before. [How it works, with diagrams](docs/AGENTS.md).
 
 ## 🧩 Sarvam AI Products Used
 

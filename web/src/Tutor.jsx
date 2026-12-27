@@ -19,6 +19,8 @@ function layered(svg, step) {
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.slice(0, open) + css + svg.slice(open));
 }
 
+const WAYS = { example: "an everyday example", analogy: "a comparison", steps: "tiny steps" };
+
 // A lesson is planned in one language, so another language starts it afresh, with the same tutor.
 export default function Tutor(props) {
   const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
@@ -257,6 +259,15 @@ function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, langua
             {result.wrong.map((x, i) => <li key={"w" + i}><span className="no"><Icon name="close" /></span> {x}</li>)}
             {result.missing.map((x, i) => <li key={"m" + i}><span className="no"><Icon name="plus" /></span> Missed: {x}</li>)}
           </ul>
+          {result.coach && (result.coach.style || (result.coach.message && part.number + 1 < part.sections)) && (
+            <p className="coach">
+              <Icon name="idea" />
+              <span>
+                {result.coach.style && <strong>Trying a new way: {WAYS[result.coach.style]}</strong>}
+                {result.coach.message}
+              </span>
+            </p>
+          )}
           {result.again.length > 0 && <h4>Let me explain what you missed</h4>}
           {result.again.map((l, i) => <p key={i} className="msg who1">{l.line}</p>)}
           <Replay onClick={() => again([{ line: result.praise }, ...result.again].filter((l) => l.line))}>Replay the feedback</Replay>
