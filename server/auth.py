@@ -9,6 +9,10 @@ from typing import Annotated
 
 from fastapi import Header, HTTPException
 
+# People using the app without signing up (Firebase anonymous sign-in). They get smaller limits.
+# Filled from the token on every request, so it is right whenever a limit is checked.
+GUESTS: set[str] = set()
+
 
 def current_user(authorization: Annotated[str, Header()] = "",
                  x_local_user: Annotated[str, Header()] = "") -> str:
@@ -22,7 +26,10 @@ def current_user(authorization: Annotated[str, Header()] = "",
             claims = id_token.verify_firebase_token(token, requests.Request(), audience=project)
             if claims["iss"] != f"https://securetoken.google.com/{project}":
                 raise ValueError("wrong issuer")
-            return claims["sub"]
+            uid = claims["sub"]
+            guest = claims.get("firebase", {}).get("sign_in_provider") == "anonymous"
+            (GUESTS.add if guest else GUESTS.discard)(uid)
+            return uid
         except (ValueError, KeyError, TypeError):
             raise HTTPException(401, "Please sign in again.") from None
     # Cloud Run sets K_SERVICE. Never trust a made-up id there.

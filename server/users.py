@@ -9,12 +9,15 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from server.auth import current_user
+from server.auth import GUESTS, current_user
 from server.store import get_store
 
 # Per user per day, so one account can't drain the Sarvam credits. A paid plan is another row here;
 # only the server can change a user's plan.
-PLANS = {"free": {"chapters": 5, "games": 30, "explanations": 100, "readings": 300}}
+PLANS = {"free": {"chapters": 5, "games": 30, "explanations": 100, "readings": 300},
+         "guest": {"chapters": 1, "games": 3, "explanations": 25, "readings": 80}}
+# All guests together, per day: anyone can make a new guest, so each one's limit alone isn't enough.
+ALL_GUESTS = {"chapters": 30, "games": 60, "explanations": 800, "readings": 2500}
 router = APIRouter(prefix="/api")
 
 
@@ -23,6 +26,8 @@ def profile(uid: str) -> dict:
 
 
 def plan_of(uid: str) -> str:
+    if uid in GUESTS:
+        return "guest"
     plan = profile(uid).get("plan")
     return plan if plan in PLANS else "free"
 
@@ -33,10 +38,15 @@ def usage_path(uid: str) -> str:
 
 def spend(uid: str, what: str) -> None:
     """Count one use against today's limit for the user's plan."""
-    store, path = get_store(), usage_path(uid)
+    store, path, plan = get_store(), usage_path(uid), plan_of(uid)
     store.set(path, {"uid": uid})
-    if store.bump(path, what) > PLANS[plan_of(uid)][what]:
-        raise HTTPException(429, f"You've reached today's limit for {what}. Come back tomorrow.")
+    if store.bump(path, what) > PLANS[plan][what]:
+        more = "Sign in with Google for more." if plan == "guest" else "Come back tomorrow."
+        raise HTTPException(429, f"You've reached today's limit for {what}. {more}")
+    if plan == "guest":
+        shared = f"guests/{date.today()}"
+        if store.bump(shared, what) > ALL_GUESTS[what]:
+            raise HTTPException(429, "Guests have used up today's limit. Sign in with Google to keep going.")
 
 
 def log_event(uid: str, kind: str, about: dict) -> None:

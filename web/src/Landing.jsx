@@ -34,7 +34,7 @@ const FEATURES = [
 const CYCLE = ["Learn", "Assess", "Relearn", "Improve", "Assess again", "Confident"];
 const LANGUAGES = ["Tamil", "Hindi", "Telugu", "Kannada", "Malayalam", "Bengali", "Marathi", "Gujarati", "Punjabi", "Odia", "English"];
 
-export default function Landing({ action, onStart, error }) {
+export default function Landing({ action, onStart, onGuest, error }) {
   const [at, setAt] = useState(0);
   const [speaker, mood] = CHAT[at];
 
@@ -44,6 +44,7 @@ export default function Landing({ action, onStart, error }) {
   }, [at]);
 
   const start = <button className="primary" onClick={onStart}>{action} <Icon name="next" /></button>;
+  const guest = onGuest && <button onClick={onGuest}>Continue without sign-up</button>;
 
   return (
     <div className="landing">
@@ -53,6 +54,7 @@ export default function Landing({ action, onStart, error }) {
           <p>Upload your textbook chapter, mark the hard part, and two friends teach it to you in your own language.</p>
           <div className="hero-buttons">
             {start}
+            {guest}
             <button onClick={() => document.getElementById("sample").scrollIntoView({ behavior: "smooth" })}>Try a sample</button>
           </div>
           {error && <p className="status" role="alert">{error}</p>}
@@ -118,7 +120,7 @@ export default function Landing({ action, onStart, error }) {
 
       <section className="last">
         <h3>Fall in love with your books</h3>
-        {start}
+        <div className="hero-buttons">{start}{guest}</div>
         <small>Anu and Arjun are AI and can get things wrong. Check important points with your book.</small>
       </section>
     </div>

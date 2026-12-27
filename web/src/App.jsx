@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, post } from "./api.js";
-import { signIn, signOut, start } from "./auth.js";
+import { continueAsGuest, signIn, signOut, start } from "./auth.js";
 import Game from "./Game.jsx";
 import Home from "./Home.jsx";
 import Landing from "./Landing.jsx";
@@ -31,7 +31,7 @@ export default function App() {
         setData(me);
       })
       .catch((e) => setError(e.message));
-  }, [user?.email, user?.local]);
+  }, [user?.email, user?.local, user?.guest]);
 
   const change = useCallback((id, update) => {
     setData((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));
@@ -80,7 +80,8 @@ export default function App() {
     return (
       <main>
         <Logo />
-        <Landing action={user ? "Start learning" : "Continue with Google"} onStart={begin} error={error} />
+        <Landing action={user ? "Start learning" : "Continue with Google"} onStart={begin} error={error}
+                 onGuest={user ? undefined : () => continueAsGuest().catch((e) => setError(e.message))} />
       </main>
     );
   }

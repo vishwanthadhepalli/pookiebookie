@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { post } from "./api.js";
+import { signIn } from "./auth.js";
 import Bar, { count } from "./Bar.jsx";
 import Icon from "./Icon.jsx";
 import { starsOf } from "./Stars.jsx";
@@ -54,9 +55,11 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
         <span className="avatar" aria-hidden="true">{user.name[0]}</span>
         <div>
           <strong>Hi {user.name.split(" ")[0]}</strong>
-          <small>{user.email || "Guest on this device"}</small>
+          <small>{user.email || (user.guest ? "Guest: sign in to keep your work and get more" : "Guest on this device")}</small>
         </div>
-        {!user.local && <button onClick={onSignOut}>Sign out</button>}
+        {/* A guest who signed out could never get back in, so they are offered sign-in instead. */}
+        {user.guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
+        {!user.local && !user.guest && <button onClick={onSignOut}>Sign out</button>}
       </div>
 
       <section>
