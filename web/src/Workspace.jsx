@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, fetchFile } from "./api.js";
+import { api, fetchFile, post } from "./api.js";
 import Bar, { count } from "./Bar.jsx";
 import { crop, drawPages, Page, style } from "./BookPart.jsx";
 import LessonMap from "./LessonMap.jsx";
@@ -50,6 +50,18 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   });
 
   const marks = [...chosen].sort((a, b) => a - b);
+
+  // Once the marking pauses, ask which tool suits what was marked.
+  const [hint, setHint] = useState(null);
+  useEffect(() => {
+    if (!marks.length) return;
+    const key = marks.join();
+    const timer = setTimeout(() => {
+      post(`${base}/suggest?blocks=${key}`, {}).then((h) => setHint({ ...h, key })).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [marks.join()]);
+  const best = hint?.key === marks.join() ? hint : null; // never a suggestion for other marks
   const group = FROM_MARKS.includes(tool) ? "read" : tool;
   const { read, interact, reel, paper, myway } = taken;
   const stale = taken[group] && marks.length > 0 && marks.join() !== taken[group].blocks.join();
@@ -99,12 +111,18 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
       <section className="pane pane-tools" aria-label="Learning tools">
         <div className="toolbar">
           {TOOLS.map(([id, name]) => (
-            <button key={id} className={"tool-" + id + (tool === id ? " on" : "")} aria-pressed={tool === id}
+            <button key={id} className={"tool-" + id + (tool === id ? " on" : "") + (best?.tool === id ? " best" : "")}
+                    aria-pressed={tool === id} aria-describedby={best?.tool === id ? "why-best" : undefined}
                     onClick={() => open(id)}>
               <span><Icon name={id} /></span>{name}
             </button>
           ))}
         </div>
+        {best?.tool && (
+          <p className="why-best" id="why-best" role="status">
+            <strong>Try {TOOLS.find(([id]) => id === best.tool)[1]}:</strong> {best.why}.
+          </p>
+        )}
         {!tool && <p className="status">Mark what you want in your book, then pick a tool.</p>}
         {tool && !taken[group] && (
           <div className="tool-body">

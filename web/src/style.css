@@ -533,3 +533,8 @@ main:has(.landing) { position: relative; }
 .recall .you { color: var(--muted); margin: 0; }
 .drawing { width: 100%; flex: none; background: #fff; border: 1px solid #eee0d8; border-radius: 14px; }
 .reply .outside { font-size: 12px; font-weight: 800; color: #8a5a00; background: #fffaeb; border: 1px solid #ffe08a; border-radius: 10px; padding: 4px 8px; }
+/* The suggested tool */
+.toolbar button.best { position: relative; outline: 3px solid #ffb800; outline-offset: -1px; animation: glow 1.4s ease-in-out 3; }
+.toolbar button.best::after { content: "Suggested"; position: absolute; top: -7px; right: -2px; font-size: 9px; font-weight: 800; background: #ffb800; color: #4a3500; border-radius: 99px; padding: 1px 6px; }
+.why-best { margin: 0; padding: 8px 10px; border-radius: 12px; background: #fffaeb; border: 1px solid #ffe08a; font-size: 13px; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(255, 184, 0, .35); } }
