@@ -1,6 +1,7 @@
 import unittest
 
 from server.drawing import safe
+from server.main import sourced
 from server.play import numbers
 from server.tutor import judge, lesson_lines, proved_points
 
@@ -38,6 +39,11 @@ class Tutor(unittest.TestCase):
         self.assertNotIn("77", made)
         self.assertNotIn("script", made)
         self.assertEqual(safe("<svg><g></svg>", numbers, set()), "")
+
+    def test_an_answer_is_from_the_book_only_when_it_says_so(self):
+        self.assertEqual(sourced("BOOK\nIt is the long side."), ("It is the long side.", True))
+        self.assertEqual(sourced("**OUTSIDE**\nNot in your book, but yes."), ("Not in your book, but yes.", False))
+        self.assertEqual(sourced("Bookish answer"), ("Bookish answer", False))
 
 
 if __name__ == "__main__":

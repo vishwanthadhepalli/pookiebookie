@@ -532,3 +532,4 @@ main:has(.landing) { position: relative; }
 .recall ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .recall .you { color: var(--muted); margin: 0; }
 .drawing { width: 100%; flex: none; background: #fff; border: 1px solid #eee0d8; border-radius: 14px; }
+.reply .outside { font-size: 12px; font-weight: 800; color: #8a5a00; background: #fffaeb; border: 1px solid #ffe08a; border-radius: 10px; padding: 4px 8px; }

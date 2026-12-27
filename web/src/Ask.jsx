@@ -51,6 +51,7 @@ export default function Ask({ where, blocks, language, onStart, onState }) {
       {reply && (
         <div className="reply" aria-live="polite">
           <p className="you">{reply.question}</p>
+          {!reply.in_book && <p className="outside">Not from your book · check it with your teacher or another source</p>}
           <p>{reply.answer}</p>
           <button onClick={() => { audio.current.currentTime = 0; audio.current.play(); }}><Icon name="sound" /> Hear again · {reply.language}</button>
         </div>
