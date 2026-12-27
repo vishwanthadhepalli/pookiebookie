@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import Account from "./Account.jsx";
+import HowItWorks from "./HowItWorks.jsx";
 import Icon from "./Icon.jsx";
 import Peek from "./Peek.jsx";
 import Sample from "./Sample.jsx";
@@ -102,6 +103,7 @@ export default function Landing({ action, onStart, onGuest, error }) {
       <section className="hero">
         <div>
           <h2>Make your reading better.</h2>
+          <HowItWorks />
           <p>Reading gets boring for a reason. Here's what we do about each one.</p>
           <ul className="fixes">
             {FIXES.map(([icon, problem, fix]) => (

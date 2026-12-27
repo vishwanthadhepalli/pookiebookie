@@ -730,3 +730,21 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 /* The one thing to press next: always in view, ringed and pulsing. */
 .play-book .go-next { position: sticky; bottom: 6px; z-index: 3; flex-shrink: 0; margin: 6px 7px; padding: 14px; font-size: 17px; outline: 3px solid #ffb800; outline-offset: 1px; animation: glow 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .play-book .go-next { animation: none; } }
+
+/* The three-picture explanation at the top of the home page */
+.landing .how { list-style: none; margin: 12px 0; padding: 12px 8px; display: flex; align-items: flex-start; gap: 2px; border-radius: 20px; background: #fff; border: 2px solid #f0e4dc; }
+.landing .how li { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.landing .how li.then { flex: 0 0 auto; align-self: center; margin-bottom: 30px; color: var(--accent); font-size: 18px; }
+.how svg:not(.icon), .how-tutor { width: 80px; max-width: 100%; height: 64px; }
+.how svg text { font-family: inherit; }
+.how p { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.3; color: #1e1830; }
+.how-tutor { display: flex; justify-content: center; position: relative; }
+.how-tutor > svg { width: 64px; height: 64px; }
+.how-tutor span { position: absolute; top: -4px; right: 2px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ffb800; color: #4a3500; font-size: 14px; animation: how-rise 1.8s ease-in-out infinite; }
+.how-tutor span .icon { width: 14px; height: 14px; }
+.how .rise { animation: how-rise 1.8s ease-in-out infinite; }
+.how .finger { animation: how-rise 1.8s ease-in-out infinite; }
+.how .swipe { transform-origin: 18px 0; animation: how-swipe 2.4s ease-in-out infinite; }
+@keyframes how-rise { 50% { transform: translateY(-4px); } }
+@keyframes how-swipe { 0% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .how * { animation: none !important; } }
