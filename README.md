@@ -20,6 +20,7 @@ Built for the Sarvam Year-End Hackathon.
 
 | Tool | What you get |
 |---|---|
+| **My profile** | Your name, email and language in one place, with what you have used today. |
 | **Your language** | On first login Anu asks which language to teach in, including Tanglish and Hinglish, and saves it to your profile. |
 | **Guided start** | Anu shows a new student round, ringing the next thing to use and saying it aloud. Skip it any time; Help brings it back. |
 | **Suggested tool** | Mark a part and the app lights up the way that suits it: Video for a process, Cards for facts, Comic for a story, LearnInteract for ideas and sums. |

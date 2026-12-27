@@ -4,6 +4,8 @@ import Account from "./Account.jsx";
 import { checkVerified, resendVerification, signIn } from "./auth.js";
 import Bar, { count } from "./Bar.jsx";
 import Icon from "./Icon.jsx";
+import Profile from "./Profile.jsx";
+import useBack from "./useBack.js";
 import { starsOf } from "./Stars.jsx";
 import Week from "./Week.jsx";
 
@@ -29,7 +31,9 @@ const BADGES = [
   ["badge", "Chapter champ", (t) => t.finished >= 1],
 ];
 
-export default function Home({ user, learnings, activity, onOpen, onCreated, onSignOut }) {
+export default function Home({ user, profile, plan, learnings, activity, onProfile, onOpen, onCreated, onSignOut }) {
+  const [mine, setMine] = useState(false); // the profile page
+  useBack(mine, () => setMine(false));
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,21 +56,26 @@ export default function Home({ user, learnings, activity, onOpen, onCreated, onS
     }
   }
 
+  const known = profile.name || user.name;
+  // A guest can't sign back in, so leaving loses the work.
+  const leave = () => (!user.guest || window.confirm("Sign out? A guest can't sign back in, so this work will be lost. Create an account first to keep it.")) && onSignOut();
+
+  if (mine) return <Profile user={user} profile={profile} plan={plan} onSaved={onProfile} onBack={() => setMine(false)} onSignOut={leave} />;
+
   return (
     <div className="dash">
       <div className="profile wide">
-        <span className="avatar" aria-hidden="true">{user.name[0]}</span>
-        <div>
-          <strong>Hi {user.name.split(" ")[0]}</strong>
-          <small>{user.email || (user.guest ? "Guest: sign in to keep your work and get more" : "Guest on this device")}</small>
-        </div>
+        <button className="who" onClick={() => setMine(true)} aria-label="Open my profile">
+          <span className="avatar" aria-hidden="true">{known[0]}</span>
+          <span>
+            <strong>Hi {known.split(" ")[0]}</strong>
+            <small>{user.email || profile.email || (user.guest ? "Guest: sign in to keep your work and get more" : "Guest on this device")}</small>
+            <em>My profile <Icon name="next" /></em>
+          </span>
+        </button>
         {user.guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
         {user.guest && <button onClick={() => setJoining(!joining)}>Create account</button>}
-        {!user.local && (
-          <button onClick={() => (!user.guest || window.confirm("Sign out? A guest can't sign back in, so this work will be lost. Create an account first to keep it.")) && onSignOut()}>
-            Sign out
-          </button>
-        )}
+        {!user.local && <button onClick={leave}>Sign out</button>}
       </div>
       {user.guest && joining && <div className="wide"><Account /></div>}
       {user.unverified && (

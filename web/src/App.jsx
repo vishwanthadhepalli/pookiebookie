@@ -28,8 +28,14 @@ export default function App() {
     setPlaying(null);
     if (user === null) forget(); // signed out
     if (!user) return;
-    const profile = user.local ? {} : { name: user.name, email: user.email };
-    post("/api/me", profile, "PUT")
+    // Fill in only what the profile lacks, so a name the student typed is never overwritten.
+    api("/api/me")
+      .then(({ profile }) => {
+        const missing = {};
+        if (!user.local && !profile.name && !["Guest", "Learner"].includes(user.name)) missing.name = user.name;
+        if (user.email && user.email !== profile.email) missing.email = user.email;
+        return post("/api/me", missing, "PUT");
+      })
       .then(() => api("/api/me"))
       .then((me) => {
         if (me.profile.language) localStorage.setItem("lang", me.profile.language);
@@ -37,7 +43,7 @@ export default function App() {
         setData(me);
       })
       .catch((e) => setError(e.message));
-  }, [user?.email, user?.local, user?.guest, user?.unverified]);
+  }, [user?.name, user?.email, user?.local, user?.guest, user?.unverified]);
 
   // Came from "Do this with your own book": keep that language and open a place to add the chapter.
   useLayoutEffect(() => {
@@ -123,7 +129,9 @@ export default function App() {
       {error && <p className="status" role="alert">{error}</p>}
       {(user === undefined || (user && !data)) && !error && <p className="status">Loading…</p>}
       {data && !learning && (
-        <Home user={user} learnings={data.learnings} activity={data.activity} onOpen={setLearningId} onSignOut={signOut}
+        <Home user={user} profile={data.profile} plan={data.plan} learnings={data.learnings} activity={data.activity}
+              onProfile={(changes) => setData((d) => ({ ...d, profile: { ...d.profile, ...changes } }))}
+              onOpen={setLearningId} onSignOut={signOut}
               onCreated={(l) => { setData((d) => ({ ...d, learnings: [...d.learnings, l] })); setLearningId(l.id); }} />
       )}
       {learning && (

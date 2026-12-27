@@ -74,7 +74,8 @@ def account(uid: str) -> dict:
 
 class Profile(BaseModel):
     name: str | None = Field(None, max_length=80)
-    email: str | None = Field(None, max_length=200)
+    # Empty clears it.
+    email: str | None = Field(None, max_length=200, pattern=r"^$|^[^@\s]+@[^@\s]+\.[^@\s]+$")
     language: str | None = Field(None, pattern=r"^[a-z]{2,3}-IN$")
 
 

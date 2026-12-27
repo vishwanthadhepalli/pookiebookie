@@ -632,3 +632,20 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .auth .join { width: 100%; }
 .auth .account { text-align: left; }
 .auth:has(.account) > button.link { display: none; } /* the form has its own switch */
+/* ---------- my profile ---------- */
+.profile .who { flex: 1; display: flex; gap: 10px; align-items: center; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: left; }
+.who > span:last-child { min-width: 0; }
+.who strong { display: block; }
+.who small { font-weight: 500; overflow-wrap: anywhere; }
+.who em { display: inline-flex; align-items: center; font-size: 12px; font-style: normal; color: var(--accent); }
+.me { display: grid; gap: 12px; width: 100%; max-width: 460px; margin: 0 auto; }
+.me-top { display: flex; justify-content: space-between; align-items: center; }
+.me-top h2 { margin: 0; }
+.me-card { display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: #fff; border: 1.5px solid var(--line); }
+.me-card .avatar { justify-self: center; width: 64px; height: 64px; font-size: 28px; }
+.me-card label { display: grid; gap: 4px; font-weight: 700; }
+.me-card input, .me-card select { font-family: inherit; font-size: 16px; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); min-width: 0; }
+.me-card input[readonly] { background: var(--soft); color: var(--muted); }
+.me-card small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.me-use { display: grid; grid-template-columns: 1fr auto; gap: 4px; font-size: 13px; }
+.me { padding-bottom: 48px; } /* clear of the Help button */
