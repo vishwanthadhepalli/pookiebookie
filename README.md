@@ -15,7 +15,7 @@ Built for the Sarvam Year-End Hackathon.
 
 | Tool | What you get |
 |---|---|
-| **LearnInteract** | Pick Arjun or Anu. Your tutor explains one small chunk, hides it, and asks you to say it back by voice or typing. You see what was right, wrong and missing, and only the gaps are taught again. |
+| **LearnInteract** | Pick Arjun or Anu. Your tutor explains one small chunk with a moving drawing, hides it, and asks you to say it back by voice or typing. You see what was right, wrong and missing, and only the gaps are taught again. |
 | **Read my way** | Your marked lines in everyday, code-mixed language, beside the book's words |
 | **Cards** | Quick picture notes |
 | **Comic** | A short comic between the two friends |

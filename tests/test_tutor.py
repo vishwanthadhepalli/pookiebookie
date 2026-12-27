@@ -1,5 +1,7 @@
 import unittest
 
+from server.drawing import safe
+from server.play import numbers
 from server.tutor import judge, lesson_lines, proved_points
 
 BOOK = [{"text": "The line of sight is the line from the eye to the object.", "tag": "paragraph"},
@@ -26,6 +28,16 @@ class Tutor(unittest.TestCase):
     def test_spoken_lines_have_no_block_numbers_or_new_numbers(self):
         found = {"lines": [{"line": "[1]-ல Look [1] (FIGURE) here", "block": 1}, {"line": "It is 99 metres", "block": 0}]}
         self.assertEqual(lesson_lines(found, [0, 1], BOOK), [{"line": "Look here", "blocks": [1]}])
+
+    def test_a_drawing_loses_scripts_and_made_up_numbers(self):
+        svg = ('<svg viewBox="0 0 9 9"><script>x()</script><g data-step="1"><text>30 degrees</text>'
+               '<text><tspan>77 m</tspan></text><circle r="1"><animate attributeName="r"/></circle></g></svg>')
+        made = safe(svg, numbers, {"30"})
+        self.assertIn("30 degrees", made)
+        self.assertIn("<animate", made)
+        self.assertNotIn("77", made)
+        self.assertNotIn("script", made)
+        self.assertEqual(safe("<svg><g></svg>", numbers, set()), "")
 
 
 if __name__ == "__main__":

@@ -531,3 +531,4 @@ main:has(.landing) { position: relative; }
 .recall textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; border-radius: 12px; border: 1px solid #e5d6cd; resize: vertical; }
 .recall ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .recall .you { color: var(--muted); margin: 0; }
+.drawing { width: 100%; flex: none; background: #fff; border: 1px solid #eee0d8; border-radius: 14px; }

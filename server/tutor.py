@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from server.auth import current_user
+from server.drawing import draw
 from server.facts import tidy
 from server.learnings import model_call, owner
 from server.play import load, numbers, read_json, shown, words
@@ -162,6 +163,29 @@ def start(learning_id: str, chapter_id: str, language: str, blocks: str, tutor: 
             "lines": made["lines"], "ask": made["ask"], "total": len(made["points"]),
             # The checklist stays here: showing it first would give the answers away.
             "blocks": shown(plan["blocks"], plan["units"][number]["blocks"])}
+
+
+@router.post("/{number}/drawing")
+def drawing(learning_id: str, chapter_id: str, number: int, language: str, blocks: str, tutor: int = 0,
+            uid: str = Depends(current_user)):
+    """The moving picture for a chunk. Asked for after the lesson, so the tutor needn't wait for it."""
+    if tutor not in (0, 1):
+        raise HTTPException(400, "unknown tutor")
+    plan = load(uid, learning_id, chapter_id, blocks, language)
+    if not 0 <= number < len(plan["units"]):
+        raise HTTPException(404, "not found")
+    made = lesson(uid, (learning_id, chapter_id), plan, number, language, tutor)
+    run, book, store = plan["units"][number]["blocks"], plan["blocks"], get_store()
+    said = hashlib.sha1(json.dumps(made["lines"]).encode()).hexdigest()[:8]
+    key = f"{plan['path']}/extra/drawing-{said}"
+    saved = store.get(key)
+    if saved:
+        return {"svg": saved["svg"]}
+    text = "\n".join(tidy(book[i]["text"]) for i in run)
+    svg = draw(model_call, text, made["lines"], numbers, numbers(text))
+    if svg:
+        store.set(key, {**owner(uid, learning_id, chapter_id), "svg": svg})
+    return {"svg": svg}
 
 
 class Recall(BaseModel):

@@ -7,6 +7,15 @@ import { post, send } from "./api.js";
 import useRecorder from "./useRecorder.js";
 import useVoice from "./useVoice.js";
 
+// Shows the picture up to one step, with that step fading in. A new image restarts its movement.
+function layered(svg, step) {
+  const hide = Array.from({ length: 12 }, (_, i) => i + 1).filter((n) => step && n > step);
+  const css = step ? `<style>${hide.map((n) => `[data-step="${n}"]`).join()}${hide.length ? "{display:none}" : ""}` +
+    `[data-step="${step}"]{animation:in .7s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}</style>` : "";
+  const open = svg.indexOf(">") + 1;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.slice(0, open) + css + svg.slice(open));
+}
+
 // One tutor, one small chunk at a time: they explain, it gets hidden, you say it back.
 // Lives beside the book: `onBook` says which lines to light, or to cover up.
 export default function Tutor({ learningId, chapterId, blocks, active, onBook, onClose }) {
@@ -24,6 +33,9 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
   const [score, setScore] = useState({ got: 0, total: 0 });
   const voice = useVoice(language, setError);
   const speaking = useRef([]);
+  const [picture, setPicture] = useState(null); // null while drawing, "" if there is none
+  const [step, setStep] = useState(0); // how much of the picture to show; 0 for all of it
+  const wanted = useRef(0); // a late drawing for an earlier chunk is dropped
   const { recording, start, stop } = useRecorder(hear, setError);
   const base = `/api/learnings/${learningId}/chapters/${chapterId}`;
   const query = `language=${language}&blocks=${blocks.join()}&tutor=${who}`;
@@ -49,6 +61,12 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
       setAnswer("");
       setResult(null);
       say(data.lines);
+      setStep(0);
+      setPicture(null);
+      const mine = ++wanted.current;
+      post(`${base}/tutor/${data.number}/drawing?${query}`, {})
+        .then((d) => mine === wanted.current && setPicture(d.svg))
+        .catch(() => mine === wanted.current && setPicture(""));
     } catch (e) {
       setError(e.message);
     } finally {
@@ -103,6 +121,11 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
 
   const talking = voice.active >= 0;
   const line = speaking.current[voice.active];
+  // The picture follows the line being said.
+  useEffect(() => {
+    if (phase === "teach" && talking) setStep(voice.active + 1);
+    else if (!talking) setStep(0);
+  }, [voice.active]);
   const mood = doubt === "listening" || doubt === "thinking" ? doubt : recording ? "listening" : busy ? "thinking"
     : phase === "end" || (phase === "feedback" && result.done) ? "cheer" : "happy";
   const hidden = phase === "recall";
@@ -157,8 +180,12 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
 
       {part && phase === "teach" && (
         <>
+          {picture === null && <p className="status">Drawing it for you…</p>}
+          {picture && <img className="drawing" src={layered(picture, step)} alt={`Moving picture of ${part.title}`} />}
           <div className="talk" aria-live="polite">
-            {part.lines.map((l, i) => <p key={i} className={"msg who1" + (line === l ? " on" : "")}>{l.line}</p>)}
+            {part.lines.map((l, i) => (
+              <p key={i} className={"msg who1" + (step === i + 1 ? " on" : "")} onClick={() => setStep(i + 1)}>{l.line}</p>
+            ))}
           </div>
           <Ask key={part.number} where={{ learning: learningId, chapter: chapterId, speaker: who }} blocks={blocks}
                language={language} onStart={voice.stop} onState={setDoubt} />
