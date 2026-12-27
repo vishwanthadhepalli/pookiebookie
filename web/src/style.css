@@ -748,3 +748,8 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 @keyframes how-rise { 50% { transform: translateY(-4px); } }
 @keyframes how-swipe { 0% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .how * { animation: none !important; } }
+
+/* One tap for a whole page; it stays in reach while that page is on screen. */
+.pages .whole { position: sticky; top: 4px; z-index: 5; margin: 0 auto 6px; display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; box-shadow: 0 3px 10px #1e183026; }
+.pages .whole.on { background: #ef476f; border-color: #ef476f; color: #fff; }
+.pages.covered .whole, .pages.teaching .whole { display: none; }

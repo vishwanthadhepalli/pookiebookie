@@ -100,8 +100,16 @@ export function Page({ page, places, marking, blocks, chosen, onMark, hint, chil
     }),
   };
 
+  const all = blocks.length > 0 && blocks.every((b) => chosen.has(b.id));
+
   return (
     <figure>
+      {onMark && blocks.length > 0 && (
+        <button className={"whole" + (all ? " on" : "")} aria-pressed={all}
+                onClick={() => onMark(blocks.map((b) => b.id), !all)}>
+          <Icon name={all ? "check" : "book"} /> {all ? "Page" : "Select whole page"} {page.number}{all ? " selected" : ""}
+        </button>
+      )}
       <div className={"leaf" + (marking ? " marking" : "")} ref={holder} {...handlers}>
         {places.map(({ box }, i) => <mark key={i} style={style(box)} />)}
         {blocks.map((b) => (chosen.has(b.id) || marking)
