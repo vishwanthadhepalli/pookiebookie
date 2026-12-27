@@ -1,0 +1,134 @@
+import { useEffect, useState } from "react";
+import Friend, { NAMES } from "./Friend.jsx";
+import Icon from "./Icon.jsx";
+
+// A small example of what each tool gives you, all on the same lesson. Drawn here by hand,
+// so trying them costs nothing.
+const TOOLS = [
+  ["comic", "Comic", "The idea as a short comic between two friends."],
+  ["video", "Video", "A moving scene, explained line by line."],
+  ["reel", "ReelLearn", "Swipeable slides: key idea, example and recap."],
+  ["cards", "Cards", "Quick picture notes of what you tapped."],
+  ["interact", "LearnInteract", "Your tutor explains, hides it, and you say it back."],
+  ["myway", "Read my way", "The book's words, the way you talk."],
+  ["paper", "Pen & Paper", "Write on paper, upload a photo, see your points."],
+];
+
+// A student looking up at a tower. `show` adds one thing at a time.
+function Tower({ show = 3, still = false }) {
+  return (
+    <svg className="peek-art" viewBox="0 0 320 130" aria-hidden="true">
+      <path d="M20 115 H300" stroke="#1e1830" strokeWidth="3" />
+      <path d="M248 115 L256 22 H274 L282 115 Z" fill="#c2452d" />
+      <circle cx="45" cy="73" r="9" fill="#1e1830" />
+      <path d="M45 82 V100 M45 100 L37 114 M45 100 L53 114" stroke="#1e1830" strokeWidth="3" fill="none" />
+      {show >= 1 && <path className={still ? "" : "draw"} pathLength="1" d="M52 72 L265 22" stroke="#4285f4" strokeWidth="3" fill="none" />}
+      {show >= 2 && <path d="M52 72 H252" stroke="#6d6478" strokeWidth="2" strokeDasharray="3 5" />}
+      {show >= 3 && <path className={still ? "" : "draw"} pathLength="1" d="M100 72 A48 48 0 0 0 98.7 61" fill="none" stroke="#c2452d" strokeWidth="4" />}
+      {show >= 1 && <text x="128" y="34">line of sight</text>}
+      {show >= 3 && <text x="108" y="66">angle of elevation</text>}
+    </svg>
+  );
+}
+
+function Says({ who, text, mood = "happy", talking }) {
+  return (
+    <div className={"peek-says side" + who}>
+      <Friend who={who} mood={mood} talking={talking} />
+      <p><b>{NAMES[who]}</b>{text}</p>
+    </div>
+  );
+}
+
+const SCENES = ["You look up at the top of a tower.", "This straight line is your line of sight.",
+                "This flat line is at your eye level.", "The angle between them is the angle of elevation."];
+const SLIDES = [
+  ["Key idea", "Look up: the angle from your eye level is the angle of elevation."],
+  ["Example", "10 m from a tree, looking up at 45°: the top is 10 m above your eyes."],
+  ["Recap", "Look up, elevation. Look down, depression."],
+];
+
+// Each example plays in steps; `at` counts up while it is on screen.
+function Demo({ tool }) {
+  const [at, setAt] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setAt((n) => n + 1), 2400);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (tool === "comic") return (
+    <div className="peek-comic">
+      <div className="panel"><Says who={0} mood="curious" text="Which angle is it when I look up?" /><Tower show={1} still /></div>
+      {at >= 1 && <div className="panel"><Says who={1} text="Elevation! You're raising your eyes." /><Tower still /></div>}
+    </div>
+  );
+  if (tool === "video") return (
+    <div className="peek-video">
+      <Tower key={at % 4} show={at % 4} />
+      <p key={"c" + at} className="caption">{SCENES[at % 4]}</p>
+      <progress max="4" value={(at % 4) + 1} aria-label="Video progress" />
+    </div>
+  );
+  if (tool === "reel") {
+    const n = at % SLIDES.length;
+    return (
+      <div className="peek-reel">
+        <div className="ticks">{SLIDES.map(([name], i) => <i key={name} className={i <= n ? "on" : ""} />)}</div>
+        <div key={n} className="slide"><strong>{SLIDES[n][0]}</strong><Tower still /><p>{SLIDES[n][1]}</p></div>
+      </div>
+    );
+  }
+  if (tool === "cards") return (
+    <div className="peek-cards">
+      <article><Tower show={1} still /><b>Line of sight</b>Eye to the object, in a straight line.</article>
+      <article><Tower still /><b>Elevation</b>You look up.</article>
+      <article><b className="big">↘</b><b>Depression</b>You look down.</article>
+    </div>
+  );
+  if (tool === "interact") return (
+    <div className="peek-talk">
+      {at % 3 === 0 && <><Says who={1} talking text="Look up, and the angle from your eye level is elevation." /><Tower /></>}
+      {at % 3 === 1 && <><Says who={1} text="Now it's hidden. Say it back!" /><p className="peek-you"><Icon name="mic" /> "When I look up, it's elevation…"</p></>}
+      {at % 3 === 2 && (
+        <>
+          <Says who={1} mood="cheer" text="Nice! One thing to add." />
+          <p className="peek-point"><span className="yes"><Icon name="check" /></span>Looking up means elevation</p>
+          <p className="peek-point"><span className="no"><Icon name="close" /></span>Missed: it's measured from your eye level</p>
+        </>
+      )}
+    </div>
+  );
+  if (tool === "myway") return (
+    <div className="peek-talk">
+      <p className="peek-book">The straight line from your eye to the top is called the line of sight.</p>
+      {at >= 1 && <p className="peek-mine">Un kannula irundhu top varaikkum pora nera line-a, line of sight-nu solluvaanga.</p>}
+    </div>
+  );
+  return (
+    <div className="peek-talk">
+      <p className="peek-book"><b>Question (2 marks)</b><br />You stand 10 m from a tree and look up at 45°. How far is its top above your eyes?</p>
+      {at >= 1 && <p className="peek-hand">tan 45° = h / 10<br />h = 10 m</p>}
+      {at >= 2 && <p className="peek-point"><span className="yes"><Icon name="check" /></span><b>2 / 2</b>&nbsp;Right ratio and right answer</p>}
+    </div>
+  );
+}
+
+export default function Peek() {
+  const [tool, setTool] = useState("comic");
+  const about = TOOLS.find(([id]) => id === tool)[2];
+  return (
+    <section className="peek">
+      <h3>Learn it your way</h3>
+      <div className="peek-tabs">
+        {TOOLS.map(([id, name]) => (
+          <button key={id} className={id === tool ? "on" : ""} aria-pressed={id === tool} onClick={() => setTool(id)}>
+            <Icon name={id} /> {name}
+          </button>
+        ))}
+      </div>
+      <p className="peek-about">{about}</p>
+      <div className="peek-stage"><Demo key={tool} tool={tool} /></div>
+      <small>A short example of each. Each lesson also gets its own game.</small>
+    </section>
+  );
+}

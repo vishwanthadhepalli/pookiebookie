@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Account from "./Account.jsx";
 import Icon from "./Icon.jsx";
+import Peek from "./Peek.jsx";
 import Sample from "./Sample.jsx";
 import useBack from "./useBack.js";
 
@@ -10,7 +11,6 @@ const STEPS = [
   ["mic", "Say it back", "Explain it in your own words. See what you missed, go again and earn stars."],
 ];
 
-const TOOLS = ["LearnInteract", "Read my way", "Cards", "Comic", "Video", "ReelLearn", "Pen & Paper", "Lesson games"];
 const LANGUAGES = ["Tanglish", "Hinglish", "English", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Bengali",
                    "Gujarati", "Punjabi", "Odia", "Hindi"];
 
@@ -74,6 +74,8 @@ export default function Landing({ action, onStart, onGuest, error }) {
         <Sample start={demo} onJoin={signUp} joinLabel={joinLabel} />
       </section>
 
+      <Peek />
+
       <section>
         <h3>Three steps till it sticks</h3>
         <ol className="steps">
@@ -84,8 +86,6 @@ export default function Landing({ action, onStart, onGuest, error }) {
       </section>
 
       <section className="chips">
-        <h3>Learn it your way</h3>
-        <ul>{TOOLS.map((name) => <li key={name}>{name}</li>)}</ul>
         <h3>Speaks the way you do</h3>
         <ul>{LANGUAGES.map((name) => <li key={name}>{name}</li>)}</ul>
       </section>
