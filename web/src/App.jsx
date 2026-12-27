@@ -134,6 +134,7 @@ export default function App() {
       {data && !learning && (
         <Home user={user} profile={data.profile} plan={data.plan} learnings={data.learnings} activity={data.activity}
               onProfile={(changes) => setData((d) => ({ ...d, profile: { ...d.profile, ...changes } }))}
+              onActivity={(activity) => setData((d) => ({ ...d, activity }))}
               onOpen={setLearningId} onSignOut={leave}
               onCreated={(l) => { setData((d) => ({ ...d, learnings: [...d.learnings, l] })); setLearningId(l.id); }} />
       )}

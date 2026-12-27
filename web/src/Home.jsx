@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { post } from "./api.js";
+import { useEffect, useState } from "react";
+import { api, post } from "./api.js";
 import Account from "./Account.jsx";
 import { checkVerified, resendVerification, signIn } from "./auth.js";
 import Bar, { count } from "./Bar.jsx";
@@ -30,9 +30,11 @@ const BADGES = [
   ["badge", "Chapter champ", (t) => t.finished >= 1],
 ];
 
-export default function Home({ user, profile, plan, learnings, activity, onProfile, onOpen, onCreated, onSignOut }) {
+export default function Home({ user, profile, plan, learnings, activity, onProfile, onActivity, onOpen, onCreated, onSignOut }) {
   const [mine, setMine] = useState(false); // the settings page
   useBack(mine, () => setMine(false));
+  // What was just learned should count straight away, so the pet cheers up on the way back.
+  useEffect(() => { api("/api/me").then((me) => onActivity(me.activity)).catch(() => {}); }, []);
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -86,7 +88,7 @@ export default function Home({ user, profile, plan, learnings, activity, onProfi
       )}
 
       <section>
-        <Pet pet={profile.pet} points={all.points} onPick={(pet) => onProfile({ pet })} />
+        <Pet pet={profile.pet} points={all.points} activity={activity} onPick={(pet) => onProfile({ pet })} />
 
         <ul className="stats">
           <li className="green"><span><Icon name="check" /></span><strong>{all.done}</strong><small>Levels done</small></li>

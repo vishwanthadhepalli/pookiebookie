@@ -680,3 +680,10 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
   .map-off .map-toggle span { writing-mode: vertical-rl; white-space: nowrap; }
   .map-off .map-toggle .icon { transform: rotate(180deg); }
 }
+/* a pet that has missed you */
+.creature.sad { animation: droop 3.5s ease-in-out infinite; }
+.creature .tear { animation: tear 2s ease-in infinite; }
+.pet-card .pet-missed { color: var(--accent); font-weight: 700; }
+@keyframes droop { 50% { transform: scale(1.01, .96); } }
+@keyframes tear { 0% { opacity: 0; transform: translateY(-3px); } 30%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .creature.sad, .creature .tear { animation: none; } }
