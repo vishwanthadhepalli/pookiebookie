@@ -214,7 +214,8 @@ def load(uid: str, learning_id: str, chapter_id: str, marked: str, language: str
         runs = runs_of(blocks, concept["blocks"])
         units += [{**concept, "blocks": run, "name": concept["name"] + (f" ({n + 1}/{len(runs)})" if len(runs) > 1 else "")}
                   for n, run in enumerate(runs)]
-    return {"path": path, "blocks": blocks, "units": units, "key": key, "title": plan["title"]}
+    return {"path": path, "blocks": blocks, "units": units, "key": key, "title": plan["title"],
+            "before": (store.get(path) or {}).get("before") or []}
 
 
 def read_json(reply: str) -> dict:
@@ -295,7 +296,10 @@ def section(uid: str, learning_id: str, chapter_id: str, plan: dict, number: int
     store, key = get_store(), f"{plan['path']}/extra/play-{plan['key']}-{number}-{named}-9-{pace}"
     saved = store.get(key)
     if not saved:
-        saved = write(uid, plan["blocks"], run, language, f"{briefing(plan['units'], number)} {PACES[pace]}")
+        earlier = (f" Earlier parts of this chapter taught: {', '.join(plan['before'])}. Build on them, "
+                   "without teaching them again.") if plan.get("before") else ""
+        saved = write(uid, plan["blocks"], run, language,
+                      f"{briefing(plan['units'], number)} {PACES[pace]}{earlier}")
         if not saved.get("plain"):  # try again next time
             store.set(key, {**owner(uid, learning_id, chapter_id), **saved})
     return part_of(plan, number, saved, run)

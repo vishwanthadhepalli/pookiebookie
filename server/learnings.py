@@ -18,13 +18,13 @@ from server.docai import TYPES, read_document
 from server.figures import book_words, clean, is_figure
 from server.llm import GAME_PROMPT, LESSONS_PROMPT, chat, unfence
 from server.prism import is_study_material
+from server.splitter import FURNITURE, split
 from server.store import data_dir, get_store
 from server.users import log_event, refund, spend
 
 GAME_MODEL = "deepseekv4.1-flash-1214"  # fastest and cheapest that worked in testing
-# MAX_CHARS counts the book's own words. MAX_ALL adds picture descriptions, and keeps a
-# chapter's blocks inside one database record.
-MAX_UPLOAD, MAX_CHARS, MAX_ALL = 15_000_000, 150_000, 250_000
+# MAX_CHARS counts the book's own words. Longer than one part, a chapter is split.
+MAX_UPLOAD, MAX_CHARS = 15_000_000, 320_000
 LEVELS = ("easy", "medium", "hard")
 # Games get no network access, only their own inline code, and report their crashes.
 GUARD = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
@@ -86,6 +86,7 @@ def read_chapter(uid: str, learning_id: str, chapter_id: str) -> dict | None:
     found = sorted((doc for _, doc in store.list(f"{path}/lessons")), key=lambda doc: doc["number"])
     # The earliest chapters have no file type: their pages were never kept.
     return {"title": chapter["title"], "type": chapter.get("type"), "created": chapter.get("created", 0),
+            "pages": chapter.get("pages"),
             "lessons": [{k: doc[k] for k in LESSON_FIELDS if k in doc} for doc in found],
             "done": {str(d["number"]): True for d in found if d.get("done")},
             "explained": {str(d["number"]): d["explained"] for d in found if d.get("explained")}}
@@ -107,6 +108,7 @@ def load_chapter(uid: str, learning_id: str, chapter_id: str, number: int) -> tu
 
 def public(chapter_id: str, chapter: dict) -> dict:
     return {"id": chapter_id, "title": chapter["title"], "lessons": chapter["lessons"],
+            "pages": chapter.get("pages"),
             "done": chapter.get("done", {}), "explained": chapter.get("explained", {})}
 
 
@@ -219,16 +221,48 @@ def save_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
     if len(text.strip()) < 200:
         raise HTTPException(400, "Hardly any text found. Try a clearer photo or another file.")
     cleaned = clean(blocks)
-    text = book_words(cleaned)
-    size, everything = len(text), sum(len(b["text"]) for b in cleaned)
-    if size > MAX_CHARS:
-        raise HTTPException(400, f"Too long: {size:,} characters of text, and the limit is {MAX_CHARS:,}. "
+    words = book_words(cleaned)
+    if len(words) > MAX_CHARS:
+        raise HTTPException(400, f"Too long: {len(words):,} characters of text, and the limit is {MAX_CHARS:,}. "
                                  "Split the file and upload one chapter at a time.")
-    if everything > MAX_ALL:
-        raise HTTPException(400, "Too many pictures to read at once. Split the file and upload one part at a time.")
-    if not is_study_material(text or "\n".join(b["text"] for b in cleaned)):
+    if not is_study_material(words or "\n".join(b["text"] for b in cleaned)):
         raise HTTPException(400, "That doesn't look like study material. Try a textbook page.")
-    numbered = "\n".join(f"[{i}] {b['text']}" for i, b in enumerate(cleaned))
+    runs = split(cleaned, lambda system, user: model_call("sarvam-105b", system, user,
+                                                         reasoning_effort="low", max_tokens=8000))
+    # Every part is read before any is saved, so a failure leaves nothing half done.
+    parts, before, title = [], [], ""
+    for run in runs:
+        found, lessons = read_lessons([blocks[i] for i in run], before)
+        title = title or str(found["title"])
+        parts.append((run, lessons, list(before)))
+        before += [lesson["name"] for lesson in lessons]
+    saved_parts, now = [], time.time()
+    for n, (run, lessons, earlier) in enumerate(parts):
+        part = [blocks[i] for i in run]
+        chapter = {"title": title if len(parts) == 1 else f"{title}, Part {n + 1} of {len(parts)}",
+                   "type": content_type, "created": now + n / 1000}
+        if len(parts) > 1:
+            # The pages this part is on; the app shows only these.
+            chapter["pages"] = sorted({b["page"] for b in part if b.get("tag") not in FURNITURE})
+            chapter["before"] = earlier
+        chapter_id = uuid.uuid4().hex[:12]
+        saved = file_of(uid, chapter_id)
+        saved.parent.mkdir(parents=True, exist_ok=True)
+        saved.write_bytes(data)
+        path = chapter_path(uid, learning_id, chapter_id)
+        get_store().set(path, chapter)
+        get_store().set(f"{path}/extra/blocks", {**owner(uid, learning_id, chapter_id), "blocks": part})
+        save_lessons(uid, learning_id, chapter_id, lessons, book_words(clean(part)), {}, {})
+        saved_parts.append(public(chapter_id, {**chapter, "lessons": lessons}))
+    return {"chapters": saved_parts}
+
+
+def read_lessons(blocks: list, before: list) -> tuple[dict, list]:
+    """The model's title and lessons for one part."""
+    numbered = "\n".join(f"[{i}] {b['text']}" for i, b in enumerate(clean(blocks)))
+    if before:
+        numbered = (f"This is a later part of a chapter. Already taught: {', '.join(before)}. "
+                    f"Don't make those lessons again.\n\n{numbered}")
     reply = model_call("sarvam-105b", LESSONS_PROMPT, numbered, reasoning_effort="none", max_tokens=6000)
     try:
         found = json.loads(unfence(reply, "{", "}"))
@@ -237,18 +271,10 @@ def save_chapter(uid: str, learning_id: str, data: bytes, content_type: str, lan
                     "places": places(x.get("blocks"), blocks)}
                    for x in found["lessons"][:8]]
         assert lessons
-        chapter = {"title": str(found["title"]), "type": content_type, "created": time.time()}
+        str(found["title"])
     except Exception as error:
         raise HTTPException(502, "Couldn't read the lessons. Try again.") from error
-    chapter_id = uuid.uuid4().hex[:12]
-    saved = file_of(uid, chapter_id)
-    saved.parent.mkdir(parents=True, exist_ok=True)
-    saved.write_bytes(data)
-    path = chapter_path(uid, learning_id, chapter_id)
-    get_store().set(path, chapter)
-    get_store().set(f"{path}/extra/blocks", {**owner(uid, learning_id, chapter_id), "blocks": blocks})
-    save_lessons(uid, learning_id, chapter_id, lessons, text, {}, {})
-    return public(chapter_id, {**chapter, "lessons": lessons})
+    return found, lessons
 
 
 @router.post("/learnings/{learning_id}/chapters")
@@ -277,10 +303,9 @@ def book_file(learning_id: str, chapter_id: str, uid: str = Depends(current_user
 @router.get("/learnings/{learning_id}/chapters/{chapter_id}/blocks")
 def markable(learning_id: str, chapter_id: str, uid: str = Depends(current_user)):
     """Where each paragraph and figure sits, so they can be marked on the page."""
-    furniture = ("header", "footer", "page-number", "folio")
     return [{"id": i, "page": b["page"], "box": b["box"]}
             for i, b in enumerate(stored_blocks(uid, learning_id, chapter_id))
-            if b.get("tag") not in furniture]
+            if b.get("tag") not in FURNITURE]
 
 
 class Build(BaseModel):

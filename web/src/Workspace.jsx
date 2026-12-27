@@ -31,7 +31,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
 
   useEffect(() => {
     api(`${base}/blocks`).then(setBlocks).catch((e) => setError(e.message));
-    fetchFile(`${base}/file`).then((blob) => drawPages(blob)).then(setPages).catch((e) => setError(e.message));
+    fetchFile(`${base}/file`).then((blob) => drawPages(blob, chapter.pages)).then(setPages).catch((e) => setError(e.message));
   }, []);
 
   // Keep the part being talked about in view.

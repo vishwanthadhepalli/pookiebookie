@@ -29,11 +29,11 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
     setUploading(true);
     setStatus("Reading your pages and drawing the path… this can take a minute.");
     try {
-      const added = await api(`/api/learnings/${learning.id}/chapters?language=${bookLanguage}`,
+      const { chapters: added } = await api(`/api/learnings/${learning.id}/chapters?language=${bookLanguage}`,
         { method: "POST", headers: { "Content-Type": file.type }, body: file });
-      onChapter(added);
-      setChapterId(added.id);
-      setStatus("");
+      added.forEach(onChapter);
+      setChapterId(added[0].id);
+      setStatus(added.length > 1 ? `That was a long one, so it's in ${added.length} parts. Start with Part 1.` : "");
     } catch (e) {
       setStatus(e.message);
     } finally {
