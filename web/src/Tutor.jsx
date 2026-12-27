@@ -31,7 +31,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
   const [doubt, setDoubt] = useState(null);
   const [sound, setSound] = useState(() => localStorage.getItem("sound") !== "off");
   const [error, setError] = useState("");
-  const [score, setScore] = useState({ got: 0, total: 0 });
+  const [marks, setMarks] = useState({}); // ideas said back, by chunk
   const voice = useVoice(language, setError);
   const speaking = useRef([]);
   const [picture, setPicture] = useState(null); // null while drawing, "" if there is none
@@ -120,11 +120,30 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
   function move() {
     voice.stop();
     const got = result?.have || 0, total = result?.total || part.total;
-    setScore((s) => ({ got: s.got + got, total: s.total + total }));
+    setMarks((old) => ({ ...old, [part.number]: { got: Math.max(got, old[part.number]?.got || 0), total } }));
     if (part.number + 1 < part.sections) return teach(part.number + 1);
     setPhase("end");
   }
 
+  // One screen back: from a check to the explanation, from the explanation to the chunk before,
+  // and from the first chunk to the plan. Lessons already made are saved, so this costs nothing.
+  function back() {
+    voice.stop();
+    setError("");
+    if (phase === "end") return teach(part.number);
+    if (phase === "recall" && result) return setPhase("feedback");
+    if (phase === "feedback" && result.done) return teach(part.number);
+    if (phase !== "teach") {
+      setPhase("teach");
+      return say(part.lines);
+    }
+    if (part.number > 0) return teach(part.number - 1);
+    wanted.current++;
+    setPart(null);
+    setResult(null);
+  }
+
+  const score = Object.values(marks).reduce((a, b) => ({ got: a.got + b.got, total: a.total + b.total }), { got: 0, total: 0 });
   const talking = voice.active >= 0;
   const line = speaking.current[voice.active];
   // The picture follows the line being said.
@@ -147,6 +166,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
   return (
     <div className="play-book">
       <div className="top">
+        {part && <button onClick={back} disabled={!!busy || recording}><Icon name="back" /> Back</button>}
         <strong>{part ? `${part.number + 1}/${part.sections} · ${part.title}` : plan?.title || "LearnInteract"}</strong>
         <button aria-pressed={sound} aria-label={sound ? "Turn voice off" : "Turn voice on"}
                 onClick={() => { voice.stop(); localStorage.setItem("sound", sound ? "off" : "on"); setSound(!sound); }}>
@@ -242,7 +262,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
           <div className="trophy"><Icon name={score.got === score.total ? "badge" : "strong"} /></div>
           <h2>That's all you marked!</h2>
           <p>You said back {score.got} of {score.total} key ideas.</p>
-          <button className="primary" onClick={() => { setScore({ got: 0, total: 0 }); teach(0); }}>Go through it again</button>
+          <button className="primary" onClick={() => { setMarks({}); teach(0); }}>Go through it again</button>
           <button onClick={onClose}>Close</button>
         </div>
       )}
