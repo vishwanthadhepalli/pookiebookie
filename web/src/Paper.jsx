@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, post, send } from "./api.js";
 import Icon from "./Icon.jsx";
+import LanguagePick from "./LanguagePick.jsx";
 import Replay from "./Replay.jsx";
 import Waiting from "./Waiting.jsx";
 
@@ -18,10 +19,15 @@ async function smaller(file) {
   return new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.85));
 }
 
+// A new language means a new question.
+export default function Paper(props) {
+  const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
+  return <Sheet key={language} {...props} language={language} onLanguage={setLanguage} />;
+}
+
 // A written question on the marked part. The book is covered until the answer is checked;
 // after that, the lines behind each missed point are lit.
-export default function Paper({ learningId, chapterId, blocks, active, onBook }) {
-  const [language] = useState(localStorage.getItem("lang") || "ta-IN");
+function Sheet({ learningId, chapterId, blocks, active, onBook, language, onLanguage }) {
   const [written, setWritten] = useState("en-IN");
   const [languages, setLanguages] = useState({});
   const [paper, setPaper] = useState(null);
@@ -77,6 +83,7 @@ export default function Paper({ learningId, chapterId, blocks, active, onBook })
 
   return (
     <div className="paper">
+      <LanguagePick label="Ask me in" value={language} onChange={onLanguage} disabled={!!busy} />
       {paper && (
         <div className="task">
           <small>{paper.marks} marks · write it on paper</small>

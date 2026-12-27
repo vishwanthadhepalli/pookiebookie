@@ -7,6 +7,7 @@ import Stars from "./Stars.jsx";
 import useRecorder from "./useRecorder.js";
 import Waiting from "./Waiting.jsx";
 import Icon from "./Icon.jsx";
+import LanguagePick from "./LanguagePick.jsx";
 
 // The student teaches the lesson back to Anu, who says what they got and what to add.
 export default function TeachBack({ learningId, chapter, number, onScore, onClose }) {
@@ -15,6 +16,7 @@ export default function TeachBack({ learningId, chapter, number, onScore, onClos
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState("");
   const [reading, setReading] = useState(false);
+  const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
   const { recording, start, stop, audio, alive } = useRecorder(check, setError);
 
   async function check(blob) {
@@ -48,6 +50,7 @@ export default function TeachBack({ learningId, chapter, number, onScore, onClos
         <div className="pip" aria-hidden="true"><Friend who={1} mood={thinking ? "thinking" : recording ? "listening" : "happy"} /></div>
         <h3>{result ? ["Let's try once more", "You've got the idea!", "You taught it well!"][result.score] : `Teach me “${lesson.name}”`}</h3>
         <Stars count={(chapter.done[number] ? 1 : 0) + (result ? result.best : chapter.explained?.[number] || 0)} />
+        <LanguagePick label="Anu replies in" value={language} onChange={setLanguage} disabled={recording || thinking} />
         {!result && !thinking && <p>Explain it in your own words, in any language. Imagine I've never heard of it.</p>}
         {thinking && <div className="teach-wait"><Waiting message="Anu is thinking about what you said…" /></div>}
         {error && <p className="status" role="alert">{error}</p>}

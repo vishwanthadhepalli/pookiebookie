@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Ask from "./Ask.jsx";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import LanguagePick from "./LanguagePick.jsx";
 import Replay from "./Replay.jsx";
 import Waiting from "./Waiting.jsx";
 import { post, send } from "./api.js";
@@ -17,11 +18,16 @@ function layered(svg, step) {
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.slice(0, open) + css + svg.slice(open));
 }
 
+// A lesson is planned in one language, so another language starts it afresh, with the same tutor.
+export default function Tutor(props) {
+  const [language, setLanguage] = useState(localStorage.getItem("lang") || "ta-IN");
+  const [who, setWho] = useState(null); // 0 Arjun, 1 Anu
+  return <Lesson key={language} {...props} language={language} onLanguage={setLanguage} who={who} setWho={setWho} />;
+}
+
 // One tutor, one small chunk at a time: they explain, it gets hidden, you say it back.
 // Lives beside the book: `onBook` says which lines to light, or to cover up.
-export default function Tutor({ learningId, chapterId, blocks, active, onBook, onClose }) {
-  const [language] = useState(localStorage.getItem("lang") || "ta-IN");
-  const [who, setWho] = useState(null); // 0 Arjun, 1 Anu
+function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, language, onLanguage, who, setWho }) {
   const [plan, setPlan] = useState(null);
   const [part, setPart] = useState(null);
   const [phase, setPhase] = useState("teach"); // teach, recall, feedback, end
@@ -175,6 +181,7 @@ export default function Tutor({ learningId, chapterId, blocks, active, onBook, o
         <button onClick={onClose} aria-label="Close"><Icon name="close" /></button>
       </div>
       {part && <progress max={part.sections} value={phase === "end" ? part.sections : part.number} aria-label="Chunks done" />}
+      <LanguagePick label="Teach me in" value={language} onChange={onLanguage} disabled={!!busy || recording} />
       {error && <p className="status" role="alert">{error}</p>}
       {!plan && !error && <div className="along-wait"><Waiting message="Reading all you marked and planning…" /></div>}
 
