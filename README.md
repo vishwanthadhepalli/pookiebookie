@@ -57,7 +57,7 @@ The tools are grouped by what you want to do:
 | Dictate | `/v2/dictate` | Hears doubts and teach-backs, and detects the language |
 | Saaras | `saaras:v4` | Backup speech to text |
 | Mayura | `mayura:v1`, code-mixed | Read my way |
-| Prism | | Checks an upload is study material and an explanation sticks to the question |
+| Prism | `sarvam-prism` | Checks an upload is study material and an explanation sticks to the question |
 
 ## 🌏 Indian Language & Voice Support
 
