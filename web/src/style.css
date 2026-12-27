@@ -627,3 +627,8 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .fixes li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 16px; background: #fff; font-size: 14px; line-height: 1.35; color: var(--muted); }
 .fixes li > span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fbe3da; color: var(--accent); }
 .fixes strong { display: block; color: var(--ink); font-size: 15px; }
+/* sign up or sign in, on its own page */
+.auth { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 420px; margin: 0 auto; padding: 28px 20px; border-radius: 32px; background: #fbe3da; text-align: center; }
+.auth .join { width: 100%; }
+.auth .account { text-align: left; }
+.auth:has(.account) > button.link { display: none; } /* the form has its own switch */

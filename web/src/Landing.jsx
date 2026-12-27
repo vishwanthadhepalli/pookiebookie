@@ -49,15 +49,24 @@ export default function Landing({ action, onStart, onGuest, error }) {
   const [mode, setMode] = useState(""); // "", "signup" or "signin"
   const open = (next) => { setMode(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const demo = useRef(() => {});
-  useBack(!!mode, () => setMode(""));
+  useBack(!!mode, () => leave(""));
 
   // Accounts need Firebase, which is only there when guests are offered too.
   const signUp = onGuest ? () => open("signup") : onStart;
-  // Straight into the app, as a guest, in the language they just listened to.
+  // Their own book needs an account: a page of its own for signing up or in. The language they
+  // listened to is kept for when they arrive. Without accounts (local use) they go straight in.
+  const [page, setPage] = useState(false);
   const ownBook = (language) => {
     localStorage.setItem("pick", language);
-    window.scrollTo(0, 0);
-    (onGuest || onStart)();
+    if (!onGuest) return onStart();
+    setPage(true);
+    open("signup");
+  };
+  const leave = (next) => {
+    if (next) return setMode(next);
+    localStorage.removeItem("pick");
+    setPage(false);
+    setMode("");
   };
   const trySample = () => {
     demo.current();
@@ -72,6 +81,20 @@ export default function Landing({ action, onStart, onGuest, error }) {
       </div>
       {onGuest && <button className="link" onClick={onGuest}>Continue without sign-up</button>}
     </>
+  );
+
+  if (page && mode) return (
+    <div className="landing">
+      <section className="auth">
+        <h2>{mode === "signin" ? "Welcome back" : "Add your own book"}</h2>
+        <p>{mode === "signin" ? "Sign in to carry on with your books." : "Sign up free, and your books and progress are saved."}</p>
+        <Join key={mode} mode={mode} onMode={leave} onGoogle={onStart} />
+        <button className="link" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
+          {mode === "signin" ? "New here? Sign up" : "Already have an account? Sign in"}
+        </button>
+        {error && <p className="status" role="alert">{error}</p>}
+      </section>
+    </div>
   );
 
   return (
