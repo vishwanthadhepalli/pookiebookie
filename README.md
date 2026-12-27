@@ -32,7 +32,7 @@ The learning tools are grouped by what you want to do:
 |---|---|---|
 | **Understand it** | **LearnInteract** | Pick Arjun or Anu. Your tutor explains one small chunk with a moving drawing, hides it, and asks you to say it back by voice or typing. You see what was right, wrong and missing, and only the gaps are taught again. |
 | | **Read my way** | Your marked lines in everyday, code-mixed language, beside the book's words |
-| **Visualize it** | **Mindmap** | A 3D map of the marked part that you can turn: main ideas, details, how they connect and a trick to remember each. Tap an idea to light its line in the book, or hide them all and test your memory. |
+| **Visualize it** | **Mindmap** | A map of the marked part: main ideas, details, how they connect and a trick to remember each. Tap an idea to light its line in the book, or hide them all and test your memory. |
 | | **Comic** | A short comic between the two friends |
 | | **Video** | The two friends explain it over moving cartoon scenes. A script agent plans each scene, an editor model checks the plan, a judge reviews the drawing, and code moves the camera. |
 | | **ReelLearn** | A narrated, swipeable reel with your book's figures and triangles drawn to scale |

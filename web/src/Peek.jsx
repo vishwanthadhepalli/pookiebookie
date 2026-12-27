@@ -8,7 +8,7 @@ import { GROUPS } from "./tools.js";
 const ABOUT = {
   interact: "Your tutor explains, hides it, and you say it back.",
   myway: "The book's words, the way you talk.",
-  mindmap: "A map you can turn: how the ideas connect, then test your memory.",
+  mindmap: "A map of the idea: how the ideas connect, then test your memory.",
   comic: "The idea as a short comic between two friends.",
   video: "A moving scene, explained line by line.",
   reel: "Swipeable slides: key idea, example and recap.",
