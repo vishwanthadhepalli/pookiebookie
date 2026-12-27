@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, post } from "./api.js";
 import { continueAsGuest, signIn, signOut, start } from "./auth.js";
 import Game from "./Game.jsx";
+import Guide from "./Guide.jsx";
 import Home from "./Home.jsx";
 import Landing from "./Landing.jsx";
 import Learning from "./Learning.jsx";
@@ -104,6 +105,7 @@ export default function App() {
                     chapters: l.chapters.map((c) => (c.id === chapterId ? { ...c, explained: { ...c.explained, [number]: score } } : c)),
                   }))} />
       )}
+      {data && <Guide />}
     </main>
   );
 }

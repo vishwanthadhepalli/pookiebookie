@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from "react";
+import Friend from "./Friend.jsx";
+import Icon from "./Icon.jsx";
+import useVoice from "./useVoice.js";
+
+// Anu shows a new student round. She looks at what is on screen and says what to do next, so it
+// follows the student instead of being a slideshow. Each step: when it applies, what to ring, what to say.
+// Checked from the last step to the first: the furthest one that applies wins.
+const STEPS = [
+  ["done", ".play-book .talk, .recall", null,
+   "You're all set! Listen, then say it back in your own words. Ask me again any time from Help."],
+  ["tutor", ".play-book .tutors", ".play-book .plan",
+   "Here's the plan. Pick who teaches you, Arjun or me, then tap Start."],
+  ["tool", ".pane-book .pane-head button:nth-child(2)", ".toolbar",
+   "Nice marking! Now pick how to learn it. The one with the yellow ring suits this part best."],
+  ["mark", ".pages .leaf, .pages figure", ".pane-book",
+   "Your book's ready. Swipe over the part you find hard, like using a highlighter."],
+  ["upload", ".add-chapter input", ".add-chapter",
+   "Now add a chapter. A PDF or a clear photo of the pages is fine."],
+  ["create", ".new input", ".new",
+   "Hi, I'm Anu! Let's set you up. Type a book or subject name, like Science 10, and create it."],
+];
+const IDLE_MS = 25000; // then she speaks up again
+
+function look() {
+  return STEPS.findIndex(([, when]) => document.querySelector(when));
+}
+
+export default function Guide() {
+  const [on, setOn] = useState(() => localStorage.getItem("guide") !== "done");
+  const [at, setAt] = useState(-1);
+  const [nudge, setNudge] = useState(0);
+  const touched = useRef(false); // browsers only play sound after a tap
+  const voice = useVoice("en-IN", () => {}); // if speech fails, the words are still on screen
+
+  useEffect(() => {
+    if (!on) return;
+    setAt(look());
+    const timer = setInterval(() => setAt(look()), 600);
+    const tap = () => { touched.current = true; voice.unlock(); };
+    addEventListener("pointerdown", tap);
+    return () => { clearInterval(timer); removeEventListener("pointerdown", tap); };
+  }, [on]);
+
+  const [id, , ring, words] = STEPS[at] || [];
+  const speak = () => voice.play([{ text: words, voice: 1 }]);
+
+  // Ring the thing to use, and say the step once when it arrives.
+  useEffect(() => {
+    if (!on || !id) return;
+    const target = ring && document.querySelector(ring);
+    target?.classList.add("guide-here");
+    const later = setTimeout(() => {
+      // Not while a lesson is talking, or when the student has turned sound off.
+      if (touched.current && localStorage.getItem("sound") !== "off" && id !== "done") speak();
+    }, 400);
+    const idle = setTimeout(() => setNudge((n) => n + 1), IDLE_MS);
+    return () => { clearTimeout(later); clearTimeout(idle); voice.stop(); target?.classList.remove("guide-here"); };
+  }, [on, id]);
+
+  function finish() {
+    voice.stop();
+    localStorage.setItem("guide", "done");
+    setOn(false);
+  }
+
+  if (at < 0 && on) return null; // nothing to guide on this screen, such as the home page
+  if (!on) {
+    return (
+      <button className="guide-help" onClick={() => { localStorage.removeItem("guide"); setOn(true); }}>
+        <Icon name="idea" /> Help
+      </button>
+    );
+  }
+  return (
+    <aside className="guide" aria-live="polite">
+      {/* A new key restarts the hop, to catch the eye of someone who has stopped. */}
+      <div key={nudge} className="guide-face"><Friend who={1} mood={id === "done" ? "cheer" : "happy"}
+                                                     talking={voice.active >= 0} level={voice.level} /></div>
+      <div>
+        <p>{words}</p>
+        <button onClick={() => { voice.unlock(); speak(); }}><Icon name="sound" /> Hear it</button>
+        <button onClick={finish}>{id === "done" ? "Thanks, Anu" : "Skip the tour"}</button>
+      </div>
+    </aside>
+  );
+}
