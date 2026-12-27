@@ -21,7 +21,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from server import learnings, myway, paper, play, reel, suggest, tutor, users
 from server.auth import current_user
 from server.reel import is_figure
+from server.drawing import scene
 from server.facts import key_facts, tidy
+from server.play import numbers
 from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
 from server.users import spend
@@ -156,10 +158,22 @@ def make_cards(seen: str, code: str) -> dict:
     return {"title": str(found["title"]), "cards": cards, "facts": key_facts(found.get("facts"), seen)}
 
 
-def make_story(seen: str, code: str) -> dict:
+def make_video(seen: str, code: str) -> dict:
+    """The comic's script, with a moving scene for every line in place of the one diagram."""
+    story = make_story(seen, code, diagram=False)
+    lines = [p["line"] for p in story["panels"]]
+    with ThreadPoolExecutor(len(lines)) as pool:
+        scenes = pool.map(lambda n: scene(learnings.model_call, seen, lines, n, numbers, numbers(seen)),
+                          range(len(lines)))
+        for panel, made in zip(story["panels"], scenes):
+            panel["scene"] = made
+    return story
+
+
+def make_story(seen: str, code: str, diagram: bool = True) -> dict:
     """Comic and video share this: the script from Sarvam, the diagram drawn alongside."""
     with ThreadPoolExecutor() as pool:
-        drawing = pool.submit(draw, seen)
+        drawing = pool.submit(draw, seen) if diagram else None
         reply, _ = chat("sarvam-105b", STORY_PROMPT.format(language=LANGUAGES[code][0]) + talk(code), f"<text>{seen}</text>",
                         reasoning_effort="none", max_tokens=2500)
         found = json.loads(unfence(reply, "{", "}"))
@@ -168,7 +182,7 @@ def make_story(seen: str, code: str) -> dict:
                    "line": str(p["line"])[:600], "diagram": bool(p.get("diagram"))}
                   for p in found["panels"][:6]]
         assert panels
-        return {"title": str(found["title"]), "panels": panels, "svg": drawing.result(),
+        return {"title": str(found["title"]), "panels": panels, "svg": drawing.result() if drawing else "",
                 "facts": key_facts(found.get("facts"), seen)}
 
 
@@ -177,7 +191,7 @@ class Highlight(BaseModel):
     chapter: str
     blocks: list[int] = Field(min_length=1, max_length=80)
     language: str
-    style: str = Field("cards", pattern="^(cards|story)$")
+    style: str = Field("cards", pattern="^(cards|story|video)$")
 
 
 @app.post("/api/visualise")
@@ -186,7 +200,7 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
         raise HTTPException(400, "unknown language")
     seen = learnings.highlighted_text(uid, req.learning, req.chapter, req.blocks)
     spend(uid, "explanations")
-    make = make_story if req.style == "story" else make_cards
+    make = {"cards": make_cards, "story": make_story, "video": make_video}[req.style]
     for attempt in (1, 2):  # the model's reply is sometimes unreadable; a second try usually works
         try:
             made = make(tidy(seen), req.language)

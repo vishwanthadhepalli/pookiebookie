@@ -19,7 +19,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
   const [made, setMade] = useState({}); // results by style and language, so switching costs nothing
   const [error, setError] = useState("");
   const voice = useVoice(language, setError);
-  const style = choice && (choice === "cards" ? "cards" : "story");
+  const style = choice && (choice === "comic" ? "story" : choice);
   const result = made[style + language];
   const asked = useRef(new Set());
 
@@ -63,7 +63,9 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
         ))}
       </div>}
       {error && <p className="status" role="alert">{error}</p>}
-      {choice && !result && <div className="along-wait"><Waiting message="Looking at your highlight…" /></div>}
+      {choice && !result && <div className="along-wait">
+        <Waiting message={choice === "video" ? "Drawing your scenes…" : "Looking at your highlight…"} />
+      </div>}
       {result?.facts?.length > 0 && (
         <div className="facts">
           <strong><Icon name="pin" /> Key points from your book</strong>
@@ -88,7 +90,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
           </button>
         </>
       )}
-      {style === "story" && result && <Story key={choice + language} kind={choice} story={result} voice={voice} />}
+      {result?.panels && <Story key={choice + language} kind={choice} story={result} voice={voice} />}
     </div>
   );
 }

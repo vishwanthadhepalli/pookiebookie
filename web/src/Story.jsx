@@ -3,10 +3,10 @@ import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
 
 // An <img> never runs scripts or loads anything, so a model-written SVG is safe here.
-function Diagram({ svg }) {
+function Diagram({ svg, className = "diagram", alt = "Diagram of the idea" }) {
   const [broken, setBroken] = useState(false);
   if (!svg || broken) return null;
-  return <img className="diagram" alt="Diagram of the idea" onError={() => setBroken(true)}
+  return <img className={className} alt={alt} onError={() => setBroken(true)}
               src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} />;
 }
 
@@ -45,7 +45,9 @@ export default function Story({ kind, story, voice }) {
   return (
     <div className="video">
       <div className="stage">
-        {now.diagram ? <Diagram svg={svg} /> : <div className="backdrop" aria-hidden="true"><Icon name="idea" /></div>}
+        {/* A new image for each line, so its movement starts with the voice. */}
+        {now.scene ? <Diagram key={shown} svg={now.scene} className="scene" alt={now.line} />
+          : <div className="backdrop" aria-hidden="true"><Icon name="idea" /></div>}
         <div className="cast">
           {[0, 1].map((who) => (
             <Friend key={who} who={who} mood={who === now.speaker ? now.mood : "happy"} talking={playing && who === now.speaker} />
