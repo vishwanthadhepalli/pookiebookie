@@ -42,11 +42,15 @@ export default function Story({ kind, story, voice }) {
   const playing = voice.active >= 0;
   if (playing && voice.active !== shown) setShown(voice.active);
   const now = panels[shown];
+  // A line whose scene didn't pass keeps the last one that did on screen (or the first, at the start).
+  const before = panels.slice(0, shown + 1).findLastIndex((p) => p.scene);
+  const at = before < 0 ? panels.findIndex((p) => p.scene) : before;
+  const scene = panels[at]?.scene;
   return (
     <div className="video">
       <div className="stage">
         {/* A new image for each line, so its movement starts with the voice. */}
-        {now.scene ? <Diagram key={shown} svg={now.scene} className="scene" alt={now.line} />
+        {scene ? <Diagram key={at} svg={scene} className="scene" alt={panels[at].line} />
           : <div className="backdrop" aria-hidden="true"><Icon name="idea" /></div>}
         <div className="cast">
           {[0, 1].map((who) => (

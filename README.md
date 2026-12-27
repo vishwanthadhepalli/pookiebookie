@@ -20,7 +20,7 @@ Built for the Sarvam Year-End Hackathon.
 | **Read my way** | Your marked lines in everyday, code-mixed language, beside the book's words |
 | **Cards** | Quick picture notes |
 | **Comic** | A short comic between the two friends |
-| **Video** | The two friends explain it, with a moving cartoon scene for every line. |
+| **Video** | The two friends explain it, with a moving cartoon scene for every line. A judge model reviews each scene; a faulted one is redrawn, and left out if still wrong. |
 | **ReelLearn** | A narrated, swipeable reel with your book's figures and triangles drawn to scale |
 | **Pen & Paper** | A written question. Answer on paper, upload a photo, and see which marking points you got. |
 

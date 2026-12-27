@@ -1,6 +1,6 @@
 import unittest
 
-from server.drawing import safe
+from server.drawing import safe, scene
 from server.main import sourced
 from server.play import numbers
 from server.tutor import judge, lesson_lines, proved_points
@@ -44,6 +44,22 @@ class Tutor(unittest.TestCase):
         self.assertEqual(sourced("BOOK\nIt is the long side."), ("It is the long side.", True))
         self.assertEqual(sourced("**OUTSIDE**\nNot in your book, but yes."), ("Not in your book, but yes.", False))
         self.assertEqual(sourced("Bookish answer"), ("Bookish answer", False))
+
+    def test_a_faulted_scene_is_redrawn_and_dropped_if_still_wrong(self):
+        def model(replies):
+            asked = []
+
+            def call(name, system, user, **_):
+                asked.append(user)
+                return replies.pop(0)
+            return call, asked
+
+        good, wrong = '<svg><circle r="1"/></svg>', '{"ok": false, "problems": ["two flasks"]}'
+        call, asked = model([good, wrong, good, '{"ok": true}'])
+        self.assertIn("circle", scene(call, "t", ["line"], 0, numbers, set()))
+        self.assertIn("two flasks", asked[2])
+        call, _ = model([good, wrong, good, wrong])
+        self.assertEqual(scene(call, "t", ["line"], 0, numbers, set()), "")
 
 
 if __name__ == "__main__":
