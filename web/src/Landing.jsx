@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Account from "./Account.jsx";
 import Icon from "./Icon.jsx";
 import Sample from "./Sample.jsx";
+import useBack from "./useBack.js";
 
 const STEPS = [
   ["mark", "Mark", "Upload your chapter, then swipe the lines you don't get on the real page."],
@@ -41,6 +42,7 @@ export default function Landing({ action, onStart, onGuest, error }) {
   const [mode, setMode] = useState(""); // "", "signup" or "signin"
   const open = (next) => { setMode(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const demo = useRef(() => {});
+  useBack(!!mode, () => setMode(""));
 
   // Accounts need Firebase, which is only there when guests are offered too.
   const signUp = onGuest ? () => open("signup") : onStart;

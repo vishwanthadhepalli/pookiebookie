@@ -8,6 +8,7 @@ import Landing from "./Landing.jsx";
 import Learning from "./Learning.jsx";
 import Logo from "./Logo.jsx";
 import { forget, identify } from "./track.js";
+import useBack from "./useBack.js";
 import Welcome from "./Welcome.jsx";
 
 export default function App() {
@@ -46,6 +47,8 @@ export default function App() {
 
   const learning = data?.learnings.find((l) => l.id === learningId);
   const chapter = learning?.chapters.find((c) => c.id === playing?.chapterId);
+  useBack(!!learning, () => setLearningId(null));
+  useBack(!!chapter, () => setPlaying(null));
 
   const finish = useCallback(async () => {
     const { chapterId, number } = playing;
