@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { post } from "./api.js";
+import { post, saveLanguage } from "./api.js";
 import Icon from "./Icon.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
@@ -63,7 +63,7 @@ export default function MyWay({ learningId, chapterId, blocks }) {
   return (
     <div className="myway">
       <label className="written">Say it in
-        <select value={language} onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
+        <select value={language} onChange={(e) => { saveLanguage(e.target.value).catch(() => {}); setLanguage(e.target.value); }}>
           {Object.entries(languages).filter(([code]) => code !== "en-IN")
             .map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>

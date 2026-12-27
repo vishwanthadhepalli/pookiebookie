@@ -548,3 +548,13 @@ main:has(.landing) { position: relative; }
 .guide-here { outline: 3px dashed var(--accent); outline-offset: 3px; border-radius: 16px; }
 .guide-help { position: fixed; right: 12px; bottom: 12px; z-index: 12; font-size: 12px; padding: 6px 12px; }
 @keyframes hop { 40% { transform: translateY(-10px); } }
+/* Anu's welcome */
+.welcome { position: fixed; inset: 0; z-index: 30; overflow: auto; background: linear-gradient(#fbe3da, #fff 45%); }
+.welcome-in { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 760px; min-height: 100%; margin: 0 auto; padding: 24px 16px; text-align: center; }
+.welcome .friend { width: 120px; height: 128px; flex: none; }
+.welcome h1 { margin: 0; }
+.welcome-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; width: 100%; }
+.welcome-list button { display: grid; gap: 4px; align-content: start; text-align: left; padding: 12px; border-radius: 16px; }
+.welcome-list small { font-weight: 400; color: var(--muted); }
+.welcome-list button.on { border-color: var(--accent); background: #fbe3da; border-radius: 16px; }
+.welcome .primary { position: sticky; bottom: 12px; min-width: 240px; }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, fetchFile, post } from "./api.js";
+import { api, fetchFile, post, saveLanguage } from "./api.js";
 import { crop, drawPages } from "./BookPart.jsx";
 import Triangle from "./Triangle.jsx";
 import useVoice from "./useVoice.js";
@@ -77,7 +77,7 @@ export default function Reel({ learningId, chapterId, blocks, onClose }) {
       <div className="top">
         <strong><Icon name="reel" /> {reel?.title || "ReelLearn"}</strong>
         <select aria-label="Language" value={language}
-                onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
+                onChange={(e) => { saveLanguage(e.target.value).catch(() => {}); setLanguage(e.target.value); }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
         <button onClick={onClose} aria-label="Close reel"><Icon name="close" /></button>

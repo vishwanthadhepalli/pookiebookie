@@ -14,7 +14,7 @@ from server.prism import yes_probability
 from server.store import get_store
 from server.triangles import solve
 from server.users import spend
-from server.voices import FLASH_ONLY, LANGUAGES, NARRATORS, talk
+from server.voices import FLASH_ONLY, LANGUAGES, NARRATORS, talk, real
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/learnings/{learning_id}/chapters/{chapter_id}/reel")
@@ -111,7 +111,7 @@ def narrate(scene: dict, language: str) -> bytes:
         try:
             res = httpx.post("https://api.sarvam.ai/text-to-speech", timeout=wait,
                              headers={"api-subscription-key": load_key()},
-                             json={"text": text, "language_code": language, "model": model,
+                             json={"text": text, "language_code": real(language), "model": model,
                                    "speaker": speaker, "pace": 1.0, "output_audio_codec": "mp3"})
         except httpx.HTTPError:
             continue

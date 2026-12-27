@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, post } from "./api.js";
+import { api, post, saveLanguage } from "./api.js";
 import Icon from "./Icon.jsx";
 
 export default function Explain({ question }) {
@@ -37,9 +37,8 @@ export default function Explain({ question }) {
       <div className="voice">
         <select aria-label="Language" value={language}
                 onChange={(e) => {
-                  localStorage.setItem("lang", e.target.value);
+                  saveLanguage(e.target.value).catch(() => {});
                   setLanguage(e.target.value);
-                  post("/api/me", { language: e.target.value }, "PUT").catch(() => {});
                 }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>

@@ -13,7 +13,7 @@ from server.llm import load_key
 from server.reel import is_figure
 from server.store import get_store
 from server.users import spend
-from server.voices import LANGUAGES
+from server.voices import LANGUAGES, ROMAN, real
 
 router = APIRouter(prefix="/api/learnings/{learning_id}/chapters/{chapter_id}")
 MAX_BLOCKS = 12
@@ -41,7 +41,8 @@ def translate(client: httpx.Client, text: str, language: str) -> str:
     said = []
     for piece in chunks(text):
         res = client.post("https://api.sarvam.ai/translate", headers={"api-subscription-key": load_key()},
-                          json={"input": piece, "source_language_code": "auto", "target_language_code": language,
+                          json={"input": piece, "source_language_code": "auto", "target_language_code": real(language),
+                                **({"output_script": "roman"} if language in ROMAN else {}),
                                 "model": "mayura:v1", "mode": "code-mixed"})
         res.raise_for_status()
         said.append(res.json()["translated_text"])

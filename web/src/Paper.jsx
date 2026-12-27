@@ -89,7 +89,7 @@ export default function Paper({ learningId, chapterId, blocks, active, onBook })
         <>
           <label className="written">I wrote in
             <select value={written} onChange={(e) => setWritten(e.target.value)}>
-              {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+              {Object.entries(languages).filter(([code]) => !["hie-IN", "tae-IN"].includes(code)).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
             </select>
           </label>
           <label className="upload">

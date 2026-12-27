@@ -18,3 +18,9 @@ export const send = (path, blob) =>
 
 export const post = (path, body, method = "POST") =>
   api(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+// The student's language: kept in this browser and in their profile.
+export function saveLanguage(code) {
+  localStorage.setItem("lang", code);
+  return post("/api/me", { language: code }, "PUT");
+}

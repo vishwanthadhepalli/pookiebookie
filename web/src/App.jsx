@@ -7,6 +7,7 @@ import Home from "./Home.jsx";
 import Landing from "./Landing.jsx";
 import Learning from "./Learning.jsx";
 import Logo from "./Logo.jsx";
+import Welcome from "./Welcome.jsx";
 
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined: still checking
@@ -85,6 +86,12 @@ export default function App() {
                  onGuest={user ? undefined : () => continueAsGuest().catch((e) => setError(e.message))} />
       </main>
     );
+  }
+
+  // First login: ask for their language before anything else.
+  if (data && !data.profile.language) {
+    return <Welcome name={user.guest || user.local ? "" : user.name}
+                    onDone={(language) => setData((d) => ({ ...d, profile: { ...d.profile, language } }))} />;
   }
 
   return (

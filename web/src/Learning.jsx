@@ -59,7 +59,7 @@ export default function Learning({ learning, onBack, onChapter, onPlay, onScore 
         <label className="book-language">
           Book is in
           <select value={bookLanguage} onChange={(e) => setBookLanguage(e.target.value)}>
-            {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            {Object.entries(languages).filter(([code]) => !["hie-IN", "tae-IN"].includes(code)).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
         </label>
       </div>

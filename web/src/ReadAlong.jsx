@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { post } from "./api.js";
+import { post, saveLanguage } from "./api.js";
 import Ask from "./Ask.jsx";
 import Story from "./Story.jsx";
 import useVoice from "./useVoice.js";
@@ -44,7 +44,7 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
       <div className="top">
         <strong>{result?.title || (choice ? "Making it…" : "How do you want to learn this?")}</strong>
         <select aria-label="Language" value={language}
-                onChange={(e) => { localStorage.setItem("lang", e.target.value); setLanguage(e.target.value); }}>
+                onChange={(e) => { saveLanguage(e.target.value).catch(() => {}); setLanguage(e.target.value); }}>
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
         </select>
         {onClose && <button onClick={onClose} aria-label="Close explanation"><Icon name="close" /></button>}

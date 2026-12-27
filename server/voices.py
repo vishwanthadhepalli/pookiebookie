@@ -12,11 +12,17 @@ LANGUAGES = {
     "pa-IN": ("Punjabi", "harpreet_pa_narration"),
     "od-IN": ("Odia", "rashmita_or_companion"),
     "hi-IN": ("Hindi", "kavya_hi_conversational"),
+    # Hindi and Tamil as friends type them, in English letters. The same voices read them.
+    "hie-IN": ("Hinglish", "kavya_hi_conversational"),
+    "tae-IN": ("Tanglish", "nila_ta_customer"),
 }
+# Our own codes for those two, and the language Sarvam knows each as.
+ROMAN = {"hie-IN": "hi-IN", "tae-IN": "ta-IN"}
 # Bulbul v4 Pro storytellers, for recorded narration. Other languages keep their usual voice.
 NARRATORS = {
     "ta-IN": "gokul_ta_narration", "en-IN": "aparna_en_companion", "te-IN": "kavitha_te_narration",
     "kn-IN": "suchitra_kn_narration", "mr-IN": "mrunal_mr_narration", "pa-IN": "harpreet_pa_narration",
+    "tae-IN": "gokul_ta_narration",
 }
 # No native v4 Pro voice for these, so they stay on their own Flash voice.
 FLASH_ONLY = ("ml-IN", "od-IN")
@@ -25,6 +31,7 @@ SECOND_VOICES = {
     "kn-IN": "chetan_kn_conversation", "ml-IN": "midhun_ml_companion", "mr-IN": "nilesh_mr_conversation",
     "bn-IN": "arnab_bn_conversation", "gu-IN": "bhavik_gu_conversation", "pa-IN": "anand_pa_conversation",
     "od-IN": "manas_or_customer", "hi-IN": "rahul_hi_conversational",
+    "hie-IN": "rahul_hi_conversational", "tae-IN": "arun_ta_customer",
 }
 
 # code -> (what people call the mix, how friends actually say it). The sample sets the tone only.
@@ -42,8 +49,28 @@ SPOKEN = {
 }
 
 
+# The tone for the two written in English letters.
+TYPED = {
+    "hie-IN": "Dekho, is tower ki height nikalni hai. Angle pata hai na, bas usi se easily solve ho jayega.",
+    "tae-IN": "Indha tower evlo height-nu kandupidikkanum. Angle theriyum-la, adha vechu easy-a solve pannalaam.",
+}
+
+
+def real(code: str) -> str:
+    """The language code to send to Sarvam."""
+    return ROMAN.get(code, code)
+
+
 def talk(code: str) -> str:
     """Added to every prompt that writes for a student, so nothing comes out bookish."""
+    if code in ROMAN:
+        name = LANGUAGES[ROMAN[code]][0]
+        return f"""
+
+HOW TO TALK (this overrides anything above about wording or script): {LANGUAGES[code][0]}, the way college
+friends type it in chat. Spoken {name} mixed with English, written ONLY in English (Latin) letters,
+never in {name} script. School, science and maths words stay in English. Short sentences.
+Copy the tone of this sample, not its content: {TYPED[code]}"""
     if code not in SPOKEN:
         return ("\n\nHOW TO TALK: simple everyday English, the way a friend explains it. Short words, "
                 "short sentences, no textbook phrasing.")

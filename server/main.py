@@ -29,7 +29,7 @@ from server.llm import chat, load_key, unfence
 from server.prism import explanation_score
 from server.store import get_store
 from server.users import spend
-from server.voices import LANGUAGES, SECOND_VOICES, talk
+from server.voices import LANGUAGES, SECOND_VOICES, SPOKEN, TYPED, real, talk
 
 log = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent.parent
@@ -104,7 +104,7 @@ async def explain(req: Explain, uid: str = Depends(current_user)):
                 break
         spoken = best
         audio = await sarvam(client, "/text-to-speech", {
-            "text": spoken[:2500], "language_code": req.language, "model": "bulbul:v4-flash",
+            "text": spoken[:2500], "language_code": real(req.language), "model": "bulbul:v4-flash",
             "speaker": voice, "pace": 0.95, "output_audio_codec": "mp3",
         })
     return {"text": spoken, "audio": audio["audios"][0]}
@@ -257,7 +257,7 @@ async def ask(request: Request, learning: str, chapter: str, blocks: str, langua
     async with httpx.AsyncClient(timeout=60) as client:
         question, spoken = await listen(client, audio, content_type, tidy(seen))
         # Answer in the language they spoke; otherwise the one they picked.
-        code = spoken if spoken in LANGUAGES else language if language in LANGUAGES else "en-IN"
+        code = heard_as(spoken, language)
         name, voice = LANGUAGES[code]
         voice = SECOND_VOICES[code] if speaker == 1 else voice  # the tutor the student chose
         data = await sarvam(client, "/v2/chat/completions", {
@@ -271,7 +271,7 @@ async def ask(request: Request, learning: str, chapter: str, blocks: str, langua
         if not answer:
             raise HTTPException(502, "No answer came back. Please ask again.")
         said = await sarvam(client, "/text-to-speech", {
-            "text": answer[:2500], "language_code": code, "model": "bulbul:v4-flash",
+            "text": answer[:2500], "language_code": real(code), "model": "bulbul:v4-flash",
             "speaker": voice, "pace": 0.95, "output_audio_codec": "mp3",
         })
     return {"question": question, "answer": answer, "language": name, "audio": said["audios"][0],
@@ -344,6 +344,13 @@ async def hear(request: Request, uid: str = Depends(current_user)):
     return {"text": said}
 
 
+def heard_as(spoken: str | None, chosen: str) -> str:
+    """The language to reply in: the one they spoke, written the way they chose."""
+    if chosen in LANGUAGES and (not spoken or real(chosen) == spoken):
+        return chosen
+    return spoken if spoken in LANGUAGES else "en-IN"
+
+
 @app.post("/api/teach")
 async def teach(request: Request, learning: str, chapter: str, number: int, language: str,
                 uid: str = Depends(current_user)):
@@ -353,7 +360,7 @@ async def teach(request: Request, learning: str, chapter: str, number: int, lang
     await run_in_threadpool(spend, uid, "explanations")
     async with httpx.AsyncClient(timeout=90) as client:
         said, spoken = await listen(client, audio, content_type)
-        code = spoken if spoken in LANGUAGES else language if language in LANGUAGES else "en-IN"
+        code = heard_as(spoken, language)
         name, voice = LANGUAGES[code]
         try:
             reply, _ = await run_in_threadpool(
@@ -369,7 +376,7 @@ async def teach(request: Request, learning: str, chapter: str, number: int, lang
         except Exception as error:
             raise HTTPException(502, "Couldn't check that. Please try again.") from error
         sound = await sarvam(client, "/text-to-speech", {
-            "text": answer, "language_code": code, "model": "bulbul:v4-flash",
+            "text": answer, "language_code": real(code), "model": "bulbul:v4-flash",
             "speaker": voice, "pace": 0.95, "output_audio_codec": "mp3",
         })
     best = await run_in_threadpool(learnings.record_explained, uid, learning, chapter, number, score)
@@ -390,11 +397,18 @@ async def speak(req: Speak, uid: str = Depends(current_user)):
     await run_in_threadpool(spend, uid, "readings")
     async with httpx.AsyncClient(timeout=60) as client:
         audio = await sarvam(client, "/text-to-speech", {
-            "text": req.text, "language_code": req.language, "model": "bulbul:v4-flash",
+            "text": req.text, "language_code": real(req.language), "model": "bulbul:v4-flash",
             "speaker": LANGUAGES[req.language][1] if req.voice else SECOND_VOICES[req.language],
             "pace": 0.95, "output_audio_codec": "mp3",
         })
     return {"audio": audio["audios"][0]}
+
+
+@app.get("/api/samples")
+def samples():
+    """A line in each language, to hear and read before choosing."""
+    english = "See, we need to find the height of this tower. We know the angle, so it's easy to solve."
+    return {code: TYPED.get(code) or SPOKEN.get(code, ("", english))[1] for code in LANGUAGES}
 
 
 @app.get("/api/languages")
