@@ -1,11 +1,25 @@
 """The key points of a highlight, in the book's own words. Code checks them; the model only picks."""
+import html
 import re
 
 WORTH_KEEPING = re.compile(r"\d|=|\bis called\b|\bis defined\b|\bis known as\b|\bformula\b", re.IGNORECASE)
 
 
+TABLE_TAG = re.compile(r"</?(table|thead|tbody|tr|td|th|br|caption)\b[^>]*>", re.IGNORECASE)
+
+
+def rows(text: str) -> str:
+    """A table as plain lines, "cell | cell.", so it can be read, taught and quoted."""
+    if "<t" not in text and "<br" not in text:
+        return text
+    text = re.sub(r"</t[dh]>\s*(?=<t[dh])", " | ", text, flags=re.IGNORECASE)
+    text = re.sub(r"</tr>", ". ", text, flags=re.IGNORECASE)
+    return html.unescape(TABLE_TAG.sub(" ", text))
+
+
 def tidy(text: str) -> str:
-    """Document AI writes degrees as ^○ and wraps maths in $ signs."""
+    """Document AI writes degrees as ^○, wraps maths in $ signs and sends tables as HTML."""
+    text = rows(text)
     text = re.sub(r"\^\s*\{?\s*(○|∘|\\circ)\s*\}?", "°", text)
     return " ".join(text.replace("$", "").replace("**", "").split())
 
