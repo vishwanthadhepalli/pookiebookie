@@ -84,6 +84,8 @@ For work on the interface, keep the server running and start `npm run dev` in `w
 | `SARVAM_API_KEY` | Calls to Sarvam | none, required |
 | `FIREBASE_PROJECT_ID` | Turns on Google sign-in and Firestore | off: a local guest, saved to files |
 | `FIREBASE_API_KEY` | The Firebase web app key, sent to the browser | none |
+| `POSTHOG_KEY` | Counts usage in PostHog: event names and small facts, no book text, answers, names or emails. No screen recording | off |
+| `POSTHOG_HOST` | Your PostHog region | `https://us.i.posthog.com` |
 | `APP_PASSWORD` | A shared password, for use without sign-in only | off |
 | `ALLOWED_HOSTS` | Host names the server answers to, comma separated | `127.0.0.1,localhost` |
 | `DATA_DIR` | Where local mode saves | `data/` |

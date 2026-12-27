@@ -416,13 +416,24 @@ def languages():
     return {code: name for code, (name, _) in LANGUAGES.items()}
 
 
+def setting(name: str) -> str:
+    """From the environment, or from .env on your own computer."""
+    value, env = os.environ.get(name, ""), ROOT / ".env"
+    if not value and env.exists():
+        match = re.search(rf"^{name}=(\S+)", env.read_text(), re.M)
+        value = match.group(1).strip("\"'") if match else ""
+    return value
+
+
 @app.get("/api/config")
 def config():
-    """What the browser needs to sign in. A Firebase web API key is public by design."""
+    """What the browser needs to sign in and count usage. Both keys are public by design."""
+    key = setting("POSTHOG_KEY")
+    posthog = {"key": key, "host": setting("POSTHOG_HOST") or "https://us.i.posthog.com"} if key else None
     project = os.environ.get("FIREBASE_PROJECT_ID")
     if not project:
-        return {"firebase": None}
-    return {"firebase": {"projectId": project, "apiKey": os.environ.get("FIREBASE_API_KEY", ""),
+        return {"firebase": None, "posthog": posthog}
+    return {"posthog": posthog, "firebase": {"projectId": project, "apiKey": os.environ.get("FIREBASE_API_KEY", ""),
                          "authDomain": f"{project}.firebaseapp.com"}}
 
 

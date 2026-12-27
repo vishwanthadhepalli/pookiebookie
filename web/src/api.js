@@ -1,8 +1,10 @@
 import { authHeaders } from "./auth.js";
+import { track, trackCall } from "./track.js";
 
 export async function api(path, { headers, ...options } = {}) {
   const res = await fetch(path, { ...options, headers: { ...(await authHeaders()), ...headers } });
   const data = await res.json().catch(() => ({}));
+  trackCall(options.method || "GET", path, res.ok, res.status, data);
   if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${res.status})`);
   return data;
 }
@@ -22,5 +24,6 @@ export const post = (path, body, method = "POST") =>
 // The student's language: kept in this browser and in their profile.
 export function saveLanguage(code) {
   localStorage.setItem("lang", code);
+  track("language_chosen", { language: code });
   return post("/api/me", { language: code }, "PUT");
 }

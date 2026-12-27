@@ -9,6 +9,7 @@ import Tutor from "./Tutor.jsx";
 import ReadAlong from "./ReadAlong.jsx";
 import Reel from "./Reel.jsx";
 import Icon from "./Icon.jsx";
+import { track } from "./track.js";
 
 const TOOLS = [["interact", "LearnInteract"], ["cards", "Cards"], ["comic", "Comic"],
                ["video", "Video"], ["reel", "ReelLearn"], ["paper", "Pen & Paper"], ["myway", "Read my way"]];
@@ -73,6 +74,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   }
 
   function open(id) {
+    track("tool_opened", { tool: id, suggested: best?.tool === id });
     setTool(id);
     const name = FROM_MARKS.includes(id) ? "read" : id;
     // A running lesson or written question is only restarted when you ask for it.

@@ -7,6 +7,7 @@ import Home from "./Home.jsx";
 import Landing from "./Landing.jsx";
 import Learning from "./Learning.jsx";
 import Logo from "./Logo.jsx";
+import { forget, identify } from "./track.js";
 import Welcome from "./Welcome.jsx";
 
 export default function App() {
@@ -24,12 +25,14 @@ export default function App() {
     setData(null);
     setLearningId(null);
     setPlaying(null);
+    if (user === null) forget(); // signed out
     if (!user) return;
     const profile = user.local ? {} : { name: user.name, email: user.email };
     post("/api/me", profile, "PUT")
       .then(() => api("/api/me"))
       .then((me) => {
         if (me.profile.language) localStorage.setItem("lang", me.profile.language);
+        identify(me.profile.uid, { plan: me.profile.plan, language: me.profile.language, guest: !!(user.guest || user.local) });
         setData(me);
       })
       .catch((e) => setError(e.message));
