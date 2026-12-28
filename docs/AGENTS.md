@@ -9,7 +9,7 @@ PookieBookie does not use one chatbot that does everything. Each job has a model
 
 ## The learning loop
 
-LearnInteract is where the app adapts to the student: **learn → say it back → assess → relearn only the gaps**.
+LearnInteract is where the app adapts to the student: **learn → say it back → assess → hint → relearn only the gaps → think further → mixed review**.
 
 ```mermaid
 flowchart TD
@@ -20,13 +20,22 @@ flowchart TD
     E --> F[Marker judges meaning, idea by idea]
     F --> G{Code: are those words really in the answer?}
     G --> H[(Memory: ideas shown, tries, ways that helped)]
-    H --> M[Coach reads the memory and chooses]
+    H -->|first miss| N[One hint question. What was missed stays unsaid]
+    N -->|answers| F
+    N -->|Just tell me| M[Coach reads the memory and chooses]
+    H -->|second miss, or all shown| M
     M -->|ideas still missing| I[Only those are taught again, as an example, a comparison or tiny steps]
     I --> E
     M -->|all shown| J[Next part, at the coach's pace]
     H -->|three tries| K[Student may move on]
+    M -->|all shown| Q[Optional why or what-if question]
     J --> D
+    J -->|last part done| R[Final round: up to 4 questions mixed from all parts]
 ```
+
+The hint, the why question and the final round borrow from the Socratic method, as in Jane Street's
+[socratic-tutor skill](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor). The prompts are our own.
+Code drops a hint or question that carries its own answer, and a why question with a number the book doesn't have.
 
 ## The roles
 

@@ -4,7 +4,7 @@ from server.drawing import safe, scene
 from server.video import camera, plan
 from server.main import sourced
 from server.play import numbers
-from server.tutor import judge, lesson_lines, proved_points
+from server.tutor import gives_away, judge, lesson_lines, proved_points, review_picks, think_of
 
 BOOK = [{"text": "The line of sight is the line from the eye to the object.", "tag": "paragraph"},
         {"text": "The image shows a tower. The angle of elevation is marked at A.", "tag": "image"}]
@@ -85,6 +85,29 @@ class Tutor(unittest.TestCase):
             x, y, w, h = map(float, end.split())
             self.assertTrue(x >= 0 and y >= 0 and x + w <= 320 and y + h <= 200)
         self.assertEqual(camera("", "wide", "left"), "")
+
+
+class Socratic(unittest.TestCase):
+    def test_a_hint_must_not_carry_its_answer(self):
+        point = {"point": "Water turns into vapour when heated", "quote": "heat changes water into water vapour"}
+        self.assertTrue(gives_away("So water turns into vapour when heated, right?", point))
+        self.assertFalse(gives_away("Where does the puddle go on a sunny day?", point))
+        self.assertTrue(gives_away("Is it 71 percent?", {"point": "Oceans cover 71 percent", "quote": "covers 71%"}))
+
+    def test_a_why_question_with_an_invented_number_is_dropped(self):
+        blocks = [{"text": "Oceans cover 71 percent of the earth."}]
+        self.assertIsNone(think_of({"think": "What if it were 40 percent?", "reason": "Less rain."}, [0], blocks))
+        self.assertIsNone(think_of({"think": "Why does it rain?"}, [0], blocks))
+        self.assertEqual(think_of({"think": "Why more rain by the sea?", "reason": "More water to evaporate."}, [0], blocks),
+                         {"ask": "Why more rain by the sea?", "reason": "More water to evaporate."})
+
+    def test_the_last_round_picks_missed_ideas_first_and_covers_the_parts(self):
+        points = [{}, {}, {}]
+        picks = review_picks([(0, points, [0, 1, 2]), (1, points, [0]), (2, points, [0, 1, 2])])
+        self.assertEqual(len(picks), 4)
+        self.assertEqual({p for p, _ in picks}, {0, 1, 2})
+        self.assertIn((1, 2), picks)
+        self.assertIn((1, 1), picks)
 
 
 if __name__ == "__main__":

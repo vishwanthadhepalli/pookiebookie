@@ -22,7 +22,7 @@
 |---|---|---|
 | 📄 **Read your book** | Upload a chapter as a PDF or page photo. A long chapter is split where an idea ends, and each lesson goes on a map. | Sarvam Document AI, Prism, `sarvam-105b` |
 | 👆 **Select what to learn** | Tap a paragraph or figure, drag across several, or take a whole page. The tools teach only that. | Document AI's section positions |
-| 🧑‍🏫 **LearnInteract** | Arjun or Anu explains one small part with a moving drawing, hides it and asks you to say it back. Only the gaps are taught again. | `sarvam-105b`, Bulbul, Dictate |
+| 🧑‍🏫 **LearnInteract** | Arjun or Anu explains one small part with a moving drawing, hides it and asks you to say it back. A miss gets a hint question first, then only the gaps are taught again. Ends with "why" questions and a mixed final round. | `sarvam-105b`, Bulbul, Dictate |
 | 🗣️ **Read my way** | Your lines in everyday, code-mixed language, beside the book's words. | Mayura |
 | 🧠 **Mindmap** | Main ideas, details, how they connect and a trick to remember each, with a memory test. | `sarvam-105b`; code checks numbers and lines |
 | 🎬 **Comic, Video, ReelLearn** | A comic between two friends, moving cartoon scenes, or a narrated swipeable reel. | `sarvam-105b`, `deepseekv4.1-flash-1214`, Bulbul |
@@ -128,7 +128,7 @@ pookiebookie/
 |---|---|---|
 | POST | `{chapter}/suggest` | Which tool suits the selection |
 | POST | `{chapter}/play/plan` | Plan the ideas to teach |
-| POST | `{chapter}/tutor/start`, `/tutor/{number}/drawing`, `/tutor/{number}/recall` | LearnInteract |
+| POST | `{chapter}/tutor/start`, `/tutor/{number}/drawing`, `/recall`, `/tell`, `/think`, `/tutor/review` | LearnInteract |
 | POST | `/api/visualise` | Cards, comic and video |
 | POST, GET | `{chapter}/reel`, `/reel/audio/{number}` | ReelLearn |
 | POST | `{chapter}/mindmap`, `{chapter}/myway` | Mindmap and Read my way |
