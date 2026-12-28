@@ -103,6 +103,7 @@ export default function Landing({ action, onStart, onGuest, error }) {
       <section className="hero">
         <div>
           <h2>Make your reading better.</h2>
+          <p className="resolve">My New Year resolution: actually finish my books.</p>
           <HowItWorks />
           <p>Reading gets boring for a reason. Here's what we do about each one.</p>
           <ul className="fixes">

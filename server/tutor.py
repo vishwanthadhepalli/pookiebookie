@@ -180,10 +180,10 @@ def lesson_lines(found: dict, run: list[int], blocks: list) -> list:
             if isinstance(x, dict) and spoken(x.get("line", "")) and numbers(spoken(x["line"])) <= seen]
 
 
-def said_it(quoted: str, answer: str) -> bool:
+def said_it(quoted: str, answer: str, share: float = 0.6) -> bool:
     """Are the words the model credits really in the student's answer? Most of them must be."""
     quoted, answer = words(quoted).split(), set(words(answer).split())
-    return bool(quoted) and sum(w in answer for w in quoted) >= 0.6 * len(quoted)
+    return bool(quoted) and sum(w in answer for w in quoted) >= share * len(quoted)
 
 
 def judge(found: dict, points: list, left: list[int], answer: str) -> list[int]:
@@ -196,6 +196,16 @@ def judge(found: dict, points: list, left: list[int], answer: str) -> list[int]:
 def gives_away(question: str, point: dict) -> bool:
     """Does a hint or question carry its own answer: most of the idea's words, or one of its numbers?"""
     return said_it(point["point"], question) or said_it(point["quote"], question) or bool(numbers(question) & numbers(point["point"]))
+
+
+def askable(items: list, asked: dict, seen: set) -> list:
+    """The last round's questions worth putting: no invented numbers, and preferably none that recite their
+    own answer. A definition question is bound to share words with its answer, so only a near copy counts,
+    and a round is never thrown away for it."""
+    sound = [{**x, "q": asked[i]} for i, x in enumerate(items) if asked.get(i) and numbers(asked[i]) <= seen]
+    fair = [x for x in sound if not (said_it(x["point"], x["q"], 0.85) or said_it(x["quote"], x["q"], 0.85)
+                                     or numbers(x["q"]) & numbers(x["point"]))]
+    return fair if len(fair) >= min(2, len(sound)) else sound
 
 
 def think_of(found: dict, run: list[int], blocks: list) -> dict | None:
@@ -463,8 +473,7 @@ def review(learning_id: str, chapter_id: str, language: str, blocks: str, tutor:
                    "questions")
     asked = {q.get("n"): spoken(q.get("q") or "")[:300] for q in found["questions"] if isinstance(q, dict)}
     seen = numbers(" ".join(tidy(plan["blocks"][i]["text"]) for unit in plan["units"] for i in unit["blocks"]))
-    items = [{**x, "q": asked[i]} for i, x in enumerate(items)
-             if asked.get(i) and numbers(asked[i]) <= seen and not gives_away(asked[i], x)]
+    items = askable(items, asked, seen)
     if not items:
         raise HTTPException(502, "Couldn't get the last round ready. Please try again.")
     store.set(f"{plan['path']}/review/{plan['key']}", {**owner(uid, learning_id, chapter_id), "items": items})

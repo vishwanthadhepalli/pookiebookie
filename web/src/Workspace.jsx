@@ -31,6 +31,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   const [focus, setFocus] = useState(null); // what LearnInteract wants from the book
   const [error, setError] = useState("");
   const book = useRef(null);
+  const tools = useRef(null);
   // The lesson map can be folded away to give the book and tools its room.
   const [map, setMap] = useState(() => localStorage.getItem("map") !== "off");
   function toggleMap() {
@@ -52,6 +53,16 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
     findSections();
     fetchFile(`${base}/file`).then((blob) => drawPages(blob, chapter.pages)).then(setPages).catch((e) => setError(e.message));
   }, []);
+
+  const group = FROM_MARKS.includes(tool) ? "read" : tool;
+
+  // On a phone the tool opens below the book and the toolbar, so bring it into view.
+  useEffect(() => {
+    if (!tool || !matchMedia("(max-width: 999px)").matches) return;
+    const frame = requestAnimationFrame(() =>
+      tools.current.querySelector(".tool-body:not([hidden])")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    return () => cancelAnimationFrame(frame);
+  }, [tool, taken[group]]);
 
   // Keep the part being talked about in view.
   useEffect(() => {
@@ -91,7 +102,6 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
     return () => clearTimeout(timer);
   }, [marks.join(), !!tool]);
   const best = !tool && hint?.key === marks.join() ? hint : null; // never for other marks, or over a choice
-  const group = FROM_MARKS.includes(tool) ? "read" : tool;
   const { read, interact, reel, paper, myway, mindmap, answer } = taken;
   const stale = taken[group] && marks.length > 0 && marks.join() !== taken[group].blocks.join();
 
@@ -144,7 +154,7 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
         {focus?.cover && <p className="cover-note">Your book is covered during the check</p>}
       </section>
 
-      <section className="pane pane-tools" aria-label="Learning tools">
+      <section className="pane pane-tools" aria-label="Learning tools" ref={tools}>
         <div className="toolbar">
           {GROUPS.map(([group, tools]) => (
             <div key={group} className="tool-group" role="group" aria-label={group} style={{ "--count": tools.length }}>

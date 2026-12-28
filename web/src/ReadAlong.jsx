@@ -67,12 +67,6 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
       {choice && !result && <div className="along-wait">
         <Waiting seconds={choice === "video" ? 90 : 10} message={choice === "video" ? "Writing the script, checking it, then drawing and reviewing each scene… up to 2 minutes" : "Looking at your highlight…"} />
       </div>}
-      {result?.facts?.length > 0 && (
-        <div className="facts">
-          <strong><Icon name="pin" /> Key points from your book</strong>
-          <ul>{result.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
-        </div>
-      )}
       {cards && (
         <>
           <ol>
@@ -93,6 +87,13 @@ export default function ReadAlong({ learningId, chapterId, blocks, images, onClo
         </>
       )}
       {result?.panels && <Story key={choice + language} kind={choice} story={result} voice={voice} />}
+      {/* Folded and last, so what was asked for is what shows. */}
+      {result?.facts?.length > 0 && (
+        <details className="facts">
+          <summary><Icon name="pin" /> Key points from your book ({result.facts.length})</summary>
+          <ul>{result.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+        </details>
+      )}
     </div>
   );
 }

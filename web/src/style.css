@@ -776,3 +776,27 @@ button.link, .landing button.link { background: none; border: 0; box-shadow: non
 .model-answer .keywords ul { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .model-answer .keywords li { padding: 3px 10px; border-radius: 99px; background: #efe6fb; border: 1.5px solid #efe6fb; font-size: 13px; font-weight: 600; }
 .model-answer .keywords li.beyond { background: #fff; border: 1.5px dashed #8a4fc9; }
+
+.facts summary { cursor: pointer; font-weight: 700; }
+.resolve { font-weight: 800; color: var(--accent); }
+
+/* Phones and small tablets: one column that scrolls as a whole, not boxes that scroll inside it. */
+@media (max-width: 999px) {
+  .pane-tools { height: auto; overflow: visible; }
+  .tool-body, .tool-body > .along, .play-book { flex: none; min-height: 0; overflow: visible; }
+  .tool-body, .play-book { scroll-margin-top: 8px; }
+  .tool-body .reel { flex: none; height: 80dvh; }
+  body:has(.guide) main { padding-bottom: 180px; }
+  .guide .friend { width: 44px; height: 48px; }
+  .workspace nav { flex-wrap: wrap; overflow: visible; }
+  .workspace nav button { white-space: normal; }
+  body:has(.guide-help) main { padding-bottom: 56px; }
+}
+
+/* A laptop-height screen: once a tool is open, the buttons shrink to names so the lesson gets the room. */
+@media (min-width: 1000px) and (max-height: 960px) {
+  .pane-tools:has(.tool-body:not([hidden])) .tool-group { padding: 3px; }
+  .pane-tools:has(.tool-body:not([hidden])) .tool-group h4,
+  .pane-tools:has(.tool-body:not([hidden])) .tool-group button span { display: none; }
+  .pane-tools:has(.tool-body:not([hidden])) .tool-group button { padding: 5px 2px; min-height: 0; font-size: 12px; }
+}

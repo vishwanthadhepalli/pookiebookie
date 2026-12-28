@@ -4,7 +4,7 @@ from server.drawing import safe, scene
 from server.video import camera, plan
 from server.main import sourced
 from server.play import numbers
-from server.tutor import gives_away, judge, lesson_lines, proved_points, review_picks, think_of
+from server.tutor import askable, gives_away, judge, lesson_lines, proved_points, review_picks, think_of
 
 BOOK = [{"text": "The line of sight is the line from the eye to the object.", "tag": "paragraph"},
         {"text": "The image shows a tower. The angle of elevation is marked at A.", "tag": "image"}]
@@ -93,6 +93,13 @@ class Socratic(unittest.TestCase):
         self.assertTrue(gives_away("So water turns into vapour when heated, right?", point))
         self.assertFalse(gives_away("Where does the puddle go on a sunny day?", point))
         self.assertTrue(gives_away("Is it 71 percent?", {"point": "Oceans cover 71 percent", "quote": "covers 71%"}))
+
+    def test_a_definition_question_keeps_the_last_round_alive(self):
+        items = [{"point": "Angle of elevation is the angle when looking up", "quote": "the angle of elevation"},
+                 {"point": "Angle of depression is the angle when looking down", "quote": "the angle of depression"}]
+        asked = {0: "What is the angle of elevation?", 1: "What is the angle of depression?"}
+        self.assertEqual(len(askable(items, asked, set())), 2)
+        self.assertEqual(askable(items, {0: "Is it 45 degrees?"}, set()), [])
 
     def test_a_why_question_with_an_invented_number_is_dropped(self):
         blocks = [{"text": "Oceans cover 71 percent of the earth."}]

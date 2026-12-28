@@ -49,6 +49,7 @@ function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, langua
   const [picture, setPicture] = useState(null); // null while drawing, "" if there is none
   const [step, setStep] = useState(0); // how much of the picture to show; 0 for all of it
   const wanted = useRef(0); // a late drawing for an earlier chunk is dropped
+  const top = useRef(null);
   const { recording, start, stop } = useRecorder(hear, setError);
   const base = `/api/learnings/${learningId}/chapters/${chapterId}`;
   const query = `language=${language}&blocks=${blocks.join()}&tutor=${who}`;
@@ -208,6 +209,12 @@ function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, langua
 
   const score = Object.values(marks).reduce((a, b) => ({ got: a.got + b.got, total: a.total + b.total }), { got: 0, total: 0 });
   const talking = voice.active >= 0;
+  // Each new screen is read from its top; on a phone that means bringing it back into view.
+  useEffect(() => {
+    if (!part) return;
+    top.current.scrollTop = 0;
+    if (matchMedia("(max-width: 999px)").matches) top.current.scrollIntoView({ block: "start" });
+  }, [part?.number, phase]);
   const line = speaking.current[voice.active];
   // The picture follows the line being said.
   useEffect(() => {
@@ -233,7 +240,7 @@ function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, langua
   useEffect(() => { if (!active) voice.stop(); }, [active]);
 
   return (
-    <div className="play-book">
+    <div className="play-book" ref={top}>
       <div className="top">
         {part && <button onClick={back} disabled={!!busy || recording}><Icon name="back" /> Back</button>}
         <strong>{quizzing ? "Final round" : part ? `${part.number + 1}/${part.sections} · ${part.title}` : plan?.title || "LearnInteract"}</strong>
