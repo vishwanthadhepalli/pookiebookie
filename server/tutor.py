@@ -408,12 +408,12 @@ def tell(learning_id: str, chapter_id: str, number: int, language: str, blocks: 
             "total": len(made["points"])}
 
 
-def marked(uid: str, prompt: str, text: str, key: str) -> dict:
+def marked(uid: str, prompt: str, text: str, key: str, effort: str = "low") -> dict:
     """One small JSON reply from the tutor, with one retry. `key` is what it must hold."""
     spend(uid, "explanations")
     for attempt in (1, 2):
         try:
-            found = read_json(model_call("sarvam-105b", prompt, text, reasoning_effort="low", max_tokens=6000))
+            found = read_json(model_call("sarvam-105b", prompt, text, reasoning_effort=effort, max_tokens=6000))
             assert key in found
             return found
         except Exception as error:
@@ -470,7 +470,7 @@ def review(learning_id: str, chapter_id: str, language: str, blocks: str, tutor:
     name, gender = TUTORS[tutor]
     prompt = REVIEW_PROMPT.format(name=name, gender=gender, language=LANGUAGES[language][0]) + talk(language)
     found = marked(uid, prompt, "\n".join(f"{i}. {x['point']} (book: {x['quote']})" for i, x in enumerate(items)),
-                   "questions")
+                   "questions", effort="none")  # thinking first can use up the whole reply
     asked = {q.get("n"): spoken(q.get("q") or "")[:300] for q in found["questions"] if isinstance(q, dict)}
     seen = numbers(" ".join(tidy(plan["blocks"][i]["text"]) for unit in plan["units"] for i in unit["blocks"]))
     items = askable(items, asked, seen)
