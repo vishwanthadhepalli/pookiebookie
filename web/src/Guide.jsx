@@ -88,7 +88,7 @@ export default function Guide() {
   if (on && (at < 0 || id === "picked")) return null; // nothing to say here, such as on the home page
   if (!on) {
     return (
-      <button className="guide-help" onClick={() => { localStorage.removeItem("guide"); setOn(true); }}>
+      <button className="guide-help" aria-label="Help" onClick={() => { localStorage.removeItem("guide"); setOn(true); }}>
         <Icon name="idea" /> Help
       </button>
     );

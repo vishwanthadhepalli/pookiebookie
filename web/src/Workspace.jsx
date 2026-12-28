@@ -32,8 +32,13 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
   const [error, setError] = useState("");
   const book = useRef(null);
   const tools = useRef(null);
-  // The lesson map can be folded away to give the book and tools its room.
-  const [map, setMap] = useState(() => localStorage.getItem("map") !== "off");
+  // The lesson map can be folded away to give the book and tools its room. On a phone it starts folded.
+  const [map, setMap] = useState(() => {
+    const saved = localStorage.getItem("map");
+    return saved ? saved !== "off" : matchMedia("(min-width: 1000px)").matches;
+  });
+  // A page shrunk to a phone's width has tiny print, so it can be blown up and panned.
+  const [big, setBig] = useState(false);
   function toggleMap() {
     localStorage.setItem("map", map ? "off" : "on");
     setMap(!map);
@@ -128,13 +133,14 @@ export default function Workspace({ learningId, chapter, onPlay, onScore }) {
           <button className={"pen" + (marking ? " on" : "")} aria-pressed={marking} onClick={() => setMarking(!marking)}>
             <Icon name="mark" /> Select the parts of the book you want to learn
           </button>
+          <button className="zoom" aria-pressed={big} onClick={() => setBig(!big)}>{big ? "Fit page" : "Zoom in"}</button>
           {chosen.size > 0 && <button onClick={() => setChosen(new Set())}>Clear {chosen.size}</button>}
         </div>
         {waiting && <><p className="status" role="status">Getting your pages ready to tap. Just this once, it can take up to a minute.</p><Progress seconds={40} /></>}
         {untappable && (
           <p className="status" role="alert">{untappable} <button onClick={findSections}>Try again</button></p>
         )}
-        <div className={"pages" + (focus ? " teaching" : "") + (focus?.cover ? " covered" : "")} ref={book}>
+        <div className={"pages" + (focus ? " teaching" : "") + (focus?.cover ? " covered" : "") + (big ? " big" : "")} ref={book}>
           {error && <p className="status" role="alert">{error}</p>}
           {!pages && !error && <><p className="status">Opening your book…</p><Progress seconds={5} /></>}
           {pages?.map((page) => (
