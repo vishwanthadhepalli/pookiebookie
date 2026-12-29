@@ -11,7 +11,7 @@
 
 *Upload a textbook chapter, select the part you want to learn, and use AI to **visualize**, **understand** and **test** it, in **13 languages**, the way you talk.*
 
-🔗 [Live app](https://pookiebookie-997183100951.asia-south1.run.app) • 🎧 [Try the sample, no account needed](https://pookiebookie-997183100951.asia-south1.run.app) • 🧑‍⚖️ [Judges, start here](#judges) • 🎬 [60-second demo](docs/demo.mp4) • 💻 [Source](https://github.com/vishwanthadhepalli/pookiebookie) • 🗄️ [Database design](docs/DATABASE.md) • 🤖 [Agents and memory](docs/AGENTS.md)
+🔗 [Live app](https://pookiebookie-997183100951.asia-south1.run.app) • 🎧 [Try the sample, no account needed](https://pookiebookie-997183100951.asia-south1.run.app) • 🧑‍⚖️ [Judges, start here](#judges) • 🎬 [Demo video (2.5 min)](docs/demo.mp4) • 💻 [Source](https://github.com/vishwanthadhepalli/pookiebookie) • 🗄️ [Database design](docs/DATABASE.md) • 🤖 [Agents and memory](docs/AGENTS.md)
 
 <img src="docs/home.png" alt="PookieBookie home page" width="85%" />
 
