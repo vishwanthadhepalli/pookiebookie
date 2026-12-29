@@ -22,12 +22,12 @@ function Tower({ show = 3, still = false }) {
   return (
     <svg className="peek-art" viewBox="0 0 320 130" aria-hidden="true">
       <path d="M20 115 H300" stroke="#1e1830" strokeWidth="3" />
-      <path d="M248 115 L256 22 H274 L282 115 Z" fill="#c2452d" />
+      <path d="M248 115 L256 22 H274 L282 115 Z" fill="#5b3fe0" />
       <circle cx="45" cy="73" r="9" fill="#1e1830" />
       <path d="M45 82 V100 M45 100 L37 114 M45 100 L53 114" stroke="#1e1830" strokeWidth="3" fill="none" />
       {show >= 1 && <path className={still ? "" : "draw"} pathLength="1" d="M52 72 L265 22" stroke="#4285f4" strokeWidth="3" fill="none" />}
       {show >= 2 && <path d="M52 72 H252" stroke="#6d6478" strokeWidth="2" strokeDasharray="3 5" />}
-      {show >= 3 && <path className={still ? "" : "draw"} pathLength="1" d="M100 72 A48 48 0 0 0 98.7 61" fill="none" stroke="#c2452d" strokeWidth="4" />}
+      {show >= 3 && <path className={still ? "" : "draw"} pathLength="1" d="M100 72 A48 48 0 0 0 98.7 61" fill="none" stroke="#5b3fe0" strokeWidth="4" />}
       {show >= 1 && <text x="128" y="34">line of sight</text>}
       {show >= 3 && <text x="108" y="66">angle of elevation</text>}
     </svg>
@@ -67,7 +67,7 @@ function Demo({ tool }) {
   );
   if (tool === "mindmap") return (
     <svg className="peek-map" viewBox="0 0 320 170" aria-hidden="true">
-      {[["Line of sight", 60, 40, "#c2452d"], ["Elevation", 262, 52, "#2f6fd6"], ["Depression", 160, 148, "#1f8a5b"]].map(([name, x, y, colour], i) => (
+      {[["Line of sight", 60, 40, "#5b3fe0"], ["Elevation", 262, 52, "#2f6fd6"], ["Depression", 160, 148, "#1f8a5b"]].map(([name, x, y, colour], i) => (
         at >= i && (
           <g key={name} className="pop">
             <line x1="160" y1="85" x2={x} y2={y} stroke={colour} strokeWidth="3" />

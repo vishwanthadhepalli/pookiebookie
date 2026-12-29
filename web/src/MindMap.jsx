@@ -5,7 +5,7 @@ import Replay from "./Replay.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 
-const COLOURS = ["#c2452d", "#2f6fd6", "#1f8a5b", "#8a4fc9", "#b86e00"];
+const COLOURS = ["#5b3fe0", "#2f6fd6", "#1f8a5b", "#8a4fc9", "#b86e00"];
 
 // Every idea in the order the book teaches it, the topic first. A detail takes its main idea's colour.
 function ideas(map) {

@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import Account from "./Account.jsx";
+import Friend from "./Friend.jsx";
 import HowItWorks from "./HowItWorks.jsx";
 import Icon from "./Icon.jsx";
 import Peek from "./Peek.jsx";
 import Sample from "./Sample.jsx";
+import sample from "./sample.json";
 import useBack from "./useBack.js";
 
 const STEPS = [
@@ -48,6 +50,7 @@ function Join({ mode, onMode, onGoogle }) {
 
 export default function Landing({ action, onStart, onGuest, error }) {
   const [mode, setMode] = useState(""); // "", "signup" or "signin"
+  const [language, setLanguage] = useState("hie-IN"); // the one they will be taught in
   const open = (next) => { setMode(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const demo = useRef(() => {});
   useBack(!!mode, () => leave(""));
@@ -73,17 +76,6 @@ export default function Landing({ action, onStart, onGuest, error }) {
     demo.current();
     document.getElementById("sample").scrollIntoView({ behavior: "smooth" });
   };
-  const buttons = (
-    <>
-      <div className="hero-buttons">
-        <button className="primary" onClick={signUp}>{onGuest ? "Sign up" : action} <Icon name="next" /></button>
-        {onGuest && <button onClick={() => open("signin")}>Sign in</button>}
-        <button onClick={trySample}><Icon name="play" /> Try a sample</button>
-      </div>
-      {onGuest && <button className="link" onClick={onGuest}>Continue without sign-up</button>}
-    </>
-  );
-
   if (page && mode) return (
     <div className="landing">
       <section className="auth">
@@ -101,25 +93,50 @@ export default function Landing({ action, onStart, onGuest, error }) {
   return (
     <div className="landing">
       <section className="hero">
-        <div>
-          <h2>Make your reading better.</h2>
-          <p className="resolve">My New Year resolution: actually finish my books.</p>
-          <HowItWorks />
-          <p>Reading gets boring for a reason. Here's what we do about each one.</p>
-          <ul className="fixes">
-            {FIXES.map(([icon, problem, fix]) => (
-              <li key={problem}><span><Icon name={icon} /></span><div><strong>{problem}</strong>{fix}</div></li>
-            ))}
-          </ul>
-          {mode ? <Join key={mode} mode={mode} onMode={setMode} onGoogle={onStart} /> : buttons}
+        <Friend who={1} mood="cheer" />
+        <h2>What do you want to finish reading?</h2>
+        <p className="resolve">My New Year resolution: actually finish my books.</p>
+        <div className="upload-box">
+          {mode ? <Join key={mode} mode={mode} onMode={setMode} onGoogle={onStart} /> : (
+            <>
+              <p>Upload a chapter, tap the hard part, and learn it the way you talk.</p>
+              <button className="primary big" onClick={() => ownBook(language)}>
+                <Icon name="book" /> Upload your chapter
+              </button>
+              <label className="teach-in">Teach me in
+                <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                  {Object.entries(sample.languages).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
+                </select>
+              </label>
+              <button onClick={trySample}><Icon name="play" /> Try a sample, no account needed</button>
+            </>
+          )}
           {error && <p className="status" role="alert">{error}</p>}
         </div>
+        {onGuest && !mode && (
+          <div className="hero-links">
+            <button className="link" onClick={signUp}>Sign up</button>
+            <button className="link" onClick={() => open("signin")}>Sign in</button>
+            <button className="link" onClick={onGuest}>Continue without sign-up</button>
+          </div>
+        )}
+        <HowItWorks />
+      </section>
+
+      <section className="band-try">
+        <h3>Tap a line. Anu explains it.</h3>
         <Sample start={demo} onJoin={ownBook} joinLabel="Do this with your own book" />
       </section>
 
       <Peek />
 
-      <section>
+      <section className="band-steps">
+        <h3>Reading gets boring for a reason</h3>
+        <ul className="fixes">
+          {FIXES.map(([icon, problem, fix]) => (
+            <li key={problem}><span><Icon name={icon} /></span><div><strong>{problem}</strong>{fix}</div></li>
+          ))}
+        </ul>
         <h3>Three steps till it sticks</h3>
         <ol className="steps">
           {STEPS.map(([icon, name, about], i) => (

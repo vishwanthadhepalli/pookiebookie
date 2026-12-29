@@ -7,7 +7,7 @@ const Book = () => (
   <svg viewBox="0 0 80 64" aria-hidden="true">
     <path d="M8 18 Q24 12 40 20 Q56 12 72 18 V56 Q56 50 40 58 Q24 50 8 56 Z" fill="#fff" stroke="#1e1830" strokeWidth="3" strokeLinejoin="round" />
     <path d="M40 20 V58 M16 30 h16 M16 38 h16 M48 30 h16 M48 38 h16" stroke="#1e1830" strokeWidth="2" />
-    <g className="rise"><circle cx="40" cy="14" r="12" fill="#c2452d" /><path d="M40 21 V8 M34 13 L40 7 L46 13" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" /></g>
+    <g className="rise"><circle cx="40" cy="14" r="12" fill="#5b3fe0" /><path d="M40 21 V8 M34 13 L40 7 L46 13" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" /></g>
   </svg>
 );
 

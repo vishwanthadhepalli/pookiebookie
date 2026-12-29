@@ -28,7 +28,7 @@ function Behind({ kind, p }) {
 function Face({ kind, p, happy, sad }) {
   const mouth = (y) => <path d={happy ? `M52 ${y} Q60 ${y + 13} 68 ${y} Z` : sad ? `M53 ${y + 7} Q60 ${y} 67 ${y + 7}` : `M53 ${y + 1} Q60 ${y + 7} 67 ${y + 1}`}
                              fill={happy ? "#e8646a" : "none"} stroke={INK} strokeWidth="2.5" strokeLinecap="round" />;
-  if (kind === "parrot") return <path d="M50 66 Q60 58 70 66 Q70 80 60 84 Q62 74 50 66 Z" fill="#ffb800" stroke="#c68f00" strokeWidth="1.5" />;
+  if (kind === "parrot") return <path d="M50 66 Q60 58 70 66 Q70 80 60 84 Q62 74 50 66 Z" fill="#ffc531" stroke="#c68f00" strokeWidth="1.5" />;
   if (kind === "cow") return <><path d="M80 44 Q96 56 90 76 Q76 68 80 44 Z M34 86 Q44 80 46 96 Q38 100 34 86 Z" fill={p.dark} /><ellipse cx="60" cy="76" rx="22" ry="14" fill="#ffb9b3" /><circle cx="52" cy="73" r="2.5" fill={p.dark} /><circle cx="68" cy="73" r="2.5" fill={p.dark} />{mouth(79)}</>;
   if (kind === "horse") return <><path d="M54 32 Q60 26 68 34 L62 48 Z" fill={p.dark} /><ellipse cx="60" cy="78" rx="18" ry="15" fill={p.belly} /><circle cx="53" cy="74" r="2.5" fill={p.dark} /><circle cx="67" cy="74" r="2.5" fill={p.dark} />{mouth(80)}</>;
   if (kind === "dog") return <><ellipse cx="28" cy="58" rx="11" ry="24" fill={p.dark} transform="rotate(18 28 58)" /><ellipse cx="92" cy="58" rx="11" ry="24" fill={p.dark} transform="rotate(-18 92 58)" /><ellipse cx="60" cy="72" rx="15" ry="11" fill={p.belly} /><ellipse cx="60" cy="67" rx="6" ry="4.5" fill={INK} />{mouth(73)}</>;
@@ -60,9 +60,9 @@ export function Creature({ kind, stage, happy, sad }) {
           <path d="M37 47 L54 40 M83 47 L66 40" stroke={INK} strokeWidth="3" strokeLinecap="round" />
           <path className="tear" d="M80 65 q6 9 0 11 q-6 -2 0 -11 Z" fill="#4aa8ff" />
         </>}
-        {stage >= 2 && <path d="M42 90 L60 95 L78 90 V102 L60 108 L42 102 Z M60 95 V108" fill="#fff" stroke="#c2452d" strokeWidth="2.5" strokeLinejoin="round" />}
+        {stage >= 2 && <path d="M42 90 L60 95 L78 90 V102 L60 108 L42 102 Z M60 95 V108" fill="#fff" stroke="#5b3fe0" strokeWidth="2.5" strokeLinejoin="round" />}
         {stage >= 3 && <g fill="none" stroke={INK} strokeWidth="2.5"><circle cx="47" cy="56" r="12" /><circle cx="73" cy="56" r="12" /><path d="M59 56 H61" /></g>}
-        {stage >= 4 && <><path d="M60 14 L90 26 L60 38 L30 26 Z" fill={INK} /><path d="M90 26 V44" stroke="#ffb800" strokeWidth="3" /></>}
+        {stage >= 4 && <><path d="M60 14 L90 26 L60 38 L30 26 Z" fill={INK} /><path d="M90 26 V44" stroke="#ffc531" strokeWidth="3" /></>}
       </g>
     </svg>
   );
