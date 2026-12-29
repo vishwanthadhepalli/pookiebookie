@@ -4,6 +4,7 @@ import { continueAsGuest, judgeShelf, signIn, signOut, start } from "./auth.js";
 import Game from "./Game.jsx";
 import Guide from "./Guide.jsx";
 import Home from "./Home.jsx";
+import JudgeGuide from "./JudgeGuide.jsx";
 import Landing from "./Landing.jsx";
 import Learning from "./Learning.jsx";
 import Logo from "./Logo.jsx";
@@ -170,7 +171,7 @@ export default function App() {
                     chapters: l.chapters.map((c) => (c.id === chapterId ? { ...c, explained: { ...c.explained, [number]: score } } : c)),
                   }))} />
       )}
-      {data && <Guide />}
+      {data && (data.plan.name === "judge" ? <JudgeGuide /> : <Guide />)}
     </main>
   );
 }
