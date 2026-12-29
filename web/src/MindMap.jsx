@@ -5,11 +5,11 @@ import Replay from "./Replay.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
 
-const COLOURS = ["#5b3fe0", "#2f6fd6", "#1f8a5b", "#8a4fc9", "#b86e00"];
+const COLOURS = ["#0f5e63", "#2f6fd6", "#1f8a5b", "#0f7c8a", "#b86e00"];
 
 // Every idea in the order the book teaches it, the topic first. A detail takes its main idea's colour.
 function ideas(map) {
-  return [{ name: map.title, depth: 0, colour: "#1e1830" },
+  return [{ name: map.title, depth: 0, colour: "#12262b" },
     ...map.branches.flatMap((branch, i) => [{ ...branch, depth: 1, colour: COLOURS[i] },
       ...branch.points.map((point) => ({ ...point, depth: 2, colour: COLOURS[i] }))])];
 }

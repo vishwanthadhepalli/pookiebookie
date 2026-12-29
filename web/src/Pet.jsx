@@ -13,7 +13,7 @@ export const PETS = {
 };
 // XP needed for each stage. One level done is enough to hatch.
 const STAGES = [[0, "Egg"], [10, "Baby"], [80, "Curious"], [250, "Clever"], [600, "Wise"]];
-const INK = "#1e1830";
+const INK = "#12262b";
 
 // What sits behind the body: ears, horns, mane, crest and wings.
 function Behind({ kind, p }) {
@@ -39,7 +39,7 @@ export function Creature({ kind, stage, happy, sad }) {
   const p = PETS[kind];
   if (stage === 0) return (
     <svg className="creature egg" viewBox="0 0 120 120" aria-hidden="true">
-      <ellipse cx="60" cy="112" rx="30" ry="5" fill="#1e183014" />
+      <ellipse cx="60" cy="112" rx="30" ry="5" fill="#12262b14" />
       <path d="M60 18 C86 18 96 62 96 80 C96 100 80 110 60 110 C40 110 24 100 24 80 C24 62 34 18 60 18 Z" fill={p.belly} stroke={p.dark} strokeWidth="3" />
       <circle cx="46" cy="52" r="7" fill={p.body} /><circle cx="74" cy="70" r="9" fill={p.body} /><circle cx="50" cy="88" r="6" fill={p.body} />
     </svg>
@@ -47,7 +47,7 @@ export function Creature({ kind, stage, happy, sad }) {
   const size = [0, 0.78, 0.9, 1, 1][stage];
   return (
     <svg className={"creature" + (happy ? " happy" : sad ? " sad" : "")} viewBox="0 0 120 120" aria-hidden="true">
-      <ellipse cx="60" cy="112" rx="34" ry="5" fill="#1e183014" />
+      <ellipse cx="60" cy="112" rx="34" ry="5" fill="#12262b14" />
       <g transform={`translate(60 110) scale(${size}) translate(-60 -110)`}>
         <Behind kind={kind} p={p} />
         <ellipse cx="46" cy="106" rx="11" ry="6" fill={p.dark} /><ellipse cx="74" cy="106" rx="11" ry="6" fill={p.dark} />
@@ -60,7 +60,7 @@ export function Creature({ kind, stage, happy, sad }) {
           <path d="M37 47 L54 40 M83 47 L66 40" stroke={INK} strokeWidth="3" strokeLinecap="round" />
           <path className="tear" d="M80 65 q6 9 0 11 q-6 -2 0 -11 Z" fill="#4aa8ff" />
         </>}
-        {stage >= 2 && <path d="M42 90 L60 95 L78 90 V102 L60 108 L42 102 Z M60 95 V108" fill="#fff" stroke="#5b3fe0" strokeWidth="2.5" strokeLinejoin="round" />}
+        {stage >= 2 && <path d="M42 90 L60 95 L78 90 V102 L60 108 L42 102 Z M60 95 V108" fill="#fff" stroke="#0f5e63" strokeWidth="2.5" strokeLinejoin="round" />}
         {stage >= 3 && <g fill="none" stroke={INK} strokeWidth="2.5"><circle cx="47" cy="56" r="12" /><circle cx="73" cy="56" r="12" /><path d="M59 56 H61" /></g>}
         {stage >= 4 && <><path d="M60 14 L90 26 L60 38 L30 26 Z" fill={INK} /><path d="M90 26 V44" stroke="#ffc531" strokeWidth="3" /></>}
       </g>

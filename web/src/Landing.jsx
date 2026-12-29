@@ -92,6 +92,10 @@ export default function Landing({ action, onStart, onGuest, error }) {
 
   return (
     <div className="landing">
+      <nav className="top-account" aria-label="Your account">
+        <button onClick={onGuest ? () => open("signin") : onStart}>Sign in</button>
+        <button className="primary" onClick={signUp}>Sign up</button>
+      </nav>
       <section className="hero">
         <Friend who={1} mood="cheer" />
         <h2>What do you want to finish reading?</h2>
@@ -115,8 +119,6 @@ export default function Landing({ action, onStart, onGuest, error }) {
         </div>
         {onGuest && !mode && (
           <div className="hero-links">
-            <button className="link" onClick={signUp}>Sign up</button>
-            <button className="link" onClick={() => open("signin")}>Sign in</button>
             <button className="link" onClick={onGuest}>Continue without sign-up</button>
           </div>
         )}

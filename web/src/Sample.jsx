@@ -48,13 +48,13 @@ function Lesson({ language, start, onJoin, joinLabel }) {
       </div>
       <div className="leaf-page">
         <svg viewBox="0 0 320 110" role="img" aria-label="A student looking up at the top of a tower">
-          <path d="M20 98 H300" stroke="#1e1830" strokeWidth="3" />
-          <path d="M248 98 L256 12 H274 L282 98 Z" fill="#5b3fe0" />
-          <circle cx="45" cy="60" r="9" fill="#1e1830" />
-          <path d="M45 69 V84 M45 84 L37 97 M45 84 L53 97" stroke="#1e1830" strokeWidth="3" fill="none" />
+          <path d="M20 98 H300" stroke="#12262b" strokeWidth="3" />
+          <path d="M248 98 L256 12 H274 L282 98 Z" fill="#0f5e63" />
+          <circle cx="45" cy="60" r="9" fill="#12262b" />
+          <path d="M45 69 V84 M45 84 L37 97 M45 84 L53 97" stroke="#12262b" strokeWidth="3" fill="none" />
           <path d="M52 59 L265 12" stroke="#4285f4" strokeWidth="2.5" strokeDasharray="6 5" />
-          <path d="M52 59 H252" stroke="#6d6478" strokeWidth="2" strokeDasharray="3 5" />
-          <path d="M100 59 A48 48 0 0 0 98.9 48.6" fill="none" stroke="#5b3fe0" strokeWidth="3" />
+          <path d="M52 59 H252" stroke="#566a6f" strokeWidth="2" strokeDasharray="3 5" />
+          <path d="M100 59 A48 48 0 0 0 98.9 48.6" fill="none" stroke="#0f5e63" strokeWidth="3" />
           <text x="128" y="24">line of sight</text>
           <text x="108" y="54">angle of elevation</text>
         </svg>
