@@ -24,7 +24,7 @@
 | 📄 **Read your book** | Upload a chapter as a PDF or page photo. A long chapter is split where an idea ends, and each lesson goes on a map. | Sarvam Document AI, Prism, `sarvam-105b` |
 | 👆 **Select what to learn** | Tap a paragraph or figure, drag across several, or take a whole page. The tools teach only that. | Document AI's section positions |
 | 🧑‍🏫 **LearnInteract** | Arjun or Anu explains one small part with a moving drawing, hides it and asks you to say it back. A miss gets a hint question first, then only the gaps are taught again. Ends with "why" questions and a mixed final round. | `sarvam-105b`, Bulbul, Dictate |
-| 🗣️ **Read my way** | Your lines in everyday, code-mixed language, beside the book's words. | Mayura |
+| 🗣️ **Read my way** | Your lines made easy, in everyday code-mixed language, with the hard words explained. | sarvam-105b, Mayura |
 | 🧠 **Mindmap** | Main ideas, details, how they connect and a trick to remember each, with a memory test. | `sarvam-105b`; code checks numbers and lines |
 | 🎬 **Comic, Video, ReelLearn** | A comic between two friends, moving cartoon scenes, or a narrated swipeable reel. | `sarvam-105b`, `deepseekv4.1-flash-1214`, Bulbul |
 | 🃏 **Cards, Pen & Paper** | Quick picture notes, or a written question you answer on paper and photograph. | `sarvam-105b`, Document AI |
@@ -71,7 +71,7 @@ In LearnInteract a coach re-teaches only the ideas you missed, in a new way, and
 | Bulbul | `bulbul:v4-flash`, `bulbul:v4-pro` | Speaks; Pro narrates the reels |
 | Dictate | `/v2/dictate` | Hears doubts and teach-backs, and detects the language |
 | Saaras | `saaras:v4` | Backup speech to text |
-| Mayura | `mayura:v1`, code-mixed | Read my way |
+| Mayura | `mayura:v1`, code-mixed | Read my way (after sarvam-105b has made the text easy) |
 | Prism | `sarvam-prism` | Checks an upload is study material and an explanation sticks to the question |
 
 ## 🌏 Indian Language & Voice Support

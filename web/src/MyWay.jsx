@@ -3,6 +3,7 @@ import { post, saveLanguage } from "./api.js";
 import Icon from "./Icon.jsx";
 import useVoice from "./useVoice.js";
 import Waiting from "./Waiting.jsx";
+import Words from "./Words.jsx";
 
 // The speech service takes a few sentences at a time.
 function pieces(text, limit = 500) {
@@ -36,10 +37,11 @@ function Lines({ learningId, chapterId, blocks, language }) {
   return (
     <>
       {error && <p className="status" role="alert">{error}</p>}
-      {!data && !error && <div className="along-wait"><Waiting seconds={8} message="Saying it your way…" /></div>}
+      {!data && !error && <div className="along-wait"><Waiting seconds={8} message="Making it easy for you…" /></div>}
       {data?.parts.map((part) => (
         <article key={part.id}>
           <p className="mine">{part.mine}</p>
+          <Words words={part.words} />
           <button onClick={() => hear(part)}>
             {reading === part.id && voice.active >= 0 ? <><Icon name="pause" /> Stop</> : heard.includes(part.id) ? <><Icon name="replay" /> Replay</> : <><Icon name="sound" /> Hear it</>}
           </button>

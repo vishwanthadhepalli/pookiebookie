@@ -61,8 +61,30 @@ def real(code: str) -> str:
     return ROMAN.get(code, code)
 
 
+HARD_WORDS = """
+HARD WORDS: books use words people don't say every day ("superfluous", "futile"). Don't just repeat
+them or translate them word for word. If you must use one, say at once what it means in everyday
+words, then carry on using only the easy words."""
+
+
+def hard_words(found, book: str) -> list[dict]:
+    """The model's word meanings, kept only for words the book really uses."""
+    text, kept = book.lower(), {}
+    for item in found if isinstance(found, list) else []:
+        if not isinstance(item, dict):
+            continue
+        word, meaning = str(item.get("word", "")).strip()[:60], str(item.get("meaning", "")).strip()[:160]
+        if word and meaning and word.lower() in text:
+            kept.setdefault(word.lower(), {"word": word, "meaning": meaning})
+    return list(kept.values())[:8]
+
+
 def talk(code: str) -> str:
-    """Added to every prompt that writes for a student, so nothing comes out bookish."""
+    """Added to every prompt that writes for a student, so nothing comes out bookish or hard."""
+    return _way(code) + HARD_WORDS
+
+
+def _way(code: str) -> str:
     if code in ROMAN:
         name = LANGUAGES[ROMAN[code]][0]
         return f"""

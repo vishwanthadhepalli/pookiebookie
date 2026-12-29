@@ -9,6 +9,7 @@ import Waiting from "./Waiting.jsx";
 import { post, send } from "./api.js";
 import useRecorder from "./useRecorder.js";
 import useVoice from "./useVoice.js";
+import Words from "./Words.jsx";
 
 // Shows the picture up to one step, with that step fading in. A new image restarts its movement.
 function layered(svg, step) {
@@ -287,6 +288,7 @@ function Lesson({ learningId, chapterId, blocks, active, onBook, onClose, langua
         <>
           {picture === null && <><p className="status">Drawing it for you…</p><Progress seconds={25} /></>}
           {picture && <img className="drawing" src={layered(picture, step)} alt={`Moving picture of ${part.title}`} />}
+          <Words words={part.words} />
           <div className="talk" aria-live="polite">
             {part.lines.map((l, i) => (
               <p key={i} className={"msg who1" + (step === i + 1 ? " on" : "")} onClick={() => setStep(i + 1)}>{l.line}</p>

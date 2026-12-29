@@ -920,3 +920,9 @@ main:has(.landing) .brand { padding-top: 14px; }
 .judge span { font-size: 12px; font-weight: 600; }
 @keyframes judge-shine { to { background-position: -167% 0; } }
 @media (prefers-reduced-motion: reduce) { .upload-box .judge { animation: none; } }
+
+.words { margin: 8px 0; padding: 10px 12px; background: var(--soft); border-radius: 14px; font-size: 14px; }
+.words div + div { margin-top: 6px; }
+.words dt { display: inline; font-weight: 800; color: var(--accent); }
+.words dt::after { content: " = "; }
+.words dd { display: inline; margin: 0; }
