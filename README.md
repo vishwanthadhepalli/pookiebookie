@@ -92,6 +92,14 @@ The tools are grouped by what you want to do:
 Models with narrow roles plan, teach, mark, draw and judge; code checks their work and remembers how you did.
 In LearnInteract a coach re-teaches only the ideas you missed, in a new way, and sets the pace from what worked before. [How it works, with diagrams](docs/AGENTS.md).
 
+## 🗺️ Architecture
+
+![PookieBookie's architecture: the web app, the server, Firestore and the Sarvam services](docs/architecture.png)
+
+## 💬 How It Works, as a Comic
+
+![A six-panel comic: a stuck student learns a hard part with PookieBookie](docs/comic.png)
+
 ## 🧩 Sarvam AI Products Used
 
 | Product | Model or API | What it does here |
