@@ -135,7 +135,7 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
         <HowItWorks />
       </section>
 
-      <Peek />
+      <Peek language={language} onLanguage={setLanguage} />
 
       <section className="band-try" hidden={!sampling}>
         <h3>Tap a line. Anu explains it.</h3>

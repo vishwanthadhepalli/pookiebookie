@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import words from "./peek.json";
+import sample from "./sample.json";
 import { GROUPS } from "./tools.js";
 
 // A small example of what each tool gives you, all on the same lesson. Drawn here by hand,
@@ -52,7 +54,7 @@ const SLIDES = [
 ];
 
 // Each example plays in steps; `at` counts up while it is on screen.
-function Demo({ tool }) {
+function Demo({ tool, t }) {
   const [at, setAt] = useState(0);
   useEffect(() => {
     const timer = setInterval(() => setAt((n) => n + 1), 2400);
@@ -61,8 +63,8 @@ function Demo({ tool }) {
 
   if (tool === "comic") return (
     <div className="peek-comic">
-      <div className="panel"><Says who={0} mood="curious" text="Which angle is it when I look up?" /><Tower show={1} still /></div>
-      {at >= 1 && <div className="panel"><Says who={1} text="Elevation! You're raising your eyes." /><Tower still /></div>}
+      <div className="panel"><Says who={0} mood="curious" text={t("Which angle is it when I look up?")} /><Tower show={1} still /></div>
+      {at >= 1 && <div className="panel"><Says who={1} text={t("Elevation! You're raising your eyes.")} /><Tower still /></div>}
     </div>
   );
   if (tool === "mindmap") return (
@@ -83,15 +85,15 @@ function Demo({ tool }) {
   if (tool === "answer") return (
     <div className="peek-talk">
       <p className="peek-book"><b>What is the angle of elevation?</b></p>
-      <p className="peek-point"><b>Should:</b>&nbsp;It is the angle you look up from eye level.</p>
-      {at >= 1 && <p className="peek-point"><b>Good:</b>&nbsp;It lies between the level line and the line of sight.</p>}
-      {at >= 2 && <p className="peek-point"><b>Best:</b>&nbsp;Draw both lines and mark the angle.</p>}
+      <p className="peek-point"><b>Should:</b>&nbsp;{t("It is the angle you look up from eye level.")}</p>
+      {at >= 1 && <p className="peek-point"><b>Good:</b>&nbsp;{t("It lies between the level line and the line of sight.")}</p>}
+      {at >= 2 && <p className="peek-point"><b>Best:</b>&nbsp;{t("Draw both lines and mark the angle.")}</p>}
     </div>
   );
   if (tool === "video") return (
     <div className="peek-video">
       <Tower key={at % 4} show={at % 4} />
-      <p key={"c" + at} className="caption">{SCENES[at % 4]}</p>
+      <p key={"c" + at} className="caption">{t(SCENES[at % 4])}</p>
       <progress max="4" value={(at % 4) + 1} aria-label="Video progress" />
     </div>
   );
@@ -100,26 +102,26 @@ function Demo({ tool }) {
     return (
       <div className="peek-reel">
         <div className="ticks">{SLIDES.map(([name], i) => <i key={name} className={i <= n ? "on" : ""} />)}</div>
-        <div key={n} className="slide"><strong>{SLIDES[n][0]}</strong><Tower still /><p>{SLIDES[n][1]}</p></div>
+        <div key={n} className="slide"><strong>{SLIDES[n][0]}</strong><Tower still /><p>{t(SLIDES[n][1])}</p></div>
       </div>
     );
   }
   if (tool === "cards") return (
     <div className="peek-cards">
-      <article><Tower show={1} still /><b>Line of sight</b>Eye to the object, in a straight line.</article>
-      <article><Tower still /><b>Elevation</b>You look up.</article>
-      <article><b className="big">↘</b><b>Depression</b>You look down.</article>
+      <article><Tower show={1} still /><b>Line of sight</b>{t("Eye to the object, in a straight line.")}</article>
+      <article><Tower still /><b>Elevation</b>{t("You look up.")}</article>
+      <article><b className="big">↘</b><b>Depression</b>{t("You look down.")}</article>
     </div>
   );
   if (tool === "interact") return (
     <div className="peek-talk">
-      {at % 3 === 0 && <><Says who={1} talking text="Look up, and the angle from your eye level is elevation." /><Tower /></>}
-      {at % 3 === 1 && <><Says who={1} text="Now it's hidden. Say it back!" /><p className="peek-you"><Icon name="mic" /> "When I look up, it's elevation…"</p></>}
+      {at % 3 === 0 && <><Says who={1} talking text={t("Look up, and the angle from your eye level is elevation.")} /><Tower /></>}
+      {at % 3 === 1 && <><Says who={1} text={t("Now it's hidden. Say it back!")} /><p className="peek-you"><Icon name="mic" /> {t("\"When I look up, it's elevation…\"")}</p></>}
       {at % 3 === 2 && (
         <>
-          <Says who={1} mood="cheer" text="Nice! One thing to add." />
-          <p className="peek-point"><span className="yes"><Icon name="check" /></span>Looking up means elevation</p>
-          <p className="peek-point"><span className="no"><Icon name="close" /></span>Missed: it's measured from your eye level</p>
+          <Says who={1} mood="cheer" text={t("Nice! One thing to add.")} />
+          <p className="peek-point"><span className="yes"><Icon name="check" /></span>{t("Looking up means elevation")}</p>
+          <p className="peek-point"><span className="no"><Icon name="close" /></span>{t("Missed: it's measured from your eye level")}</p>
         </>
       )}
     </div>
@@ -127,14 +129,14 @@ function Demo({ tool }) {
   if (tool === "myway") return (
     <div className="peek-talk">
       <p className="peek-book">The straight line from your eye to the top is called the line of sight.</p>
-      {at >= 1 && <p className="peek-mine">Un kannula irundhu top varaikkum pora nera line-a, line of sight-nu solluvaanga.</p>}
+      {at >= 1 && <p className="peek-mine">{t("You see the top along a straight line from your eye. That is the line of sight.")}</p>}
     </div>
   );
   return (
     <div className="peek-talk">
       <p className="peek-book"><b>Question (2 marks)</b><br />You stand 10 m from a tree and look up at 45°. How far is its top above your eyes?</p>
       {at >= 1 && <p className="peek-hand">tan 45° = h / 10<br />h = 10 m</p>}
-      {at >= 2 && <p className="peek-point"><span className="yes"><Icon name="check" /></span><b>2 / 2</b>&nbsp;Right ratio and right answer</p>}
+      {at >= 2 && <p className="peek-point"><span className="yes"><Icon name="check" /></span><b>2 / 2</b>&nbsp;{t("Right ratio and right answer")}</p>}
     </div>
   );
 }
@@ -167,7 +169,8 @@ function Book({ step }) {
   );
 }
 
-export default function Peek() {
+export default function Peek({ language, onLanguage }) {
+  const t = (line) => words[language]?.[line] ?? line; // English is the line itself
   const [step, setStep] = useState("upload");
   // It plays by itself until the visitor takes over, and not for people who ask for less motion.
   const [playing, setPlaying] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -194,6 +197,11 @@ export default function Peek() {
   return (
     <section id="tour" className="peek" ref={box}>
       <h3>See it work, no sign-in needed</h3>
+      <label className="tour-language">See it in
+        <select value={language} onChange={(e) => { onLanguage(e.target.value); if (!tool) setStep("interact"); }}>
+          {Object.entries(sample.languages).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
+        </select>
+      </label>
       <ol className="tour-steps">
         {[["upload", "Upload a chapter"], ["select", "Select the hard part"], ["interact", "Learn it your way"]].map(([id, words], i) => (
           <li key={id}>
@@ -224,7 +232,7 @@ export default function Peek() {
               : "Add a PDF or a photo of your pages."}
           </p>
           <div className="peek-stage">
-            {tool ? <Demo key={tool} tool={tool} />
+            {tool ? <Demo key={tool} tool={tool} t={t} />
               : <p className="tour-wait" key={step}><Icon name={step === "select" ? "mark" : "book"} />
                   {step === "select" ? "Now pick how you want to learn it." : "Reading your chapter…"}</p>}
           </div>
