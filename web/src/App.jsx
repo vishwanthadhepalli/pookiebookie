@@ -67,7 +67,9 @@ export default function App() {
   }, [!!data, started]);
 
   // Without sign-in there is no account to leave: go back to the home page, keeping the work.
-  const leave = user?.local ? () => { localStorage.removeItem("started"); setStarted(false); window.scrollTo(0, 0); } : signOut;
+  const leave = user?.local ? () => { localStorage.removeItem("started");
+    if (localStorage.getItem("judgeUser")) { localStorage.removeItem("judgeUser"); window.location.reload(); }
+    setStarted(false); window.scrollTo(0, 0); } : signOut;
 
   const change = useCallback((id, update) => {
     setData((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));
@@ -123,6 +125,7 @@ export default function App() {
           localStorage.setItem("judge", "yes"); // copied once the new account exists
           return await continueAsGuest();
         }
+        if (!localStorage.getItem("judgeUser")) localStorage.setItem("judgeUser", crypto.randomUUID());
         await post("/api/judge", {});
         localStorage.setItem("started", "yes");
         window.location.reload();

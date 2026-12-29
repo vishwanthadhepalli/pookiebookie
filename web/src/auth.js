@@ -81,7 +81,8 @@ export async function checkVerified() {
 
 export async function authHeaders() {
   if (auth) return { Authorization: `Bearer ${await auth.currentUser.getIdToken()}` };
-  let id = localStorage.getItem("user");
+  // The judge's shelf is a second local user, so your own books are never touched.
+  let id = localStorage.getItem("judgeUser") || localStorage.getItem("user");
   if (!id) localStorage.setItem("user", (id = crypto.randomUUID()));
   return { "X-Local-User": id };
 }
