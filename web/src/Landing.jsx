@@ -121,15 +121,18 @@ export default function Landing({ action, onStart, onGuest, error }) {
             <button className="link" onClick={onGuest}>Continue without sign-up</button>
           </div>
         )}
+        <button className="link watch" onClick={() => document.getElementById("tour").scrollIntoView({ behavior: "smooth" })}>
+          See how it works, no sign-in
+        </button>
         <HowItWorks />
       </section>
+
+      <Peek />
 
       <section className="band-try">
         <h3>Tap a line. Anu explains it.</h3>
         <Sample start={demo} onJoin={ownBook} joinLabel="Do this with your own book" />
       </section>
-
-      <Peek />
 
       <section className="band-steps">
         <h3>Reading gets boring for a reason</h3>

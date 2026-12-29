@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Friend, { NAMES } from "./Friend.jsx";
 import Icon from "./Icon.jsx";
 import { GROUPS } from "./tools.js";
@@ -139,27 +139,99 @@ function Demo({ tool }) {
   );
 }
 
-export default function Peek() {
-  const [tool, setTool] = useState("interact");
-  const about = ABOUT[tool];
+// The walkthrough: a chapter goes up, a line is tapped, then each tool works on that line.
+// Each step is [name, how long it stays]. The other tools are there to tap.
+const TOUR = [["upload", 2600], ["select", 2600], ["interact", 7600], ["myway", 5200], ["mindmap", 8400],
+              ["comic", 5600], ["video", 9800], ["reel", 7400]];
+const NAME = Object.fromEntries(GROUPS.flatMap(([, tools]) => tools));
+const LINES = [
+  "Stand on flat ground and look at the top of a tower.",
+  "The angle between the line of sight and the level line from your eye is the angle of elevation.",
+  "When you look down at something, the angle is called the angle of depression.",
+];
+
+// The student's book, as it looks at this moment of the walkthrough.
+function Book({ step }) {
   return (
-    <section className="peek">
-      <h3>Learn it your way</h3>
+    <div className="tour-book">
+      <p className="tour-file"><Icon name="book" /> Trigonometry.pdf <span>{step === "upload" ? "Uploading…" : "Ready"}</span></p>
+      <div className={"tour-page" + (step === "upload" ? " loading" : "")}>
+        {step === "upload" && <i className="tour-bar" />}
+        {LINES.map((line, i) => (
+          <p key={i} className={i === 1 && step !== "upload" ? "picked" : ""}>
+            {line}{i === 1 && step === "select" && <span className="tour-finger" aria-hidden="true">👆</span>}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function Peek() {
+  const [step, setStep] = useState("upload");
+  // It plays by itself until the visitor takes over, and not for people who ask for less motion.
+  const [playing, setPlaying] = useState(() => !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [seen, setSeen] = useState(false); // so it starts from the beginning when scrolled to
+  const box = useRef(null);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.25 });
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!playing || !seen) return;
+    const at = TOUR.findIndex(([name]) => name === step);
+    // After a tool outside the walkthrough, pick it up at the first tool.
+    const next = at < 0 ? "interact" : TOUR[(at + 1) % TOUR.length][0];
+    const timer = setTimeout(() => setStep(next), at < 0 ? 6000 : TOUR[at][1]);
+    return () => clearTimeout(timer);
+  }, [step, playing, seen]);
+
+  const tool = ABOUT[step] ? step : null;
+  const stage = tool ? 2 : step === "select" ? 1 : 0;
+  const show = (id) => { setStep(id); setPlaying(false); };
+
+  return (
+    <section id="tour" className="peek" ref={box}>
+      <h3>See it work, no sign-in needed</h3>
+      <ol className="tour-steps">
+        {["Upload a chapter", "Select the hard part", "Learn it your way"].map((words, i) => (
+          <li key={words} className={i === stage ? "on" : ""} aria-current={i === stage ? "step" : undefined}>
+            <b>{i + 1}</b> {words}
+          </li>
+        ))}
+      </ol>
       <div className="peek-tabs">
         {GROUPS.map(([group, tools]) => (
           <div key={group} role="group" aria-label={group}>
             <h4>{group}</h4>
             {tools.map(([id, name]) => (
-              <button key={id} className={id === tool ? "on" : ""} aria-pressed={id === tool} onClick={() => setTool(id)}>
+              <button key={id} className={id === tool ? "on" : ""} aria-pressed={id === tool} onClick={() => show(id)}>
                 <Icon name={id} /> {name}
               </button>
             ))}
           </div>
         ))}
       </div>
-      <p className="peek-about">{about}</p>
-      <div className="peek-stage"><Demo key={tool} tool={tool} /></div>
-      <small>A short example of each. Each lesson also gets its own game.</small>
+      <div className="tour-stage">
+        <Book step={step} />
+        <div className="tour-out">
+          <p className="tour-title">
+            {tool ? <><strong>{NAME[tool]}</strong> {ABOUT[tool]}</>
+              : step === "select" ? "Tap the line you don't understand. Only that part is taught."
+              : "Add a PDF or a photo of your pages."}
+          </p>
+          <div className="peek-stage">
+            {tool ? <Demo key={tool} tool={tool} />
+              : <p className="tour-wait" key={step}><Icon name={step === "select" ? "mark" : "book"} />
+                  {step === "select" ? "Now pick how you want to learn it." : "Reading your chapter…"}</p>}
+          </div>
+        </div>
+      </div>
+      <button className="tour-play" onClick={() => { if (!playing && !tool) setStep("upload"); setPlaying(!playing); }}>
+        <Icon name={playing ? "pause" : "play"} /> {playing ? "Pause the walkthrough" : "Play the walkthrough"}
+      </button>
+      <small>Drawn examples from one lesson, to show what each tool makes. Each lesson also gets its own game.</small>
     </section>
   );
 }
