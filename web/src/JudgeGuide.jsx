@@ -162,13 +162,18 @@ export default function JudgeGuide() {
   }, []);
 
   // Tick off what they have done, however they got there.
+  // A tool counts once its result has been on screen for a moment, not as soon as it is tapped.
   useEffect(() => {
-    const done = [seen.place === "book" && "open", seen.picked && "pick", seen.tool && !seen.failed && TOOLS[seen.tool]?.[0]];
+    const shown = seen.tool && !seen.waiting && !seen.failed;
+    const done = [seen.place === "book" && "open", seen.picked && "pick", shown && TOOLS[seen.tool]?.[0]];
     const fresh = done.filter((id) => id && !tried.includes(id));
     if (!fresh.length) return;
-    const all = [...tried, ...fresh];
-    localStorage.setItem("judgeTried", JSON.stringify(all));
-    setTried(all);
+    const later = setTimeout(() => {
+      const all = [...tried, ...fresh];
+      localStorage.setItem("judgeTried", JSON.stringify(all));
+      setTried(all);
+    }, shown ? 1500 : 0);
+    return () => clearTimeout(later);
   }, [seen]);
 
   // Something changed: on a phone, get out of the way of a tool; otherwise come forward and say it.

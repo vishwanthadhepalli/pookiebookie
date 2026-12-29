@@ -59,7 +59,7 @@ function Lines({ learningId, chapterId, blocks, language }) {
 // The marked paragraphs in everyday, code-mixed language.
 export default function MyWay({ learningId, chapterId, blocks }) {
   const stored = localStorage.getItem("lang");
-  const [language, setLanguage] = useState(stored && stored !== "en-IN" ? stored : "ta-IN");
+  const [language, setLanguage] = useState(stored && stored !== "en-IN" ? stored : "hie-IN");
   const [languages, setLanguages] = useState({});
 
   useEffect(() => { fetch("/api/languages").then((r) => r.json()).then(setLanguages).catch(() => {}); }, []);

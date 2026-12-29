@@ -3,6 +3,7 @@
     .venv/bin/python -m tools.make_judge_pack books.json
 
 books.json: [{"title": "...", "chapters": [{"title": "...", "file": "/path.pdf", "done": [2, 1]}]}]
+"warm": true on a chapter also makes its first page's results, so a judge doesn't wait for them.
 "done" lists the lessons already finished, in order, each with its teach-back stars minus one (0 to 2).
 Re-running keeps chapters that were already read.
 """
@@ -16,12 +17,31 @@ WORK = Path("data/judge_build").resolve()
 os.environ["DATA_DIR"] = str(WORK)
 os.environ.pop("FIREBASE_PROJECT_ID", None)
 
+from fastapi.testclient import TestClient  # noqa: E402
+
 from server import learnings  # noqa: E402
+from server.auth import current_user  # noqa: E402
 from server.judge import PACK  # noqa: E402
+from server.main import app  # noqa: E402
 from server.store import get_store  # noqa: E402
 
 UID = "template"
 DAY = 86400
+
+
+def warm(learning_id: str, chapter_id: str) -> None:
+    """Run the tools on page 1 the way the app would, so what they save goes into the pack."""
+    app.dependency_overrides[current_user] = lambda: UID
+    client, base = TestClient(app, base_url="http://localhost"), f"/api/learnings/{learning_id}/chapters/{chapter_id}"
+    ids = [b["id"] for b in client.get(f"{base}/blocks").json() if b["page"] == 1]
+    marked = ",".join(map(str, ids))
+    asked = {"learning": learning_id, "chapter": chapter_id, "blocks": ids, "language": "en-IN"}
+    for name, send in [("suggest", lambda: client.post(f"{base}/suggest?blocks={marked}")),
+                       ("read my way", lambda: client.post(f"{base}/myway?language=hie-IN&blocks={marked}")),
+                       ("mindmap", lambda: client.post(f"{base}/mindmap?language=en-IN&blocks={marked}")),
+                       ("cards", lambda: client.post("/api/visualise", json={**asked, "style": "cards"})),
+                       ("video", lambda: client.post("/api/visualise", json={**asked, "style": "video"}))]:
+        print(f"  {name}: {send().status_code}", flush=True)
 
 
 def main(spec: str) -> None:
@@ -51,6 +71,8 @@ def main(spec: str) -> None:
                     if score is not None:
                         activity.append((len(activity) % 5) * DAY + 3600)
                 files.append(chapter_id)
+                if wanted.get("warm") and part == 0:
+                    warm(learning_id, chapter_id)
                 print(f"  {name}: {store.get(path)['lessonCount']} lessons")
     root = WORK / "users" / UID
     for file in sorted(root.rglob("*.json")):

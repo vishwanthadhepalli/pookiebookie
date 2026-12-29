@@ -203,12 +203,12 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
         raise HTTPException(400, "unknown language")
     seen = learnings.highlighted_text(uid, req.learning, req.chapter, req.blocks)
     saved_at = None
-    if req.style == "video":
+    if req.style in ("video", "cards"):
         chosen = hashlib.sha1(",".join(map(str, sorted(set(req.blocks)))).encode()).hexdigest()[:10]
-        saved_at = f"{learnings.chapter_path(uid, req.learning, req.chapter)}/extra/video-{chosen}-{req.language}-1"
+        saved_at = f"{learnings.chapter_path(uid, req.learning, req.chapter)}/extra/{req.style}-{chosen}-{req.language}-1"
         saved = get_store().get(saved_at)
         if saved:
-            return saved["video"]
+            return saved["made"] if "made" in saved else saved["video"]
     spend(uid, "explanations")
     make = {"cards": make_cards, "story": make_story, "video": make_video}[req.style]
     for attempt in (1, 2):  # the model's reply is sometimes unreadable; a second try usually works
@@ -219,8 +219,9 @@ def visualise(req: Highlight, uid: str = Depends(current_user)):
             book = "\n".join(blocks[i]["text"] for i in sorted(set(req.blocks))
                              if 0 <= i < len(blocks) and not is_figure(blocks[i]))
             made = {**made, "facts": key_facts(made["facts"], book)}
-            if saved_at and any(p["scene"] for p in made["panels"]):
-                get_store().set(saved_at, {**learnings.owner(uid, req.learning, req.chapter), "video": made})
+            # A video with no scenes drawn is worth making again.
+            if saved_at and (req.style == "cards" or any(p["scene"] for p in made["panels"])):
+                get_store().set(saved_at, {**learnings.owner(uid, req.learning, req.chapter), "made": made})
             return made
         except Exception as error:
             if attempt == 2:

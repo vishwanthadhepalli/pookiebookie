@@ -6,7 +6,11 @@ import Waiting from "./Waiting.jsx";
 import Workspace from "./Workspace.jsx";
 
 export default function Learning({ learning, onBack, onChapter, onPlay, onScore }) {
-  const [chapterId, setChapterId] = useState(null);
+  // Open on the chapter that is half done, if there is one.
+  const [chapterId, setChapterId] = useState(() => learning.chapters.find((c) => {
+    const done = Object.keys(c.done).length;
+    return done > 0 && done < c.lessons.length;
+  })?.id ?? null);
   const [bookLanguage, setBookLanguage] = useState("en-IN");
   const [languages, setLanguages] = useState({ "en-IN": "English" });
   const [status, setStatus] = useState("");
