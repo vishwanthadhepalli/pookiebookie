@@ -4,7 +4,7 @@ from server.drawing import safe, scene
 from server.video import camera, plan
 from server.main import sourced
 from server.play import numbers
-from server.tutor import askable, gives_away, judge, lesson_lines, proved_points, review_picks, think_of
+from server.tutor import askable, by_idea, gives_away, judge, lesson_lines, proved_points, review_picks, think_of
 
 BOOK = [{"text": "The line of sight is the line from the eye to the object.", "tag": "paragraph"},
         {"text": "The image shows a tower. The angle of elevation is marked at A.", "tag": "image"}]
@@ -115,6 +115,19 @@ class Socratic(unittest.TestCase):
         self.assertEqual({p for p, _ in picks}, {0, 1, 2})
         self.assertIn((1, 2), picks)
         self.assertIn((1, 1), picks)
+
+
+class Numbering(unittest.TestCase):
+    def test_the_models_own_counting_is_lined_up_with_ours(self):
+        one, two = {"n": 1, "q": "a"}, {"n": 2, "q": "b"}
+        self.assertEqual(by_idea([one], [0]), {0: one})  # counted from 1, we sent 0
+        self.assertEqual(by_idea([two, one], [0, 1]), {0: one, 1: two})
+        self.assertEqual(by_idea([one, two], [1, 2]), {1: one, 2: two})  # our numbers are kept
+        self.assertEqual(by_idea([two], [0, 2]), {2: two})
+
+    def test_a_short_list_with_strange_numbers_is_dropped(self):
+        self.assertEqual(by_idea([{"n": 3}], [0, 1, 2]), {})
+        self.assertEqual(by_idea(None, [0]), {})
 
 
 if __name__ == "__main__":
