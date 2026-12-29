@@ -17,6 +17,38 @@
 
 </div>
 
+<a name="judges"></a>
+
+## 🧑‍⚖️ How Judges Log In
+
+No account, no password, nothing to install. A phone or a laptop works.
+
+1. Open **https://pookiebookie-997183100951.asia-south1.run.app**
+2. Find **Hackathon judges, sign in here**, just below the upload box.
+3. Tap **Judge's login**.
+
+You get your own shelf with three books already read and split into lessons:
+
+| Book | Where it stands |
+|---|---|
+| Geography, Class 10 | Finished |
+| The Art of War | Part way, opens on **Waging War** |
+| The Almanack of Naval Ravikant | Just started |
+
+### Try this first
+
+1. Open **The Art of War**.
+2. On page 1, tap **Select whole page**.
+3. Try **Read my way**, **Mindmap**, **Cards** and **Video**.
+
+These four are made in advance for that page in the default language, so they open straight away. Other pages, languages and tools are made live and take longer.
+
+### Good to know
+
+- **Anu guides you.** Anu rings the next thing to tap and ticks off what you have tried. The voice starts muted; tap the speaker to hear it.
+- **Daily limits:** each judge account can add 3 chapters and ask for 15 new games, 200 explanations and 500 spoken lines. All judge accounts also share a daily cap.
+- **Running your own copy:** the judge books are not in this repository. Build a shelf with `python -m tools.make_judge_pack books.json`; without one the button stays hidden.
+
 ## ✨ What PookieBookie Does
 
 | Feature | Description | Built with |
@@ -157,26 +189,6 @@ pookiebookie/
 | POST | `/api/teach` | Teach a lesson back |
 | POST | `/api/speak`, `/api/explain` | Speak a line, explain a game task |
 | GET | `/api/languages`, `/api/samples` | Languages and sample lines |
-
-<a name="judges"></a>
-
-## 🧑‍⚖️ Judge's Login
-
-Open the [live app](https://pookiebookie-997183100951.asia-south1.run.app) and tap the multicolour **Judge's login** button under **Upload your chapter**. No password, no sign-up. You get your own shelf with three books already read and split into lessons:
-
-| Book | Where it stands |
-|---|---|
-| Geography, Class 10 | Finished |
-| The Art of War | Part way, opens on **Waging War** |
-| The Almanack of Naval Ravikant | Just started |
-
-**Quickest way round:** open **The Art of War**, tap **Select whole page** on page 1, then try **Read my way**, **Mindmap**, **Cards** and **Video**. These four are made in advance for that page in the default language, so they open straight away. Other selections, languages and tools are made live and take longer.
-
-**Anu guides you.** Anu rings the next thing to tap, ticks off what you have tried (open, pick, understand, visualize, remember) and notices when something is loading or has failed. The voice starts muted; tap the speaker to hear it.
-
-Each judge account can add 3 chapters and ask for 15 new games, 200 explanations and 500 spoken lines a day. All judge accounts also share a daily cap.
-
-The book files are not in this repository. To build your own shelf, run `python -m tools.make_judge_pack books.json`. Without a pack the button stays hidden.
 
 ## 🛠 Local Setup
 

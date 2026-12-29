@@ -115,18 +115,21 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
                   {Object.entries(sample.languages).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
                 </select>
               </label>
-              {onJudge && (
-                <button className="judge" disabled={judging}
-                        onClick={() => { setJudging(true); onJudge().finally(() => setJudging(false)); }}>
-                  <strong>{judging ? "Opening the judge's shelf…" : "Judge's login"}</strong>
-                  {!judging && <span>One tap, no password</span>}
-                </button>
-              )}
               <button onClick={trySample}><Icon name="play" /> Try a sample, no account needed</button>
             </>
           )}
           {error && <p className="status" role="alert">{error}</p>}
         </div>
+        {onJudge && (
+          <section className="judge-door" aria-labelledby="judge-title">
+            <h3 id="judge-title">Hackathon judges, sign in here</h3>
+            <p>One tap. No sign-up, no password.</p>
+            <button className="judge" disabled={judging}
+                    onClick={() => { setJudging(true); onJudge().finally(() => setJudging(false)); }}>
+              {judging ? "Opening the judge's shelf…" : "Judge's login"} {!judging && <Icon name="next" />}
+            </button>
+          </section>
+        )}
         {onGuest && !mode && (
           <div className="hero-links">
             <button className="link" onClick={onGuest}>Continue without sign-up</button>
