@@ -157,7 +157,7 @@ pookiebookie/
 
 ## 🧑‍⚖️ Judge's Login
 
-The gold button on the home page opens a private shelf with three books already loaded, at different stages of progress. No password. The book files are not in this repository; build them with `python -m tools.make_judge_pack`.
+The multicolour button under Upload your chapter opens a private shelf with three books already loaded, at different stages of progress. No password. The book files are not in this repository; build them with `python -m tools.make_judge_pack`.
 
 ## 🛠 Local Setup
 
