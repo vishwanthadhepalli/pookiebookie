@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from server.myway import copied, easy
 from server.voices import LANGUAGES, hard_words, talk
@@ -18,6 +19,11 @@ class HardWords(unittest.TestCase):
 
     def test_a_heading_is_left_as_it_is_without_asking_the_model(self):
         self.assertEqual(easy("WAGING WAR"), ("WAGING WAR", []))
+
+    def test_a_paragraph_the_model_fumbles_is_kept_as_written(self):
+        book = "Again, if the campaign is protracted, the resources of the State will not be equal to the strain."
+        with mock.patch("server.myway.chat", return_value=("not json", {})):
+            self.assertEqual(easy(book), (book, []))
 
     def test_every_language_asks_for_hard_words_to_be_explained(self):
         for code in LANGUAGES:

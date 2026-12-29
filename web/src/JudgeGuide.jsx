@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Friend from "./Friend.jsx";
 import Icon from "./Icon.jsx";
+import Spot from "./Spot.jsx";
 import useVoice from "./useVoice.js";
 
 // Anu looks after the judge. She reads the screen (where they are, what is selected, which tool is open,
@@ -82,14 +83,27 @@ async function tool(id) {
   button.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// How "Show me" does each mission, and what to ring afterwards.
+// How the yellow button does each mission.
 const SHOW = {
-  open: [book, ".pane-book"],
-  pick: [select, ".pane-book"],
-  understand: [() => tool("myway"), ".toolbar"],
-  see: [() => tool("mindmap"), ".toolbar"],
-  remember: [() => tool("cards"), ".toolbar"],
+  open: book,
+  pick: select,
+  understand: () => tool("myway"),
+  see: () => tool("mindmap"),
+  remember: () => tool("cards"),
 };
+const TOOL_FOR = { understand: "myway", see: "mindmap", remember: "cards" };
+
+// Where to tap next, from where they are now.
+function pointAt(seen, next) {
+  if (!next || (seen.waiting && seen.tool !== "video")) return null;
+  if (seen.place === "other") return find("button.back");
+  if (seen.place === "home") return find("button.card", BOOK);
+  if (seen.failed) return find(".toolbar button.on");
+  if (!seen.picked) return find("button.whole");
+  if (seen.waiting) return find(".tool-mindmap");
+  const want = TOOL_FOR[next] || "myway";
+  return seen.tool === want ? null : find(".tool-" + want);
+}
 
 const saved = () => { try { return JSON.parse(localStorage.getItem("judgeTried")) || []; } catch { return []; } };
 
@@ -170,32 +184,35 @@ export default function JudgeGuide() {
   }, [key]);
 
   async function showMe() {
-    const [walk, ring] = SHOW[next] || [home, "button.card"];
     setBusy(true);
     setStuck(false);
     try {
-      await walk();
+      await (SHOW[next] || home)();
       if (phone()) setOpen(false);
-      const target = document.querySelector(ring);
-      target?.classList.add("guide-here");
-      setTimeout(() => target?.classList.remove("guide-here"), 6000);
     } catch {
       setStuck(true);
     }
     setBusy(false);
   }
 
+  const target = useCallback(() => pointAt(seen, next), [seen, next]);
+  const spot = !hidden.current && <Spot target={target} />;
   const face = <Friend who={1} mood={mood} talking={talking} level={voice.level} />;
 
   if (!open) {
     return (
-      // A new key replays the hop when she has something new to say.
-      <button key={key + nudge} className="judge-pill" onClick={() => { hidden.current = false; setOpen(true); }}>
-        {face} {seen.waiting ? "Anu · while you wait" : next ? `Anu · ${tried.length} of ${MISSIONS.length} tried` : "Anu · all tried!"}
-      </button>
+      <>
+        {spot}
+        {/* A new key replays the hop when she has something new to say. */}
+        <button key={key + nudge} className="judge-pill" onClick={() => { hidden.current = false; setOpen(true); }}>
+          {face} {seen.waiting ? "Anu · while you wait" : next ? `Anu · ${tried.length} of ${MISSIONS.length} tried` : "Anu · all tried!"}
+        </button>
+      </>
     );
   }
   return (
+    <>
+    {spot}
     <aside className="judge-guide" aria-label="Judge's guide" ref={card}>
       <div className="says">
         <div key={key + nudge} className="guide-face">{face}</div>
@@ -216,5 +233,6 @@ export default function JudgeGuide() {
         </button>
       </footer>
     </aside>
+    </>
   );
 }
