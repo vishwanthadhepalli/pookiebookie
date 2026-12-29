@@ -25,6 +25,7 @@ from server.voices import LANGUAGES, ROMAN, hard_words, real, talk
 
 router = APIRouter(prefix="/api/learnings/{learning_id}/chapters/{chapter_id}")
 MAX_BLOCKS = 12
+SHORT = 60  # characters: under this it is a heading or a scrap of a line
 log = logging.getLogger("uvicorn.error")
 LIMIT = 1000  # characters Mayura takes in one request
 
@@ -66,6 +67,9 @@ def copied(plain: str, book: str) -> bool:
 
 def easy(text: str) -> tuple[str, list]:
     """The paragraph in easy English, and its hard words. Mayura puts the English in their language."""
+    # A heading has nothing to make easy, and asked to, the model talks about its instructions instead.
+    if len(text) < SHORT:
+        return text, []
     for attempt in (1, 2):
         try:
             reply = chat("sarvam-105b", EASY_PROMPT, f"<text>{text}</text>", reasoning_effort="none", max_tokens=3000)[0]
@@ -124,7 +128,7 @@ def my_way(learning_id: str, chapter_id: str, language: str, blocks: str, uid: s
         raise HTTPException(422, "Mark a paragraph of your book first.")
     store, path = get_store(), chapter_path(uid, learning_id, chapter_id)
     # Each paragraph is done once per language, then reused.
-    keys = {i: f"{path}/extra/easy5-{language}-{hashlib.sha1(t.encode()).hexdigest()[:12]}" for i, t in texts[:MAX_BLOCKS]}
+    keys = {i: f"{path}/extra/easy6-{language}-{hashlib.sha1(t.encode()).hexdigest()[:12]}" for i, t in texts[:MAX_BLOCKS]}
     done = {i: store.get(key) for i, key in keys.items()}
     missing = [(i, t) for i, t in texts[:MAX_BLOCKS] if not done[i]]
     if missing:

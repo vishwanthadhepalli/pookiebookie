@@ -1,6 +1,6 @@
 import unittest
 
-from server.myway import copied
+from server.myway import copied, easy
 from server.voices import LANGUAGES, hard_words, talk
 
 
@@ -15,6 +15,9 @@ class HardWords(unittest.TestCase):
         book = "Again, if the campaign is protracted, the resources of the State will not be equal to the strain."
         self.assertTrue(copied(f"A long war costs a lot. {book}", book))
         self.assertFalse(copied("If the war goes on too long, the country runs out of money.", book))
+
+    def test_a_heading_is_left_as_it_is_without_asking_the_model(self):
+        self.assertEqual(easy("WAGING WAR"), ("WAGING WAR", []))
 
     def test_every_language_asks_for_hard_words_to_be_explained(self):
         for code in LANGUAGES:
