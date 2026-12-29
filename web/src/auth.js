@@ -32,7 +32,18 @@ export const continueAsGuest = () => firebase.signInAnonymously(auth).catch(() =
   throw new Error("Guest access isn't available right now. Please continue with Google.");
 });
 
+// Closing the Google window is a choice, not a fault: say nothing. Other failures get plain words.
 export async function signIn() {
+  try {
+    return await withGoogle();
+  } catch (e) {
+    if (["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e.code)) return;
+    if (e.code === "auth/popup-blocked") throw new Error("Your browser blocked the Google window. Allow pop-ups, or use email and password.");
+    throw new Error("Couldn't sign in with Google. Try again, or use email and password.");
+  }
+}
+
+async function withGoogle() {
   const google = new firebase.GoogleAuthProvider();
   if (!auth.currentUser?.isAnonymous) {
     const made = await firebase.signInWithPopup(auth, google);
