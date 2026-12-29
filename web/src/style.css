@@ -913,3 +913,10 @@ main:has(.landing) .brand { padding-top: 14px; }
   .landing .tour-page p { padding: 4px 8px; font-size: 12px; line-height: 1.4; }
   .tour-out .peek-stage { min-height: 340px; }
 }
+
+/* The judge's login: the one thing on the home page that is gold. */
+.judge { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 560px; margin: 0 auto 18px; padding: 14px 18px; text-align: left; background: var(--gold); border: 2px solid var(--ink); border-radius: 18px; color: var(--ink); box-shadow: 0 4px 0 var(--ink); cursor: pointer; animation: judge-glow 1.8s ease-out 3; }
+.judge span { flex: 1; font-size: 14px; }
+.judge strong { display: block; font-size: 19px; }
+@keyframes judge-glow { 0% { outline: 0 solid #ffc531aa; } 100% { outline: 16px solid #ffc53100; } }
+@media (prefers-reduced-motion: reduce) { .judge { animation: none; } }

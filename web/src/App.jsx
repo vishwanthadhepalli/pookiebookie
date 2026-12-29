@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { api, post, saveLanguage } from "./api.js";
-import { continueAsGuest, signIn, signOut, start } from "./auth.js";
+import { continueAsGuest, judgeShelf, signIn, signOut, start } from "./auth.js";
 import Game from "./Game.jsx";
 import Guide from "./Guide.jsx";
 import Home from "./Home.jsx";
@@ -28,8 +28,12 @@ export default function App() {
     setPlaying(null);
     if (user === null) forget(); // signed out
     if (!user) return;
-    // Fill in only what the profile lacks, so a name the student typed is never overwritten.
-    api("/api/me")
+    // The judge's login was pressed: fill this new account with the ready-made books first.
+    const asked = localStorage.getItem("judge");
+    localStorage.removeItem("judge");
+    (asked ? post("/api/judge", {}).catch((e) => setError(e.message)) : Promise.resolve())
+      // Fill in only what the profile lacks, so a name the student typed is never overwritten.
+      .then(() => api("/api/me"))
       .then(({ profile }) => {
         const missing = {};
         if (!user.local && !profile.name && !["Guest", "Learner"].includes(user.name)) missing.name = user.name;
@@ -111,10 +115,26 @@ export default function App() {
         window.scrollTo(0, 0);
       } else signIn().catch((e) => setError(e.message));
     };
+    const judge = async () => {
+      localStorage.removeItem("pick");
+      localStorage.setItem("guide", "done"); // the tour starts by adding a book; a judge has three (Help restarts it)
+      try {
+        if (!user) {
+          localStorage.setItem("judge", "yes"); // copied once the new account exists
+          return await continueAsGuest();
+        }
+        await post("/api/judge", {});
+        localStorage.setItem("started", "yes");
+        window.location.reload();
+      } catch (e) {
+        localStorage.removeItem("judge");
+        setError(e.message);
+      }
+    };
     return (
       <main>
         <Logo />
-        <Landing action={user ? "Start learning" : "Continue with Google"} onStart={begin} error={error}
+        <Landing action={user ? "Start learning" : "Continue with Google"} onStart={begin} error={error} onJudge={judgeShelf ? judge : undefined}
                  onGuest={user ? undefined : () => continueAsGuest().catch((e) => setError(e.message))} />
       </main>
     );

@@ -16,9 +16,12 @@ from server.store import get_store
 # Per user per day, so one account can't drain the Sarvam credits. A paid plan is another row here;
 # only the server can change a user's plan.
 PLANS = {"free": {"chapters": 5, "games": 30, "explanations": 100, "readings": 300},
-         "guest": {"chapters": 1, "games": 3, "explanations": 60, "readings": 80}}
+         "guest": {"chapters": 1, "games": 3, "explanations": 60, "readings": 80},
+         "judge": {"chapters": 3, "games": 15, "explanations": 200, "readings": 500}}
 # All guests together, per day: anyone can make a new guest, so each one's limit alone isn't enough.
 ALL_GUESTS = {"chapters": 30, "games": 60, "explanations": 800, "readings": 2500}
+# All judges together: the judge's login is one public button.
+ALL_JUDGES = {"chapters": 20, "games": 80, "explanations": 1500, "readings": 4000}
 FREE_FAILURES = 3
 router = APIRouter(prefix="/api")
 
@@ -42,9 +45,9 @@ def by_name(uid: str) -> str:
 
 
 def plan_of(uid: str) -> str:
-    if uid in GUESTS:
+    plan = profile(uid).get("plan")  # only the server writes it
+    if uid in GUESTS and plan != "judge":
         return "guest"
-    plan = profile(uid).get("plan")
     return plan if plan in PLANS else "free"
 
 
@@ -63,6 +66,9 @@ def spend(uid: str, what: str) -> None:
         shared = f"guests/{date.today()}"
         if store.bump(shared, what) > ALL_GUESTS[what]:
             raise HTTPException(429, "Guests have used up today's limit. Sign in with Google or verify your email to keep going.")
+    if plan == "judge":
+        if store.bump(f"judges/{date.today()}", what) > ALL_JUDGES[what]:
+            raise HTTPException(429, "Judges have used up today's limit. Please try tomorrow.")
 
 
 def refund(uid: str, what: str) -> None:

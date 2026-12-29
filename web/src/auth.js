@@ -3,9 +3,11 @@
 import { startTracking, track } from "./track.js";
 
 let auth, firebase, tell;
+export let judgeShelf = false; // does this server have the judge's ready-made books?
 
 export async function start(onUser) {
-  const { firebase: config, posthog } = await (await fetch("/api/config")).json();
+  const { firebase: config, posthog, judge } = await (await fetch("/api/config")).json();
+  judgeShelf = !!judge;
   startTracking(posthog);
   if (!config) return onUser({ name: "Guest", email: "", local: true });
   const [{ initializeApp }, sdk] = await Promise.all([import("firebase/app"), import("firebase/auth")]);

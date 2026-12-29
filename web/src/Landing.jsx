@@ -48,9 +48,10 @@ function Join({ mode, onMode, onGoogle }) {
   );
 }
 
-export default function Landing({ action, onStart, onGuest, error }) {
+export default function Landing({ action, onStart, onGuest, onJudge, error }) {
   const [mode, setMode] = useState(""); // "", "signup" or "signin"
   const [language, setLanguage] = useState("hie-IN"); // the one they will be taught in
+  const [judging, setJudging] = useState(false);
   const open = (next) => { setMode(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const demo = useRef(() => {});
   useBack(!!mode, () => leave(""));
@@ -96,6 +97,15 @@ export default function Landing({ action, onStart, onGuest, error }) {
         <button onClick={onGuest ? () => open("signin") : onStart}>Sign in</button>
         <button className="primary" onClick={signUp}>Sign up</button>
       </nav>
+      {onJudge && (
+        <button className="judge" disabled={judging}
+                onClick={() => { setJudging(true); onJudge().finally(() => setJudging(false)); }}>
+          <Icon name="book" />
+          <span><strong>{judging ? "Opening the judge's shelf…" : "Judge's login"}</strong>
+            One tap, no password. Three books already loaded, at different stages.</span>
+          <Icon name="next" />
+        </button>
+      )}
       <section className="hero">
         <Friend who={1} mood="cheer" />
         <h2>What do you want to finish reading?</h2>

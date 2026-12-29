@@ -155,6 +155,10 @@ pookiebookie/
 | POST | `/api/speak`, `/api/explain` | Speak a line, explain a game task |
 | GET | `/api/languages`, `/api/samples` | Languages and sample lines |
 
+## 🧑‍⚖️ Judge's Login
+
+The gold button on the home page opens a private shelf with three books already loaded, at different stages of progress. No password. The book files are not in this repository; build them with `python -m tools.make_judge_pack`.
+
 ## 🛠 Local Setup
 
 You need Python 3.13, Node 22 and a [Sarvam](https://docs.sarvam.ai) API key.

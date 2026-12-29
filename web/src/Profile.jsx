@@ -62,7 +62,7 @@ export default function Profile({ user, profile, plan, onSaved, onBack, onSignOu
       </form>
 
       <div className="me-card">
-        <strong>Used today · {plan.name === "guest" ? "Guest" : "Free"} plan</strong>
+        <strong>Used today · {{ guest: "Guest", judge: "Judge" }[plan.name] || "Free"} plan</strong>
         {Object.entries(USAGE).map(([key, label]) => (
           <div key={key} className="me-use">
             <span>{label}</span><b>{Math.min(plan.used[key], plan.limits[key])} / {plan.limits[key]}</b>

@@ -55,8 +55,10 @@ export default function Home({ user, profile, plan, learnings, activity, onProfi
   }
 
   const known = profile.name || user.name;
+  // A judge can always get a fresh shelf, so nothing to warn about and nothing to sign up for.
+  const guest = user.guest && plan.name !== "judge";
   // A guest can't sign back in, so leaving loses the work.
-  const leave = () => (!user.guest || window.confirm("Sign out? A guest can't sign back in, so this work will be lost. Create an account first to keep it.")) && onSignOut();
+  const leave = () => (!guest || window.confirm("Sign out? A guest can't sign back in, so this work will be lost. Create an account first to keep it.")) && onSignOut();
 
   if (mine) return <Profile user={user} profile={profile} plan={plan} onSaved={onProfile} onBack={() => setMine(false)} onSignOut={leave} />;
 
@@ -67,15 +69,15 @@ export default function Home({ user, profile, plan, learnings, activity, onProfi
           <span className="avatar" aria-hidden="true">{known[0]}</span>
           <span>
             <strong>Hi {known.split(" ")[0]}</strong>
-            <small>{user.email || profile.email || (user.guest ? "Guest: sign in to keep your work and get more" : "Guest on this device")}</small>
+            <small>{user.email || profile.email || (guest ? "Guest: sign in to keep your work and get more" : "Guest on this device")}</small>
           </span>
         </button>
         <button className="gear" onClick={() => setMine(true)}><Icon name="settings" /> Settings</button>
-        {user.guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
-        {user.guest && <button onClick={() => setJoining(!joining)}>Create account</button>}
+        {guest && <button onClick={() => signIn().catch((e) => setError(e.message))}>Sign in with Google</button>}
+        {guest && <button onClick={() => setJoining(!joining)}>Create account</button>}
         <button onClick={leave}>Sign out</button>
       </div>
-      {user.guest && joining && <div className="wide"><Account /></div>}
+      {guest && joining && <div className="wide"><Account /></div>}
       {user.unverified && (
         <div className="wide verify">
           <p>We sent a link to <b>{user.email}</b>. Verify it to get full daily limits.</p>

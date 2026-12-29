@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from server import learnings, mindmap, model_answer, myway, paper, play, reel, suggest, tutor, users
+from server import judge, learnings, mindmap, model_answer, myway, paper, play, reel, suggest, tutor, users
 from server.auth import current_user
 from server.reel import is_figure
 from server.video import produce
@@ -48,6 +48,7 @@ GAME_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-in
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost").split(","))
 app.include_router(users.router)
+app.include_router(judge.router)
 app.include_router(learnings.router)
 app.include_router(reel.router)
 app.include_router(play.router)
@@ -456,8 +457,8 @@ def config():
     posthog = {"key": key, "host": setting("POSTHOG_HOST") or "https://us.i.posthog.com"} if key else None
     project = os.environ.get("FIREBASE_PROJECT_ID")
     if not project:
-        return {"firebase": None, "posthog": posthog}
-    return {"posthog": posthog, "firebase": {"projectId": project, "apiKey": os.environ.get("FIREBASE_API_KEY", ""),
+        return {"firebase": None, "posthog": posthog, "judge": judge.available()}
+    return {"posthog": posthog, "judge": judge.available(), "firebase": {"projectId": project, "apiKey": os.environ.get("FIREBASE_API_KEY", ""),
                          "authDomain": f"{project}.firebaseapp.com"}}
 
 
