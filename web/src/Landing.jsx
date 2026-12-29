@@ -99,7 +99,6 @@ export default function Landing({ action, onStart, onGuest, error }) {
       <section className="hero">
         <Friend who={1} mood="cheer" />
         <h2>What do you want to finish reading?</h2>
-        <p className="resolve">My New Year resolution: actually finish my books.</p>
         <div className="upload-box">
           {mode ? <Join key={mode} mode={mode} onMode={setMode} onGoogle={onStart} /> : (
             <>

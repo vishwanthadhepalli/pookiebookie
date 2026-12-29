@@ -8,7 +8,6 @@
 ![Sarvam](https://img.shields.io/badge/POWERED_BY-SARVAM_AI-1e1830?style=for-the-badge)
 ![Hackathon](https://img.shields.io/badge/SARVAM-YEAR_END_HACKATHON-ffb800?style=for-the-badge)
 
-**My New Year resolution: actually finish my books.**
 
 *Upload a textbook chapter, select the part you want to learn, and use AI to **visualize**, **understand** and **test** it, in **13 languages**, the way you talk.*
 
