@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Account from "./Account.jsx";
 import Friend from "./Friend.jsx";
 import HowItWorks from "./HowItWorks.jsx";
@@ -54,6 +55,7 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
   const [judging, setJudging] = useState(false);
   const open = (next) => { setMode(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
   const demo = useRef(() => {});
+  const [sampling, setSampling] = useState(false); // the sample lesson stays away until asked for
   useBack(!!mode, () => leave(""));
 
   // Accounts need Firebase, which is only there when guests are offered too.
@@ -74,6 +76,7 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
     setMode("");
   };
   const trySample = () => {
+    flushSync(() => setSampling(true)); // on the page before scrolling to it, and still inside the tap for sound
     demo.current();
     document.getElementById("sample").scrollIntoView({ behavior: "smooth" });
   };
@@ -137,7 +140,7 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
 
       <Peek />
 
-      <section className="band-try">
+      <section className="band-try" hidden={!sampling}>
         <h3>Tap a line. Anu explains it.</h3>
         <Sample start={demo} onJoin={ownBook} joinLabel="Do this with your own book" />
       </section>

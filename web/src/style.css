@@ -840,6 +840,7 @@ main:has(.landing) .brand { padding-top: 14px; }
 .landing .hero-links button.link { color: #fff; margin: 0; }
 .landing .hero .how { width: 100%; max-width: 620px; border: 0; }
 .band-try { display: grid; justify-items: center; background: #e9f3f0; }
+.landing .band-try[hidden] { display: none; }
 .band-try .try { width: 100%; max-width: 520px; display: grid; gap: 10px; }
 .landing .peek { background: #f6f1e7; }
 .band-steps { background: #fdf1dd; }
