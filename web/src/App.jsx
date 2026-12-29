@@ -21,6 +21,9 @@ export default function App() {
   // Without sign-in (on your own computer) the home page shows until you press start.
   const [started, setStarted] = useState(() => localStorage.getItem("started") === "yes");
 
+  // A reply can land after sign-out has cleared the data: then there is nothing to update.
+  const edit = (update) => setData((d) => d && update(d));
+
   useEffect(() => { start(setUser).catch((e) => setError(e.message)); }, []);
 
   useEffect(() => {
@@ -57,12 +60,12 @@ export default function App() {
     localStorage.removeItem("pick");
     (async () => {
       if (!data.profile.language) {
-        setData((d) => ({ ...d, profile: { ...d.profile, language: pick } }));
+        edit((d) => ({ ...d, profile: { ...d.profile, language: pick } }));
         await saveLanguage(pick);
       }
       if (data.learnings.length) return;
       const made = await post("/api/learnings", { title: "My book" });
-      setData((d) => ({ ...d, learnings: [...d.learnings, made] }));
+      edit((d) => ({ ...d, learnings: [...d.learnings, made] }));
       setLearningId(made.id);
     })().catch((e) => setError(e.message));
   }, [!!data, started]);
@@ -73,10 +76,10 @@ export default function App() {
     setStarted(false); window.scrollTo(0, 0); } : signOut;
 
   const change = useCallback((id, update) => {
-    setData((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));
+    edit((old) => ({ ...old, learnings: old.learnings.map((l) => (l.id === id ? update(l) : l)) }));
   }, []);
 
-  const today = () => setData((old) => ({ ...old, activity: [...old.activity, Date.now() / 1000] }));
+  const today = () => edit((old) => ({ ...old, activity: [...old.activity, Date.now() / 1000] }));
 
   const learning = data?.learnings.find((l) => l.id === learningId);
   const chapter = learning?.chapters.find((c) => c.id === playing?.chapterId);
@@ -149,7 +152,7 @@ export default function App() {
   // First login: ask for their language before anything else.
   if (data && !data.profile.language) {
     return <Welcome name={user.guest || user.local ? "" : user.name}
-                    onDone={(language) => setData((d) => ({ ...d, profile: { ...d.profile, language } }))} />;
+                    onDone={(language) => edit((d) => ({ ...d, profile: { ...d.profile, language } }))} />;
   }
 
   return (
@@ -159,10 +162,10 @@ export default function App() {
       {(user === undefined || (user && !data)) && !error && <p className="status">Loading…</p>}
       {data && !learning && (
         <Home user={user} profile={data.profile} plan={data.plan} learnings={data.learnings} activity={data.activity}
-              onProfile={(changes) => setData((d) => ({ ...d, profile: { ...d.profile, ...changes } }))}
-              onActivity={(activity) => setData((d) => ({ ...d, activity }))}
+              onProfile={(changes) => edit((d) => ({ ...d, profile: { ...d.profile, ...changes } }))}
+              onActivity={(activity) => edit((d) => ({ ...d, activity }))}
               onOpen={setLearningId} onSignOut={leave}
-              onCreated={(l) => { setData((d) => ({ ...d, learnings: [...d.learnings, l] })); setLearningId(l.id); }} />
+              onCreated={(l) => { edit((d) => ({ ...d, learnings: [...d.learnings, l] })); setLearningId(l.id); }} />
       )}
       {learning && (
         <Learning learning={learning} onBack={() => setLearningId(null)}
