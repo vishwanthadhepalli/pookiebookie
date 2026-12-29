@@ -18,15 +18,15 @@ const MISSIONS = [
 
 // Each tool: its mission, and what to do with it once it is open.
 const TOOLS = {
-  interact: ["understand", "This is LearnInteract. Press Start, listen, then say it back in your own words. Bulbul speaks, Saaras listens and sarvam-105b checks your answer."],
-  myway: ["understand", "Here are the book's lines made easy, with the hard words explained. Tap Hear it, or change the language above. That is sarvam-105b with Mayura."],
-  mindmap: ["see", "Here is the part as a map. Tap a branch to open it, then try Test my memory."],
-  comic: ["see", "The same part as a comic chat. Read it panel by panel."],
-  video: ["see", "A short video of the same part, with a script planned and checked before it is drawn."],
-  reel: ["see", "ReelLearn covers the whole part like a reel. Swipe through it."],
-  cards: ["remember", "Quick cards for recall. Flip through and see what stuck."],
-  paper: ["remember", "Write your answer on real paper, photograph it, and get it marked."],
-  answer: ["remember", "A model answer: what you should write, what is good to write and what is best."],
+  interact: ["understand", "Press Start, listen, then say it back. (Bulbul, Saaras)"],
+  myway: ["understand", "Your book made easy, hard words explained. (105b, Mayura)"],
+  mindmap: ["see", "Tap a branch, then try Test my memory."],
+  comic: ["see", "The same part as a comic chat."],
+  video: ["see", "A short, checked video of this part."],
+  reel: ["see", "Swipe through this part like a reel."],
+  cards: ["remember", "Flip the cards and see what stuck."],
+  paper: ["remember", "Write on paper, photograph it, get it marked."],
+  answer: ["remember", "What to write: good, better and best."],
 };
 
 const find = (selector, text) => [...document.querySelectorAll(selector)].find((e) => !text || e.textContent.includes(text));
@@ -93,29 +93,23 @@ const SHOW = {
 
 const saved = () => { try { return JSON.parse(localStorage.getItem("judgeTried")) || []; } catch { return []; } };
 
-// What she says now: [a key that changes when the message should, the words, her mood].
+// What she says now: [a key that changes when the message should, the words, her mood]. Short, so she
+// takes little room.
 function say(seen, tried, next) {
-  const name = next && MISSIONS.find(([id]) => id === next)[1];
-  const nextUp = next ? ` Still to try: ${name}.` : " You have now tried every part of PookieBookie. Thank you, judge!";
-  if (seen.failed) return ["failed", "That one did not work. Tap the same tool again, or try another one. Your selection is still there.", "curious"];
+  if (seen.failed) return ["failed", "That didn't work. Tap the tool again, or try another.", "curious"];
   if (seen.waiting) {
-    return ["wait-" + seen.tool, seen.tool === "video"
-      ? "A video takes 2 to 3 minutes. Don't wait here: tap Mindmap or Cards, and come back to it."
-      : "Sarvam is working on it. The first time takes a few seconds, after that it is saved.", "thinking"];
+    return ["wait-" + seen.tool, seen.tool === "video" ? "A video takes 2 to 3 minutes. Try Mindmap meanwhile."
+      : "Sarvam is working on it…", "thinking"];
   }
-  if (seen.tool) return [`tool-${seen.tool}-${next}`, TOOLS[seen.tool][1] + nextUp, next ? "happy" : "cheer"];
+  if (seen.tool) return [`tool-${seen.tool}`, TOOLS[seen.tool][1], next ? "happy" : "cheer"];
   if (seen.place === "book") {
-    const where = seen.chapter.split(" · ")[0];
-    if (!seen.picked) return ["mark-" + where, `${where ? `You are in ${where}. ` : ""}Tap any paragraph you find hard, or take the whole page. Only that part gets taught.`, "happy"];
-    return ["picked-" + next, next && next !== "pick"
-      ? `Nice marking! Now tap a tool. I would try ${next === "see" ? "Mindmap" : next === "remember" ? "Cards" : "Read my way"} next.`
-      : "Nice marking! Now tap any tool above.", "cheer"];
+    if (!seen.picked) return ["mark", "Tap a hard paragraph, or take the whole page.", "happy"];
+    return ["picked", "Nice marking! Now tap a tool.", "cheer"];
   }
-  if (seen.place === "home") {
-    if (!tried.length) return ["hello", "Hi, I'm Anu! I will follow along as you explore. Here are three books: one finished, one part way, one just begun. Open any of them.", "happy"];
-    return ["back-" + next, next ? `Welcome back! You have tried ${tried.length} of ${MISSIONS.length}.${nextUp}` : nextUp.trim(), next ? "happy" : "cheer"];
-  }
-  return ["other", "Look around. When you are ready, go back to your books and I will carry on from there.", "happy"];
+  if (!next) return ["all", "You've tried everything. Thank you, judge!", "cheer"];
+  if (seen.place !== "home") return ["other", "Go back to your books when ready.", "happy"];
+  if (!tried.length) return ["hello", "Hi, I'm Anu! Open any of your three books.", "happy"];
+  return ["back", "Welcome back! Open a book to carry on.", "happy"];
 }
 
 const phone = () => matchMedia("(max-width: 999px)").matches;
@@ -203,29 +197,24 @@ export default function JudgeGuide() {
   }
   return (
     <aside className="judge-guide" aria-label="Judge's guide" ref={card}>
-      <header>
-        <ol>
-          {MISSIONS.map(([id, name]) => (
-            <li key={id} className={tried.includes(id) ? "done" : id === next ? "next" : ""}>
-              {tried.includes(id) && <Icon name="check" />} {name}
-            </li>
-          ))}
-        </ol>
-        <button className="link" onClick={() => { hidden.current = true; voice.stop(); setOpen(false); }}>Hide</button>
-      </header>
       <div className="says">
         <div key={key + nudge} className="guide-face">{face}</div>
-        <div>
-          <p aria-live="polite">{words}</p>
-          <button className="link" onClick={() => (talking ? voice.stop() : speak())}>
-            <Icon name={talking ? "pause" : "sound"} /> {talking ? "Stop" : "Hear Anu"}
-          </button>
-        </div>
+        <p aria-live="polite">{stuck ? "I couldn't open that. Go to My Learnings and try again." : words}</p>
+        <button className="small" aria-label="Hide the guide" title="Hide"
+                onClick={() => { hidden.current = true; voice.stop(); setOpen(false); }}><Icon name="close" /></button>
       </div>
-      {stuck && <p className="status" role="alert">I couldn't open that from here. Go to My Learnings and try again.</p>}
-      <button className="show-me" disabled={busy} onClick={showMe}>
-        {busy ? "Opening…" : next ? `Show me: ${MISSIONS.find(([id]) => id === next)[1]}` : "Back to my shelf"}
-      </button>
+      <footer>
+        <ol aria-label={`${tried.length} of ${MISSIONS.length} tried`}>
+          {MISSIONS.map(([id, name]) => (
+            <li key={id} title={name} className={tried.includes(id) ? "done" : id === next ? "next" : ""} />
+          ))}
+        </ol>
+        <button className="small" aria-label={talking ? "Stop" : "Hear Anu"} title={talking ? "Stop" : "Hear Anu"}
+                onClick={() => (talking ? voice.stop() : speak())}><Icon name={talking ? "pause" : "sound"} /></button>
+        <button className="show-me" disabled={busy} onClick={showMe}>
+          {busy ? "Opening…" : next ? `${MISSIONS.find(([id]) => id === next)[1]} →` : "My shelf →"}
+        </button>
+      </footer>
     </aside>
   );
 }
