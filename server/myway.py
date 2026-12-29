@@ -7,6 +7,7 @@ carried its hard words across.
 """
 import hashlib
 import json
+import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 
@@ -24,6 +25,7 @@ from server.voices import LANGUAGES, ROMAN, hard_words, real, talk
 
 router = APIRouter(prefix="/api/learnings/{learning_id}/chapters/{chapter_id}")
 MAX_BLOCKS = 12
+log = logging.getLogger("uvicorn.error")
 LIMIT = 1000  # characters Mayura takes in one request
 
 
@@ -69,9 +71,11 @@ def easy(text: str) -> tuple[str, list]:
             reply = chat("sarvam-105b", EASY_PROMPT, f"<text>{text}</text>", reasoning_effort="none", max_tokens=3000)[0]
             found = json.loads(unfence(reply, "{", "}"))
             plain = str(found["easy"]).strip()
-            assert plain and not copied(plain, text)
+            # Repeating the book is worth one more go, not worth failing over (a paragraph may quote someone).
+            assert plain and (attempt == 2 or not copied(plain, text))
             return plain, hard_words(found.get("words"), text)
-        except Exception:
+        except Exception as error:
+            log.warning("easy words attempt %s failed: %r", attempt, error)
             if attempt == 2:
                 raise
 
@@ -132,6 +136,7 @@ def my_way(learning_id: str, chapter_id: str, language: str, blocks: str, uid: s
                     return {"text": translate(client, plain, language), "words": meanings(words, item[1], language)}
                 said = list(pool.map(mine, missing))
         except Exception as error:
+            log.warning("read my way failed: %r", error)
             raise HTTPException(502, "Couldn't explain that. Please try again.") from error
         for (i, _), made in zip(missing, said):
             done[i] = made
