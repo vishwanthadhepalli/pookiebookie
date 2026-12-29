@@ -46,6 +46,7 @@ The tools are grouped by what you want to do:
 - **Easy to follow:** progress bars, **Replay** in every kind of learning, and **Back** and **Next** in LearnInteract.
 - **Your way:** pick a language on first login, and change it inside any learning tool.
 - **Start anyhow:** without sign-up, or with Google or email.
+- **See it first:** the home page plays a walkthrough from upload to each tool, with no sign-in.
 
 ## 📱 Works on Phones and Laptops
 
