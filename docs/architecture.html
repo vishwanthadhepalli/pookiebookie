@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PookieBookie architecture</title>
+<meta name="claude:search" content="Interactive architecture diagram of PookieBookie, a study app, showing how it uses Sarvam AI services. Pick a student action to watch its steps move across the system, or select a box to read what it does.">
+<style>
+  :root { --bg:#f6f9f8; --card:#fff; --ink:#14282a; --soft:#5d7173; --line:#d5e2e1; --teal:#0f5f63; --on:#e8743b; --band:#eaf3f2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1718; --card:#162426; --ink:#e9f2f1; --soft:#9db3b4; --line:#2c4144; --teal:#5cc3c0; --on:#ffb057; --band:#122022; } }
+  :root[data-theme="light"] { --bg:#f6f9f8; --card:#fff; --ink:#14282a; --soft:#5d7173; --line:#d5e2e1; --teal:#0f5f63; --on:#e8743b; --band:#eaf3f2; }
+  :root[data-theme="dark"] { --bg:#0e1718; --card:#162426; --ink:#e9f2f1; --soft:#9db3b4; --line:#2c4144; --teal:#5cc3c0; --on:#ffb057; --band:#122022; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { margin:0 0 4px; font-size:26px; }
+  header p { margin:0 0 16px; color:var(--soft); }
+  button { font:inherit; color:inherit; cursor:pointer; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:7px 14px; }
+  button:focus-visible, .node:focus-visible { outline:3px solid var(--on); outline-offset:2px; }
+  button[aria-pressed="true"] { background:var(--teal); border-color:var(--teal); color:var(--bg); font-weight:600; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:16px; align-items:start; }
+  @media (max-width: 980px) { .layout { grid-template-columns:minmax(0,1fr); } }
+  .stage, .side { background:var(--card); border:1px solid var(--line); border-radius:18px; }
+  .stage { overflow-x:auto; }
+  svg { display:block; width:100%; min-width:760px; height:auto; }
+  .side { padding:16px; }
+  .controls { display:flex; gap:8px; margin-bottom:12px; }
+  ol { margin:0; padding:0; list-style:none; counter-reset:s; }
+  ol li button { display:flex; gap:10px; width:100%; text-align:left; border:0; border-radius:10px; padding:7px 8px; background:transparent; }
+  ol li button::before { counter-increment:s; content:counter(s); flex:none; width:22px; height:22px; border-radius:50%; background:var(--band); font-size:12px; font-weight:700; display:grid; place-items:center; }
+  ol li button[aria-current="step"] { background:var(--band); font-weight:600; }
+  ol li button[aria-current="step"]::before { background:var(--on); color:#14282a; }
+  #info { margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+  #info h2 { margin:0 0 4px; font-size:16px; }
+  #info p { margin:0 0 6px; color:var(--soft); }
+  #info code { font-size:12.5px; color:var(--teal); }
+  .node { cursor:pointer; }
+  .node rect { fill:var(--card); stroke:var(--line); stroke-width:1.5; }
+  .node .name { fill:var(--ink); font-size:15px; font-weight:700; }
+  .node .sub { fill:var(--soft); font-size:12px; }
+  .node .dot { fill:var(--teal); }
+  .node.used rect { stroke:var(--teal); }
+  .node.on rect { stroke:var(--on); stroke-width:3.5; fill:var(--band); }
+  .node.dim { opacity:.35; }
+  .edge { fill:none; stroke:var(--line); stroke-width:1.5; }
+  .edge.used { stroke:var(--teal); opacity:.55; }
+  .edge.on { stroke:var(--on); stroke-width:3.5; opacity:1; stroke-dasharray:9 7; animation:flow .7s linear infinite; }
+  .edge.on.back { animation-direction:reverse; }
+  @keyframes flow { to { stroke-dashoffset:-16; } }
+  @media (prefers-reduced-motion: reduce) { .edge.on { animation:none; } }
+  .band { fill:var(--band); }
+  .label { fill:var(--soft); font-size:12px; font-weight:700; letter-spacing:.08em; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PookieBookie: how Sarvam powers it</h1>
+    <p>Pick what the student does and follow the steps. Select any box to see its job.</p>
+  </header>
+  <div class="tabs" id="tabs" role="group" aria-label="Student action"></div>
+  <div class="layout">
+    <div class="stage"><svg id="map" viewBox="0 0 1000 620" role="group" aria-label="The student's browser talks to the PookieBookie server, which calls Sarvam services and saves to Firestore"></svg></div>
+    <div class="side">
+      <div class="controls">
+        <button id="prev">Back</button>
+        <button id="play">Pause</button>
+        <button id="next">Next</button>
+      </div>
+      <ol id="steps"></ol>
+      <div id="info" aria-live="polite"></div>
+    </div>
+  </div>
+</main>
+<script>
+const NODES = {
+  student: { x:20,  y:250, w:190, h:90,  name:"Student", sub:"React web app, phone first", about:"Selects the hard part and learns. Signs in with Firebase. Games run in a sandboxed frame with no keys.", api:"Browser" },
+  server:  { x:300, y:215, w:220, h:160, name:"PookieBookie server", sub:"FastAPI on Cloud Run", sub2:"Code checks what models say", about:"Holds the API key. Checks quotes and numbers, does the maths and decides when a part is done.", api:"server/" },
+  store:   { x:300, y:500, w:220, h:70,  name:"Firestore", sub:"Books, progress, memory", about:"Each user's books, progress and what the coach remembers. Only the server can read it.", api:"users/{uid}/learnings/..." },
+  docai:   { x:710, y:52,  name:"Document AI", sub:"Reads PDFs, photos, handwriting", about:"Turns a chapter or a photographed answer into text blocks, with their place on the page.", api:"/doc-ai/v1/job" },
+  llm:     { x:710, y:112, name:"sarvam-105b", sub:"Plans, teaches, marks, coaches", about:"The main brain: lessons, tutoring, marking, coaching, mind maps, cards, scripts and doubts.", api:"/v2/chat/completions" },
+  deepseek:{ x:710, y:172, name:"Token Factory: DeepSeek", sub:"Games, drawings, video scenes", about:"Writes the lesson games, draws pictures and video scenes, and judges them for false content.", api:"deepseekv4.1-flash-1214" },
+  gemma:   { x:710, y:232, name:"Token Factory: Gemma 4", sub:"Doubts about a diagram", about:"Looks at a selected diagram and answers a doubt about it.", api:"gemma4" },
+  bulbul:  { x:710, y:292, name:"Bulbul", sub:"Speaks, narrates", about:"The tutor's voice. The Pro voice narrates reels.", api:"bulbul:v4-flash, bulbul:v4-pro" },
+  dictate: { x:710, y:352, name:"Dictate", sub:"Hears the student", about:"Turns spoken doubts and teach-backs into text and detects the language.", api:"/v2/dictate" },
+  saaras:  { x:710, y:412, name:"Saaras", sub:"Backup speech to text", about:"Steps in if Dictate fails.", api:"saaras:v4" },
+  mayura:  { x:710, y:472, name:"Mayura", sub:"Everyday code-mixed language", about:"Translates the easy version of a paragraph the way people really talk.", api:"mayura:v1, code-mixed" },
+  prism:   { x:710, y:532, name:"Prism", sub:"Guardrail scores", about:"Checks an upload is study material, a reel script sticks to the book and an explanation sticks to the question.", api:"sarvam-prism" }
+};
+// [who is called, what happens]. "student" steps run between the browser and the server.
+const FLOWS = {
+  "Upload a chapter": [["student","The student uploads a chapter"],["docai","Document AI reads the pages"],["prism","Prism checks it is study material"],["llm","sarvam-105b splits it into lessons"],["store","Lessons are saved to the student's account"],["student","The lesson map appears"]],
+  "Learn with the tutor": [["student","The student selects a hard part"],["llm","sarvam-105b plans the ideas and teaches one"],["deepseek","DeepSeek draws it"],["bulbul","Bulbul says it aloud"],["student","The student says it back"],["dictate","Dictate turns speech into text (Saaras as backup)"],["llm","sarvam-105b marks it and coaches the gaps"],["store","What was got and missed is remembered"]],
+  "Ask a doubt": [["student","The student asks aloud"],["dictate","Dictate hears the question"],["llm","sarvam-105b answers, flagged if not from the book"],["gemma","For a selected diagram, Gemma 4 looks and answers"],["bulbul","Bulbul speaks the answer"],["student","The student reads and hears it"]],
+  "Read my way": [["student","The student selects a paragraph"],["llm","sarvam-105b makes it easy and explains hard words"],["mayura","Mayura puts it in everyday mixed language"],["student","The easy version appears"]],
+  "Reel": [["student","The student asks for a reel"],["llm","sarvam-105b writes the script"],["prism","Prism checks the script against the book"],["bulbul","Bulbul Pro narrates it"],["student","The reel plays"]],
+  "Video": [["student","The student asks for a video"],["llm","sarvam-105b writes the scenes"],["deepseek","DeepSeek edits, draws and judges each scene"],["bulbul","Bulbul voices the lines"],["student","The video plays"]],
+  "Game": [["student","The student starts a lesson game"],["deepseek","DeepSeek writes the game"],["student","It runs in a sandboxed frame"],["llm","On Explain, sarvam-105b rephrases the question"],["prism","Prism checks it matches and gives nothing away"],["bulbul","Bulbul speaks it"]],
+  "Pen & Paper": [["student","The student photographs a written answer"],["docai","Document AI reads the handwriting"],["llm","sarvam-105b finds which points are there"],["server","Code adds up the score"],["student","The marks appear"]]
+};
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("map"), $ = (i) => document.getElementById(i);
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text;
+  (parent || svg).appendChild(e);
+  return e;
+}
+for (const n of Object.values(NODES)) { n.w = n.w || 270; n.h = n.h || 52; }
+el("rect", { class:"band", x:690, y:14, width:300, height:592, rx:18 });
+el("text", { class:"label", x:710, y:38 }, svg, "SARVAM AI");
+const edges = {};
+for (const [id, n] of Object.entries(NODES)) {
+  if (id === "server") continue;
+  const d = id === "student" ? "M210 295 L300 295" : id === "store" ? "M410 375 L410 500"
+    : `M520 295 C 615 295, 615 ${n.y + n.h / 2}, ${n.x} ${n.y + n.h / 2}`;
+  edges[id] = el("path", { class:"edge", d });
+}
+const boxes = {};
+for (const [id, n] of Object.entries(NODES)) {
+  const g = el("g", { class:"node", tabindex:0, role:"button", "aria-label":`${n.name}: ${n.sub}` });
+  el("rect", { x:n.x, y:n.y, width:n.w, height:n.h, rx:14 }, g);
+  const small = n.x === 710, tx = small ? n.x + 34 : n.x + n.w / 2, anchor = small ? "start" : "middle";
+  const top = small ? n.y + 22 : n.y + n.h / 2 - (n.sub2 ? 14 : 4);
+  if (small) el("circle", { class:"dot", cx:n.x + 18, cy:n.y + n.h / 2, r:6 }, g);
+  el("text", { class:"name", x:tx, y:top, "text-anchor":anchor }, g, n.name);
+  el("text", { class:"sub", x:tx, y:top + (small ? 18 : 22), "text-anchor":anchor }, g, n.sub);
+  if (n.sub2) el("text", { class:"sub", x:tx, y:top + 42, "text-anchor":anchor }, g, n.sub2);
+  g.addEventListener("click", () => { stop(); about(id); });
+  g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); stop(); about(id); } });
+  boxes[id] = g;
+}
+let flow = "Learn with the tutor", at = 0, timer = null;
+function about(id) {
+  const n = NODES[id], uses = Object.keys(FLOWS).filter((f) => FLOWS[f].some((s) => s[0] === id));
+  $("info").innerHTML = `<h2>${n.name}</h2><p>${n.about}</p><p><code>${n.api}</code></p>` + (uses.length && id !== "server" ? `<p>Used in: ${uses.join(", ")}</p>` : "");
+}
+function show() {
+  const list = FLOWS[flow], now = list[at][0], used = new Set(list.map((s) => s[0]).concat("server"));
+  for (const id in boxes) boxes[id].setAttribute("class", "node " + (id === now ? "on" : used.has(id) ? "used" : "dim"));
+  for (const id in edges) edges[id].setAttribute("class", "edge" + (id === now ? " on" + (id === "student" && at === list.length - 1 ? " back" : "") : used.has(id) ? " used" : ""));
+  if (edges[now]) svg.insertBefore(edges[now], boxes.student);
+  [...$("steps").querySelectorAll("button")].forEach((b, i) => i === at ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+  about(now);
+}
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "Play"; }
+function play() { stop(); $("play").textContent = "Pause"; timer = setInterval(() => move(1), 2400); }
+function move(by) { const n = FLOWS[flow].length; at = (at + by + n) % n; show(); }
+function pick(name) {
+  flow = name; at = 0;
+  [...$("tabs").children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === name));
+  $("steps").replaceChildren(...FLOWS[name].map(([, text], i) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.textContent = text; b.onclick = () => { stop(); at = i; show(); }; li.appendChild(b); return li;
+  }));
+  show();
+}
+for (const name of Object.keys(FLOWS)) {
+  const b = document.createElement("button");
+  b.textContent = name; b.onclick = () => { pick(name); play(); }; $("tabs").appendChild(b);
+}
+$("prev").onclick = () => { stop(); move(-1); };
+$("next").onclick = () => { stop(); move(1); };
+$("play").onclick = () => timer ? stop() : play();
+pick(flow);
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) stop(); else play();
+</script>
+</body>
+</html>
