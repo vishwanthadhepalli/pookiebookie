@@ -102,7 +102,7 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
                 onClick={() => { setJudging(true); onJudge().finally(() => setJudging(false)); }}>
           <Icon name="book" />
           <span><strong>{judging ? "Opening the judge's shelf…" : "Judge's login"}</strong>
-            One tap, no password. Three books already loaded, at different stages.</span>
+            One tap, no password.</span>
           <Icon name="next" />
         </button>
       )}
