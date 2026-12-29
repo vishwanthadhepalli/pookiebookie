@@ -97,15 +97,6 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
         <button onClick={onGuest ? () => open("signin") : onStart}>Sign in</button>
         <button className="primary" onClick={signUp}>Sign up</button>
       </nav>
-      {onJudge && (
-        <button className="judge" disabled={judging}
-                onClick={() => { setJudging(true); onJudge().finally(() => setJudging(false)); }}>
-          <Icon name="book" />
-          <span><strong>{judging ? "Opening the judge's shelf…" : "Judge's login"}</strong>
-            One tap, no password.</span>
-          <Icon name="next" />
-        </button>
-      )}
       <section className="hero">
         <Friend who={1} mood="cheer" />
         <h2>What do you want to finish reading?</h2>
@@ -121,6 +112,13 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
                   {Object.entries(sample.languages).map(([code, l]) => <option key={code} value={code}>{l.name}</option>)}
                 </select>
               </label>
+              {onJudge && (
+                <button className="judge" disabled={judging}
+                        onClick={() => { setJudging(true); onJudge().finally(() => setJudging(false)); }}>
+                  <strong>{judging ? "Opening the judge's shelf…" : "Judge's login"}</strong>
+                  {!judging && <span>One tap, no password</span>}
+                </button>
+              )}
               <button onClick={trySample}><Icon name="play" /> Try a sample, no account needed</button>
             </>
           )}
