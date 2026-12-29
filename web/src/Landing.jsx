@@ -132,9 +132,6 @@ export default function Landing({ action, onStart, onGuest, onJudge, error }) {
             <button className="link" onClick={onGuest}>Continue without sign-up</button>
           </div>
         )}
-        <button className="link watch" onClick={() => document.getElementById("tour").scrollIntoView({ behavior: "smooth" })}>
-          See how it works, no sign-in
-        </button>
         <HowItWorks />
       </section>
 

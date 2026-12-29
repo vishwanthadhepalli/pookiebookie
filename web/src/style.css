@@ -881,7 +881,6 @@ main:has(.landing) .brand { padding-top: 14px; }
 .along li button { grid-template-columns: minmax(44px, max-content) 1fr; column-gap: 8px; }
 
 /* The walkthrough: the book on one side, what the chosen tool makes of it on the other. */
-.landing .hero button.watch { color: #fff; margin: 0; font-size: 15px; }
 .landing .tour-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tour-steps button { padding: 6px 14px 6px 6px; border-radius: 99px; font-size: 13px; color: var(--muted); }
 .tour-steps b { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 4px; border-radius: 50%; background: var(--soft); }
