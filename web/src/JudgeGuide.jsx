@@ -138,6 +138,7 @@ export default function JudgeGuide() {
   const hidden = useRef(false); // they pressed Hide: stay small until they ask
   const touched = useRef(false); // browsers only play sound after a tap
   const card = useRef(null);
+  const [muted, setMuted] = useState(() => localStorage.getItem("judgeVoice") !== "on"); // quiet until asked
   const voice = useVoice("en-IN", () => {}); // if speech fails, the words are still on screen
   const talking = voice.active >= 0;
 
@@ -177,7 +178,7 @@ export default function JudgeGuide() {
     else if (!hidden.current) setOpen(true);
     // Never over a lesson's own voice, so she is silent while a tool is open.
     const later = setTimeout(() => {
-      if (touched.current && !hidden.current && !seen.tool && localStorage.getItem("sound") !== "off") speak();
+      if (!muted && touched.current && !hidden.current && !seen.tool) speak();
     }, 500);
     const idle = setInterval(() => setNudge((n) => n + 1), IDLE_MS);
     return () => { clearTimeout(later); clearInterval(idle); voice.stop(); };
@@ -197,6 +198,13 @@ export default function JudgeGuide() {
 
   const target = useCallback(() => pointAt(seen, next), [seen, next]);
   const spot = !hidden.current && <Spot target={target} />;
+  function toggleVoice() {
+    localStorage.setItem("judgeVoice", muted ? "on" : "off");
+    setMuted(!muted);
+    if (muted) speak();
+    else voice.stop();
+  }
+
   const face = <Friend who={1} mood={mood} talking={talking} level={voice.level} />;
 
   if (!open) {
@@ -226,8 +234,8 @@ export default function JudgeGuide() {
             <li key={id} title={name} className={tried.includes(id) ? "done" : id === next ? "next" : ""} />
           ))}
         </ol>
-        <button className="small" aria-label={talking ? "Stop" : "Hear Anu"} title={talking ? "Stop" : "Hear Anu"}
-                onClick={() => (talking ? voice.stop() : speak())}><Icon name={talking ? "pause" : "sound"} /></button>
+        <button className="small" aria-label={muted ? "Turn Anu's voice on" : "Mute Anu"} title={muted ? "Turn Anu's voice on" : "Mute Anu"}
+                onClick={toggleVoice}><Icon name={muted ? "mute" : "sound"} /></button>
         <button className="show-me" disabled={busy} onClick={showMe}>
           {busy ? "Opening…" : next ? `${MISSIONS.find(([id]) => id === next)[1]} →` : "My shelf →"}
         </button>

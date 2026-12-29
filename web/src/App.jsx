@@ -120,7 +120,8 @@ export default function App() {
     };
     const judge = async () => {
       localStorage.removeItem("pick");
-      localStorage.removeItem("judgeTried"); // a new visit starts the checklist again
+      localStorage.removeItem("judgeTried"); // a new visit starts the checklist again, with Anu muted
+      localStorage.removeItem("judgeVoice");
       localStorage.setItem("guide", "done"); // the tour starts by adding a book; a judge has three (Help restarts it)
       try {
         if (!user) {
