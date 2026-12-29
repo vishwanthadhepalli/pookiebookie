@@ -195,9 +195,11 @@ export default function Peek() {
     <section id="tour" className="peek" ref={box}>
       <h3>See it work, no sign-in needed</h3>
       <ol className="tour-steps">
-        {["Upload a chapter", "Select the hard part", "Learn it your way"].map((words, i) => (
-          <li key={words} className={i === stage ? "on" : ""} aria-current={i === stage ? "step" : undefined}>
-            <b>{i + 1}</b> {words}
+        {[["upload", "Upload a chapter"], ["select", "Select the hard part"], ["interact", "Learn it your way"]].map(([id, words], i) => (
+          <li key={id}>
+            <button className={i === stage ? "on" : ""} aria-current={i === stage ? "step" : undefined} onClick={() => show(id)}>
+              <b>{i + 1}</b> {words}
+            </button>
           </li>
         ))}
       </ol>
@@ -228,7 +230,7 @@ export default function Peek() {
           </div>
         </div>
       </div>
-      <button className="tour-play" onClick={() => { if (!playing && !tool) setStep("upload"); setPlaying(!playing); }}>
+      <button className="tour-play" onClick={() => setPlaying(!playing)}>
         <Icon name={playing ? "pause" : "play"} /> {playing ? "Pause the walkthrough" : "Play the walkthrough"}
       </button>
       <small>Drawn examples from one lesson, to show what each tool makes. Each lesson also gets its own game.</small>
