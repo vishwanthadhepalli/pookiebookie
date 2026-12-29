@@ -48,6 +48,13 @@ The tools are grouped by what you want to do:
 - **Your way:** pick a language on first login, and change it inside any learning tool.
 - **Start anyhow:** without sign-up, or with Google or email.
 
+## 📱 Works on Phones and Laptops
+
+- **One column on a phone:** the book, then the tools. The tool you open scrolls into view.
+- **Readable pages:** **Zoom in** on a book page and move around it.
+- **More room for the lesson:** tool buttons shrink once a tool is open, and the lesson map folds away.
+- **Easy to tap:** bigger tap areas, and boxes sized so an iPhone shouldn't zoom in when you type.
+
 ## 🤖 Agentic Learning with Memory
 
 Models with narrow roles plan, teach, mark, draw and judge; code checks their work and remembers how you did.
@@ -194,7 +201,7 @@ gcloud run deploy pookiebookie --source . --project YOUR_PROJECT_ID --region asi
 | `ALLOWED_HOSTS` | Host names the server answers to, comma separated | `127.0.0.1,localhost` |
 | `DATA_DIR` | Where local mode saves | `data/` |
 
-Each user has daily limits: 5 chapters, 30 new games, 100 explanations and 300 spoken lines. Guests get 1, 3, 25 and 80, and all guests together share a daily cap.
+Each user has daily limits: 5 chapters, 30 new games, 100 explanations and 300 spoken lines. Guests get 1, 3, 60 and 80, and all guests together share a daily cap.
 
 ## 🔒 Safety
 
@@ -214,6 +221,8 @@ curl -s http://127.0.0.1:8791/api/languages    # the server answers
 
 ## ⚠️ Limits
 
+- Phone layouts were checked at phone screen sizes in desktop Chrome, not yet on many real devices.
+- On a phone, switch **Select the parts** off to drag a zoomed page around.
 - Upload one chapter at a time: up to 15 MB, 60 pages and 3,20,000 characters of the book's own text (picture descriptions don't count). Over 80,000 characters it is split into parts, cut at a heading where one idea ends. Photos are one page each.
 - Prism's checks are probabilities. They don't verify maths.
 - Games are written by a model. They are not yet checked for being winnable or for correct maths.
