@@ -11,7 +11,7 @@
 
 *Upload a textbook chapter, select the part you want to learn, and use AI to **visualize**, **understand** and **test** it, in **13 languages**, the way you talk.*
 
-🔗 [Live app](https://pookiebookie-997183100951.asia-south1.run.app) • 🎧 [Try the sample, no account needed](https://pookiebookie-997183100951.asia-south1.run.app) • 🎬 [60-second demo](docs/demo.mp4) • 💻 [Source](https://github.com/vishwanthadhepalli/pookiebookie) • 🗄️ [Database design](docs/DATABASE.md) • 🤖 [Agents and memory](docs/AGENTS.md)
+🔗 [Live app](https://pookiebookie-997183100951.asia-south1.run.app) • 🎧 [Try the sample, no account needed](https://pookiebookie-997183100951.asia-south1.run.app) • 🧑‍⚖️ [Judges, start here](#judges) • 🎬 [60-second demo](docs/demo.mp4) • 💻 [Source](https://github.com/vishwanthadhepalli/pookiebookie) • 🗄️ [Database design](docs/DATABASE.md) • 🤖 [Agents and memory](docs/AGENTS.md)
 
 <img src="docs/home.png" alt="PookieBookie home page" width="85%" />
 
@@ -102,6 +102,7 @@ pookiebookie/
 │   ├── main.py             # app, doubts, teach-back, speech
 │   ├── auth.py, users.py   # sign-in, profile, daily limits
 │   ├── learnings.py        # books, chapters, upload and split
+│   ├── judge.py            # the judge's login and its preloaded shelf
 │   ├── tutor.py, play.py   # LearnInteract lessons and plans
 │   ├── mindmap.py, myway.py, paper.py, reel.py, suggest.py
 │   ├── video.py, drawing.py, pictures.py, figures.py
@@ -111,6 +112,7 @@ pookiebookie/
 ├── games/trig-rescue/      # hand-made sample game and its maths test
 ├── tests/                  # Python tests
 ├── scripts/                # game and sample-audio generators
+├── tools/                  # builds the judge's preloaded shelf
 ├── docs/DATABASE.md        # how data is stored
 ├── firestore.rules         # browsers are denied; only the server reads
 ├── Dockerfile              # used by Cloud Run
@@ -127,6 +129,7 @@ pookiebookie/
 |---|---|---|
 | GET | `/api/config` | What the browser needs to start |
 | GET, PUT | `/api/me` | Profile, limits and books |
+| POST | `/api/judge` | Gives a new guest the judge's shelf |
 | POST | `/api/learnings` | New book or subject |
 | POST | `/api/learnings/{learning_id}/chapters` | Add a chapter |
 | GET | `{chapter}/file`, `{chapter}/blocks` | The pages, and where each section sits |
@@ -155,9 +158,25 @@ pookiebookie/
 | POST | `/api/speak`, `/api/explain` | Speak a line, explain a game task |
 | GET | `/api/languages`, `/api/samples` | Languages and sample lines |
 
+<a name="judges"></a>
+
 ## 🧑‍⚖️ Judge's Login
 
-The multicolour button under Upload your chapter opens a private shelf with three books already loaded, at different stages of progress. No password. The book files are not in this repository; build them with `python -m tools.make_judge_pack`.
+Open the [live app](https://pookiebookie-997183100951.asia-south1.run.app) and tap the multicolour **Judge's login** button under **Upload your chapter**. No password, no sign-up. You get your own shelf with three books already read and split into lessons:
+
+| Book | Where it stands |
+|---|---|
+| Geography, Class 10 | Finished |
+| The Art of War | Part way, opens on **Waging War** |
+| The Almanack of Naval Ravikant | Just started |
+
+**Quickest way round:** open **The Art of War**, tap **Select whole page** on page 1, then try **Read my way**, **Mindmap**, **Cards** and **Video**. These four are made in advance for that page in the default language, so they open straight away. Other selections, languages and tools are made live and take longer.
+
+**Anu guides you.** Anu rings the next thing to tap, ticks off what you have tried (open, pick, understand, visualize, remember) and notices when something is loading or has failed. The voice starts muted; tap the speaker to hear it.
+
+Each judge account can add 3 chapters and ask for 15 new games, 200 explanations and 500 spoken lines a day. All judge accounts also share a daily cap.
+
+The book files are not in this repository. To build your own shelf, run `python -m tools.make_judge_pack books.json`. Without a pack the button stays hidden.
 
 ## 🛠 Local Setup
 
